@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aula de fuerza</title>
+<meta name="description" content="Simulador de ejercicios y registro de entrenos y peso.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e1014">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aula de fuerza">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: atlas de láminas sobre fondo oscuro. El acento rojo se reserva a la acción principal y al progreso; cada área tiene su color fijo. */
+:root{
+  --bg:#0e1014; --panel:#161920; --panel2:#1d212b; --line:#2b303b; --text:#ebe7de; --mute:#9ba1ae;
+  --acc:#ff5a38; --acc-ink:#1a0c08; --ok:#5fd3a4; --warn:#f0c24b; --bad:#ff8585; --r1:14px; --r2:10px;
+  --c-ent:#ff8a6b; --c-nut:#5fd3a4; --c-ana:#7fb2ff; --c-bio:#d59bff;
+  --f-display:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;
+  --f-body:'Instrument Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.55 var(--f-body);-webkit-text-size-adjust:100%}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h1,h2,h3{text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+.top{padding:16px 0 12px;border-bottom:1px solid var(--line)}
+h1{margin:0;font:800 clamp(30px,6vw,44px)/.9 var(--f-display);letter-spacing:.01em;text-transform:uppercase}
+.prog{margin:0 0 20px}
+.prog-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px;font-size:14px;color:var(--mute)}
+.prog-top b{font:800 26px/1 var(--f-display);color:var(--text);font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:inherit;background:var(--acc);transition:width .25s ease}
+.prog p{margin:8px 0 0;font-size:14px;color:var(--mute)}
+</style>
+<header class="top" id="top"><div class="wrap"><h1>Aula de fuerza</h1></div></header>
+
+<style>
+.nav{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;max-width:980px;margin:0 auto;padding:0 16px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{display:flex;align-items:center;gap:8px;flex:0 0 auto;min-height:52px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mute);font:700 20px/1 var(--f-display);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:color .12s}
+.tab:hover{color:var(--text)}
+.tab:active{transform:scale(.97)}
+.tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--acc)}
+.tab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:720px){
+  .nav{position:fixed;left:0;right:0;top:auto;bottom:0;border-top:1px solid var(--line);border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+  .tabs{padding:0;gap:0;overflow:visible}
+  .tab{flex:1 1 0;flex-direction:column;justify-content:center;gap:4px;min-height:60px;padding:6px 2px;border-bottom:0;font:600 11px/1 var(--f-body);letter-spacing:.02em;text-transform:none}
+  .tab[aria-selected="true"]{box-shadow:inset 0 3px 0 var(--acc)}
+  .tab svg{width:24px;height:24px}
+}
+body.focus .top,body.focus .nav{display:none}
+</style>
+<div class="nav" id="nav">
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button class="tab" role="tab" data-tab="ejercicios" id="t-ejercicios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 6.5v11M18 6.5v11M21 9v6M6 12h12"/></svg><span>Ejercicios</span></button>
+    <button class="tab" role="tab" data-tab="registro" id="t-registro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 15l3.5-4 3 2.5L20 7"/></svg><span>Registro</span></button>
+  </nav>
+</div>
+
+<style>
+html{scroll-padding-top:72px}
+main.wrap{padding:16px 16px 32px}
+.foot{padding:0 16px calc(28px + env(safe-area-inset-bottom));text-align:center}
+@media (max-width:720px){html{scroll-padding-top:0}.foot{padding-bottom:calc(92px + env(safe-area-inset-bottom))}}
+body.focus main.wrap{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+body.focus .foot{display:none}
+.link{min-height:44px;padding:0;border:0;background:none;color:var(--mute);font:500 14px/1 var(--f-body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.link:hover{color:var(--text)}
+h2.sec.small{font-size:30px}
+h2.sec{margin:0 0 6px;font:800 clamp(34px,6vw,48px)/.95 var(--f-display);text-transform:uppercase}
+.sub{margin:0 0 20px;max-width:60ch;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--mute);font:500 15px/1 var(--f-body);cursor:pointer;transition:background .12s,color .12s,border-color .12s}
+.chip:hover{color:var(--text);border-color:var(--mute)}
+.chip:active{transform:scale(.97)}
+.chip[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--bg)}
+.chip .ct{font-size:12px;font-variant-numeric:tabular-nums;opacity:.75}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel2);color:var(--text);font:600 16px/1 var(--f-body);cursor:pointer;transition:filter .12s,border-color .12s}
+.btn:hover{border-color:var(--mute)}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent}
+.btn.block{width:100%}
+.src{display:inline-block;padding:2px 9px;border:1px solid var(--line);border-radius:6px;font-size:12px;line-height:1.5;color:var(--mute)}
+.src.gen{border-color:var(--warn);color:var(--warn)}
+.srcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ac,var(--mute))}
+[data-a="ent"]{--ac:var(--c-ent)}[data-a="nut"]{--ac:var(--c-nut)}[data-a="ana"]{--ac:var(--c-ana)}[data-a="bio"]{--ac:var(--c-bio)}
+[hidden]{display:none!important}
+</style>
+<main class="wrap">
+
+<!-- EJERCICIOS -->
+<style>
+.scroller{display:flex;gap:8px;margin:0 -16px 16px;padding:0 16px 4px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+.scroller::-webkit-scrollbar{display:none}
+.scroller .chip{flex:0 0 auto;scroll-snap-align:center}
+#days{margin-bottom:10px}
+.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.simcard{border:1px solid var(--line);border-radius:var(--r1);background:var(--panel);overflow:hidden}
+.simhead{padding:16px 16px 0}
+.exname{margin:0;font:800 clamp(26px,5vw,40px)/.95 var(--f-display);text-transform:uppercase}
+.plan{margin:6px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
+.plan b{color:var(--text);font-weight:600}
+#cv{display:block;width:100%;aspect-ratio:236/190}
+.vars{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 0}
+.vars:empty{display:none}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:end;padding:6px 16px 0}
+.play{display:grid;place-items:center;width:56px;height:56px;border:0;border-radius:50%;background:var(--acc);color:var(--acc-ink);cursor:pointer}
+.play:active{transform:scale(.96)}
+.play svg{width:26px;height:26px;fill:currentColor}
+.track{min-width:0}
+.curve{display:block;width:calc(100% - 24px);height:38px;margin:0 12px -6px;overflow:visible}
+.curve .a{fill:var(--acc);fill-opacity:.16}
+.curve .l{fill:none;stroke:var(--acc);stroke-width:2;vector-effect:non-scaling-stroke}
+.curve .h{stroke:var(--text);stroke-width:1.5;vector-effect:non-scaling-stroke}
+#rep{display:block;width:100%;height:36px;margin:0;accent-color:var(--acc);cursor:pointer;touch-action:pan-y}
+.ends{grid-column:2;display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--mute)}
+.cap{margin:0;padding:8px 16px 0;font-size:12px;color:var(--mute)}
+.now{margin:12px 16px 16px;padding:12px 14px;border-radius:var(--r2);background:var(--panel2)}
+.now b{display:block;margin-bottom:4px;font:800 20px/1 var(--f-display);text-transform:uppercase}
+.now p{margin:0;min-height:3.1em;font-size:15px}
+.simfoot{padding:0 16px 16px}
+.lev{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:8px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.lev i{display:inline-block;width:14px;height:3px;margin-right:6px;border-radius:2px;vertical-align:3px}
+.levbtn{min-height:44px;padding:0;border:0;background:none;color:var(--mute);font:500 13px/1 var(--f-body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.info{display:grid;gap:22px;min-width:0}
+.info h4,.more-sec h4{margin:0 0 10px;font:800 24px/1 var(--f-display);text-transform:uppercase}
+.mbar{display:grid;grid-template-columns:minmax(0,1fr) 42%;gap:12px;align-items:center;width:100%;min-height:40px;padding:0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--text);font:500 15px/1.2 var(--f-body);text-align:left;cursor:pointer}
+.mbar[aria-pressed="true"]{color:var(--acc)}
+.mbar .t{height:10px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.mbar .t i{display:block;height:100%;width:100%;border-radius:inherit;background:var(--acc);transform-origin:0 50%}
+.uses{margin:12px 0 0;font-size:14px;color:var(--mute)}
+.uses button{min-height:40px;margin:8px 8px 0 0;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);font:500 14px/1 var(--f-body);cursor:pointer}
+.fig svg{display:block;width:100%;max-width:300px;height:auto;margin:0 auto}
+.fig{margin:0}
+.skin{fill:#242a36;stroke:#465064;stroke-width:1.2}
+.limb-o{stroke:#465064;fill:none;stroke-linecap:round}
+.limb-i{stroke:#242a36;fill:none;stroke-linecap:round}
+.lbl{fill:var(--mute);font:600 10px var(--f-body);letter-spacing:.14em;text-anchor:middle}
+.mus{fill:#303848;stroke:#4d5870;stroke-width:.8;cursor:pointer}
+.mus.on{stroke:var(--acc)}
+.mus.sel{stroke:var(--text);stroke-width:1.8}
+.cues{margin:0;padding:0;list-style:none}
+.cues li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.cues li:first-child{border-top:1px solid var(--line)}
+.bad{margin:12px 0 0;padding:12px 14px;border-left:3px solid var(--bad);border-radius:0 var(--r2) var(--r2) 0;background:var(--panel);font-size:15px}
+.bad b{color:var(--bad)}
+.evid{margin:12px 0 0;font-size:13px;color:var(--mute)}
+.evid a,.model a{color:var(--text);text-underline-offset:3px}
+.model{margin:20px 0 0;max-width:70ch;font-size:13px;color:var(--mute)}
+.more-sec{margin-top:36px;border-top:1px solid var(--line)}
+.more-sec details{border-bottom:1px solid var(--line)}
+.more-sec summary{display:flex;align-items:center;min-height:56px;font:800 24px/1 var(--f-display);text-transform:uppercase;cursor:pointer;list-style:none}
+.more-sec summary::-webkit-details-marker{display:none}
+.more-sec summary::after{content:"+";margin-left:auto;color:var(--mute)}
+.more-sec details[open] summary::after{content:"–"}
+.more-link{display:flex;align-items:center;width:100%;min-height:56px;padding:0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--text);font:800 24px/1 var(--f-display);text-transform:uppercase;cursor:pointer}
+.more-link::after{content:"›";margin-left:auto;color:var(--mute)}
+.more-sec details>div{padding:4px 0 28px}
+</style>
+<section id="v-ejercicios" data-view="ejercicios" aria-labelledby="t-ejercicios">
+  <div class="scroller" id="days" role="group" aria-label="Día"></div>
+  <div class="scroller" id="exers" role="group" aria-label="Ejercicio"></div>
+  <div class="stage">
+    <div class="simcard">
+      <div class="simhead"><h3 class="exname" id="exname"></h3><ul class="plan" id="explan"></ul></div>
+      <div class="vars" id="vars" role="group" aria-label="Variante"></div>
+      <canvas id="cv" role="img" aria-label="Simulación del ejercicio"></canvas>
+      <div class="ctl">
+        <button class="play" id="play" aria-label="Pausar"></button>
+        <div class="track">
+          <svg class="curve" id="curve" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <input type="range" id="rep" min="0" max="1000" value="0" aria-label="Posición de la repetición">
+        </div>
+        <div class="ends"><span id="end0"></span><span id="end1"></span></div>
+      </div>
+      <p class="cap" id="curvecap"></p>
+      <div class="now"><b id="phase"></b><p id="point"></p><div class="lev" id="lev"></div><button class="levbtn" id="levbtn">Ocultar palancas</button></div>
+      <div class="simfoot"><button class="btn block" id="logbtn">Registrar series</button></div>
+    </div>
+    <div class="info">
+      <div><h4>Músculos que trabajan</h4><div id="bars"></div><div class="uses" id="uses"></div></div>
+      <div><h4>Cómo aprovecharlo</h4><ol class="cues" id="cues"></ol><p class="bad"><b>Evita:</b> <span id="bad"></span></p><p class="evid" id="evid"></p></div>
+      <figure class="fig"><svg id="bodysvg" viewBox="0 0 400 418" role="img" aria-label="Figura humana de frente y de espalda"></svg></figure>
+    </div>
+  </div>
+  <p class="model">Las barras son una estimación: salen de la palanca de cada articulación en un muñeco de proporciones medias, no de mediciones en tu cuerpo. Sirven para ver en qué punto cuesta más y cómo cambia al mover los pies o el tronco, no para comparar ejercicios entre sí. Los consejos sin enlace son técnica habitual de sala.</p>
+  <div class="more-sec">
+    <details id="d-fichas"><summary>Fichas de teoría</summary><div><style>
+.plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}
+.plate{display:flex;flex-direction:column;padding:18px;border:1px solid var(--line);border-top:3px solid var(--ac);border-radius:var(--r1);background:var(--panel)}
+.ph{display:flex;align-items:center;gap:8px;margin:0 0 8px;min-height:22px}
+.no{margin:0;font:700 14px/1 var(--f-display);letter-spacing:.16em;color:var(--ac)}
+.tag{margin-left:auto;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.tag.ess{background:var(--text);color:var(--bg)}
+.tag.done{border:1px solid var(--ok);color:var(--ok)}
+.tag.ess+.tag.done{margin-left:0}
+.plate h3{margin:0 0 6px;font:800 28px/1 var(--f-display);text-transform:uppercase}
+.plate .lead{margin:0 0 12px;font-weight:500}
+.more-btn{align-self:flex-start;min-height:44px;margin-top:auto;padding:0;border:0;background:none;color:var(--mute);font:600 14px/1 var(--f-body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.more-btn:hover{color:var(--text)}
+.more{margin-top:4px;padding-top:12px;border-top:1px solid var(--line)}
+.more ul{margin:0;padding-left:18px;color:var(--mute);font-size:15px}
+.more li{margin:0 0 8px}
+</style>
+  <p class="sub">Empieza por las esenciales. Las que ya has leído quedan marcadas.</p>
+  <div class="chips" id="areas-aprender" role="group" aria-label="Filtrar fichas"></div>
+  <div class="plates" id="plates"></div>
+</div></details>
+    <details id="d-calc"><summary>Calculadoras</summary><div><style>
+.calcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:20px}
+.calc{display:flex;flex-direction:column;gap:14px;padding:20px;border:1px solid var(--line);border-radius:var(--r1);background:var(--panel)}
+.calc h3{margin:0;font:800 28px/1 var(--f-display);text-transform:uppercase}
+.calc p{margin:0;color:var(--mute);font-size:14px}
+.calc label{display:block;margin-bottom:6px;font-size:13px;font-weight:600;color:var(--mute)}
+.calc input,.calc select{width:100%;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel2);color:var(--text);font:500 16px/1.2 var(--f-body)}
+.calc input[type=range]{padding:0;accent-color:var(--acc)}
+.out{padding:14px;border-radius:var(--r2);background:var(--panel2)}
+.out b{display:block;margin-bottom:4px;font:800 clamp(32px,7vw,42px)/1 var(--f-display);font-variant-numeric:tabular-nums}
+.out span{font-size:14px;color:var(--mute)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+</style>
+  <p class="sub">Escribe como quieras: 80, 80,5 o 80 kg. El resultado se actualiza al momento.</p>
+  <div class="calcs">
+    <div class="calc">
+      <h3>Proteína diaria</h3>
+      <div><label for="p-peso">Peso corporal</label><input id="p-peso" type="text" inputmode="decimal" autocomplete="off" value="80"></div>
+      <div><label for="p-modo">Situación</label>
+        <select id="p-modo"><option value="mant">Ganar o mantener músculo (1,4–2,0 g/kg)</option><option value="def">Déficit calórico, entrenado (2,3–3,1 g/kg)</option></select></div>
+      <div class="out" id="p-out"></div>
+      <p>Rangos de la ISSN (2017). Un rango no es una prescripción: sirve para ubicar tu plan.</p>
+    </div>
+    <div class="calc">
+      <h3>Torque y brazo</h3>
+      <div><label for="t-carga">Carga: <span id="t-carga-v"></span></label><input id="t-carga" type="range" min="5" max="200" step="5" value="60"></div>
+      <div class="row2">
+        <div><label for="t-a">Brazo A (cm)</label><input id="t-a" type="text" inputmode="decimal" autocomplete="off" value="30"></div>
+        <div><label for="t-b">Brazo B (cm)</label><input id="t-b" type="text" inputmode="decimal" autocomplete="off" value="45"></div>
+      </div>
+      <div class="out" id="t-out"></div>
+      <p>Modelo simplificado: peso vertical por distancia horizontal al eje de la articulación (torque = fuerza × brazo de momento).</p>
+    </div>
+    <div class="calc">
+      <h3>Siguiente carga</h3>
+      <div><label for="s-carga">Carga actual</label><input id="s-carga" type="text" inputmode="decimal" autocomplete="off" value="50"></div>
+      <div class="out" id="s-out"></div>
+      <p>El ACSM (2009) indica subir la carga un 2–10% cuando completas 1–2 repeticiones más de las previstas.</p>
+    </div>
+  </div>
+</div></details>
+    <button class="more-link" data-goto="test">Test y tarjetas</button>
+    <details id="d-fuentes"><summary>Fuentes</summary><div><style>
+.srclist{display:grid;gap:28px}
+.srcgroup h3{margin:0 0 8px;display:flex;align-items:center;gap:10px;font:800 26px/1 var(--f-display);text-transform:uppercase}
+.srcgroup ul{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.srcgroup li{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.srcgroup a{color:var(--text);text-decoration-color:var(--mute);text-underline-offset:3px}
+.srcgroup a:hover{color:var(--acc)}
+.srcgroup .au{color:var(--mute);font-size:14px}
+.free{margin-left:8px;padding:1px 7px;border:1px solid var(--ok);border-radius:5px;font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--ok)}
+</style>
+  <p class="sub">Las referencias del PDF y los estudios de técnica. Las marcadas como gratis tienen texto completo en el enlace.</p>
+  <div class="srclist" id="srclist"></div>
+</div></details>
+  </div>
+</section>
+
+<!-- REGISTRO -->
+<style>
+.rg-status{margin:0 0 14px;font-size:13px;color:var(--mute)}
+.rg-status.ok::before{content:"✓ ";color:var(--ok)}
+.rg-status.warn{color:var(--warn)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 20px}
+.seg .chip{justify-content:center;min-height:48px;border-radius:var(--r2);font-weight:600}
+.rg-day{display:flex;align-items:center;gap:8px;margin:0 0 14px}
+.rg-day .btn{width:48px;padding:0;font-size:20px}
+.rg-day .btn:disabled{opacity:.35;cursor:default}
+.rg-pick{position:relative;flex:1;min-height:48px;display:grid;place-items:center;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel2);font:800 22px/1 var(--f-display);text-transform:uppercase}
+.rg-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.rg-pick:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+#rg-list{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.rg-item{border:1px solid var(--line);border-radius:var(--r1);background:var(--panel);overflow:hidden}
+.rg-head{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;padding:12px 16px;border:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.rg-head b{display:block;font-weight:600}
+.rg-head small{display:block;margin-top:2px;font-size:13px;color:var(--mute)}
+.rg-head i{font-style:normal;font-size:13px;font-weight:600;color:var(--ok);white-space:nowrap}
+.rg-head[aria-expanded="true"]{border-bottom:1px solid var(--line)}
+.rg-body{padding:14px 16px 16px}
+.rg-plan{margin:0 0 14px;font-size:13px;color:var(--mute)}
+.rg-cols,.rg-row{display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center}
+.rg-cols{margin-bottom:6px;font-size:12px;color:var(--mute)}
+.rg-rows{display:grid;gap:8px}
+.rg-row>span{font:800 20px/1 var(--f-display);color:var(--mute);text-align:center}
+#v-registro input:not([type=date]),#pw-date{width:100%;min-width:0;min-height:50px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel2);color:var(--text);font:600 18px/1 var(--f-body);font-variant-numeric:tabular-nums}
+.rg-data{margin-top:36px;padding-top:20px;border-top:1px solid var(--line)}
+.rg-data h3{margin:0 0 6px;font:800 24px/1 var(--f-display);text-transform:uppercase}
+.rg-data p{margin:0;max-width:60ch;font-size:14px;color:var(--mute)}
+#dl-msg{margin-top:12px;color:var(--text)}
+#v-registro #pw-date{font-size:15px;padding:0 8px}
+#v-registro input::placeholder{color:#6f7788;font-weight:500}
+.rg-x{min-height:44px;border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer}
+.rg-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.rg-tip{margin:10px 0 0;font-size:13px;color:var(--mute)}
+.rg-note{display:grid;gap:6px;margin-top:14px;font-size:13px;color:var(--mute)}
+#v-registro .rg-note input{font-size:16px;font-weight:400}
+.rg-prog{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.rg-prog .chips{margin-bottom:12px}
+.plot{position:relative;min-height:60px}
+.plot svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.plot .g{stroke:var(--line);stroke-width:1}
+.plot .ax{fill:var(--mute);font:500 12px var(--f-body);font-variant-numeric:tabular-nums}
+.plot .ln{fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.plot .pt{fill:var(--acc);stroke:var(--panel);stroke-width:2}
+.plot .raw{fill:#8d97a8;stroke:var(--panel);stroke-width:2}
+.plot .goal{stroke:var(--mute);stroke-width:1;stroke-dasharray:4 4}
+.plot .cross{stroke:var(--text);stroke-width:1;opacity:.6;pointer-events:none}
+.tip{position:absolute;top:-6px;max-width:220px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:12px;line-height:1.4;color:var(--mute);pointer-events:none}
+.tip b{display:block;font-size:15px;color:var(--text)}.tip span{display:block}
+.empty{margin:0;padding:20px 0;font-size:14px;color:var(--mute)}
+.rg-hist table,#pw-table table{width:100%;margin-top:14px;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.rg-hist th,#pw-table th{padding:6px 0;font-size:12px;font-weight:600;text-align:left;color:var(--mute)}
+.rg-hist td,#pw-table td{padding:6px 12px 6px 0;border-top:1px solid var(--line);vertical-align:middle}
+.rg-hist small{color:var(--mute)}
+#pw-table td:last-child{padding-right:0;text-align:right}
+.pw-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;padding:16px;border:1px solid var(--line);border-radius:var(--r1);background:var(--panel)}
+.pw-form label,.pw-goal{display:grid;gap:6px;font-size:13px;color:var(--mute)}
+.pw-form .btn,.pw-form p{grid-column:1/-1}
+.pw-form p{margin:0;font-size:14px;color:var(--mute)}
+#pw-msg:empty{display:none}
+#pw-stats{display:flex;flex-wrap:wrap;gap:12px 32px;margin:24px 0 18px}
+#pw-stats b{display:block;font:800 36px/1 var(--f-display)}
+#pw-stats span{font-size:13px;color:var(--mute)}
+.pw-leg{display:flex;gap:18px;margin:0 0 8px;font-size:13px;color:var(--mute)}
+.pw-leg i{display:inline-block;margin-right:6px;vertical-align:middle}
+.pw-goal{max-width:180px;margin-top:18px}
+@media (min-width:821px){#rg-pw .pw-form{grid-template-columns:1fr 1fr auto}.pw-form .btn{grid-column:auto;min-height:50px}}
+</style>
+<section id="v-registro" data-view="registro" aria-labelledby="t-registro" hidden>
+  <h2 class="sec">Registro</h2>
+  <p class="rg-status" id="rg-status" role="status"></p>
+  <div class="seg" role="group" aria-label="Qué registrar"><button class="chip" data-rgsec="entreno">Entreno</button><button class="chip" data-rgsec="peso">Peso corporal</button></div>
+  <div id="rg-ent">
+    <div class="rg-day"><button class="btn" id="rg-prev" aria-label="Día anterior">‹</button><label class="rg-pick"><span id="rg-dlabel"></span><input type="date" id="rg-date" aria-label="Fecha del entreno"></label><button class="btn" id="rg-next" aria-label="Día siguiente">›</button></div>
+    <div class="scroller" id="rg-days" role="group" aria-label="Sesión"></div>
+    <ul id="rg-list"></ul>
+  </div>
+  <div id="rg-pw" hidden>
+    <form class="pw-form" id="pw-form" novalidate>
+      <label for="pw-kg">Peso en ayunas (kg)<input id="pw-kg" inputmode="decimal" autocomplete="off"></label>
+      <label for="pw-date">Fecha<input type="date" id="pw-date"></label>
+      <button class="btn pri" type="submit">Apuntar peso</button>
+      <p id="pw-msg" role="status"></p><p id="pw-next"></p>
+    </form>
+    <div id="pw-stats"></div>
+    <div class="chips" role="group" aria-label="Periodo"><button class="chip" data-rgrange="30">1 mes</button><button class="chip" data-rgrange="90">3 meses</button><button class="chip" data-rgrange="all">Todo</button></div>
+    <p class="pw-leg" id="pw-leg"><span><i style="width:9px;height:9px;border-radius:50%;background:#8d97a8"></i>Cada pesaje</span><span><i style="width:16px;height:2px;background:var(--acc)"></i>Tendencia (media de 3)</span></p>
+    <div class="plot" id="pw-plot"></div>
+    <label class="pw-goal" for="pw-goal">Objetivo (kg, opcional)<input id="pw-goal" inputmode="decimal" autocomplete="off"></label>
+    <div id="pw-table"></div>
+  </div>
+  <div class="rg-data">
+    <h3>Tus datos</h3>
+    <p>Descarga una copia de tus entrenos y pesajes. Se abre en Excel y también sirve para recuperarlos aquí.</p>
+    <div class="rg-acts"><button class="btn" id="dl-btn">Descargar mis datos</button><button class="btn ghost" id="up-btn">Cargar una copia</button><input type="file" id="up-file" accept=".csv,text/csv" hidden></div>
+    <p id="dl-msg" role="status"></p>
+  </div>
+</section>
+
+<!-- PRACTICAR -->
+<style>
+.panel{padding:20px;border:1px solid var(--line);border-radius:var(--r1);background:var(--panel)}
+.hint{margin:0 0 14px;color:var(--mute)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.mode{display:flex;flex-direction:column;gap:6px;min-height:132px;padding:18px;border:1px solid var(--line);border-radius:var(--r1);background:var(--panel2);color:var(--text);text-align:left;cursor:pointer;transition:border-color .12s,filter .12s}
+.mode:hover{border-color:var(--mute)}
+.mode:active{transform:scale(.98)}
+.mode b{font:800 34px/1 var(--f-display);text-transform:uppercase}
+.mode span{font-size:14px;color:var(--mute)}
+.mode.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.mode.pri span{color:var(--acc-ink);opacity:.8}
+.mode.pri:hover{filter:brightness(1.08)}
+@media (max-width:480px){.modes{grid-template-columns:1fr}.mode{min-height:104px}}
+.gtop{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.gtop .btn{min-height:44px;padding:0 14px;font-size:14px}
+.gtop .bar{flex:1}
+.gcount{font:700 18px/1 var(--f-display);letter-spacing:.06em;font-variant-numeric:tabular-nums;color:var(--mute)}
+.qarea{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:700 14px/1 var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.q{margin:0 0 20px;font:800 clamp(26px,4.6vw,38px)/1.04 var(--f-display);text-transform:uppercase}
+.opts{display:grid;gap:12px}
+.opt{display:flex;gap:14px;align-items:flex-start;width:100%;min-height:56px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel2);color:var(--text);font:500 16px/1.4 var(--f-body);text-align:left;cursor:pointer;transition:border-color .12s,background .12s}
+.opt:hover:not(:disabled){border-color:var(--mute)}
+.opt:active:not(:disabled){transform:scale(.99)}
+.opt .l{flex:0 0 auto;font:800 18px/1.3 var(--f-display);color:var(--mute)}
+.opt.ok{border-color:var(--ok);background:rgba(95,211,164,.12)}
+.opt.bad{border-color:var(--bad);background:rgba(255,133,133,.12)}
+.opt:disabled{cursor:default}
+.fb{margin:16px 0 0;padding:14px 16px;border-radius:var(--r2);background:var(--panel2);font-size:15px}
+.fb b{display:block;margin-bottom:6px;font:800 22px/1 var(--f-display);text-transform:uppercase}
+.fb.ok b{color:var(--ok)}.fb.bad b{color:var(--bad)}
+.actionbar{position:sticky;bottom:0;margin:16px -20px -20px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,rgba(22,25,32,0),var(--panel) 30%)}
+.keys{margin:12px 0 0;font-size:12px;color:var(--mute);text-align:center}
+@media (hover:none){.keys{display:none}}
+.card{display:block;width:100%;min-height:220px;padding:24px;border:1px solid var(--line);border-radius:var(--r1);background:var(--panel2);color:var(--text);text-align:left;cursor:pointer}
+.card:active{transform:scale(.99)}
+.card .face{margin:0 0 10px;font:600 12px/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.card .ans{margin:0 0 12px;font:800 clamp(26px,4.6vw,36px)/1.05 var(--f-display);text-transform:uppercase;color:var(--ok)}
+.card p{margin:0 0 10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{margin:0;font:800 clamp(72px,18vw,128px)/.88 var(--f-display);font-variant-numeric:tabular-nums}
+.verdict{margin:8px 0 20px;font:800 clamp(24px,4vw,32px)/1.05 var(--f-display);text-transform:uppercase}
+.brk{display:grid;gap:10px;margin:0 0 20px}
+.brk div{display:grid;grid-template-columns:110px 1fr 40px;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.brk .bar i{background:var(--ac)}
+.brk b{color:var(--text);text-align:right;font-variant-numeric:tabular-nums}
+.review{margin:0 0 20px;padding:0;list-style:none;border-top:1px solid var(--line)}
+.review li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.review .dot{margin-top:7px;flex:0 0 auto}
+.stack{display:grid;gap:12px}
+</style>
+<section id="v-test" data-view="test" aria-label="Test y tarjetas" hidden>
+  <div id="test-title"><button class="link" data-goto="ejercicios">← Volver a ejercicios</button><h2 class="sec">Test y tarjetas</h2><div class="prog"><div class="prog-top"><span>Tarjetas dominadas</span><b id="prog-n"></b></div><div class="bar"><i id="prog-bar"></i></div><p id="prog-sub"></p></div></div>
+  <div class="panel" id="game" aria-live="polite"></div>
+</section>
+
+</main>
+<div class="foot"></div>
+
+<script src="ejercicios.js"></script>
+<script src="sim.js"></script>
+<script src="registro.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var AREAS={ent:'Entrenamiento',nut:'Nutrición',ana:'Anatomía',bio:'Biomecánica'};
+var SRC={
+  issn:['ISSN 2017','doc'], acsm09:['ACSM 2009','doc'], acsm26:['ACSM 2026','doc'],
+  sch10:['Schoenfeld 2010','doc'], sch17:['Schoenfeld, Ogborn y Krieger 2017','doc'],
+  vol:['Revisión de volúmenes 12–20 y +20 series','doc'], bly:['Biolayne','doc'],
+  zat:['Zatsiorsky, Kraemer y Fry','doc'], isr:['Israetel','doc'], helms:['Helms, Morgan y Valdez','doc'],
+  halt:['Martínez-Rodríguez et al.','doc'], mcg:['McGinnis','doc'], kap:['Kapandji','doc'],
+  del:['Delavier','doc'], gen:['Conocimiento general','gen'], maeo21:['Maeo 2021','doc'], maeo23:['Maeo 2023','doc'], kino:['Kinoshita 2023','doc'], cls:['Club Solutions Magazine','doc']
+};
+
+/* ---------- FICHAS (e:1 = esencial) ---------- */
+var F=[
+ {a:'ent',e:1,t:'Qué hace crecer el músculo',lead:'Tres mecanismos: tensión mecánica, daño muscular y estrés metabólico.',
+  b:['Schoenfeld (2010) revisa estos tres factores como mediadores de la hipertrofia inducida por el ejercicio.',
+     'Culturistas y powerlifters son muy musculosos con métodos distintos: cargas moderadas y descansos cortos frente a cargas altas y descansos largos. La revisión parte de que no estaba claro qué método era mejor.',
+     'La literatura distingue hipertrofia miofibrilar, sarcoplásmica y del tejido conectivo.'],s:['sch10','bly']},
+ {a:'ent',t:'Por qué el principiante gana fuerza antes que músculo',lead:'Al principio la mejora es sobre todo neural.',
+  b:['En personas sin entrenar, la hipertrofia es casi inexistente al inicio: la mayor parte de la fuerza ganada viene de adaptaciones neurales.',
+     'Tras un par de meses, la hipertrofia pasa a ser el factor dominante.',
+     'El tren superior hipertrofia antes que el inferior.'],s:['sch10']},
+ {a:'ent',e:1,t:'Cuántas series por músculo y semana',lead:'Más volumen da más hipertrofia, con rendimientos decrecientes.',
+  b:['Un metaanálisis de 2017 halló una relación graduada entre las categorías de menos de 5, 5–9 y 10 o más series semanales por músculo.',
+     'Una revisión posterior en hombres jóvenes entrenados no vio diferencias entre 12–20 y más de 20 series, y sugiere 12–20 como rango estándar.',
+     'Con volumen semanal igualado, metaanálisis previos hallaron un efecto despreciable de la frecuencia sobre la hipertrofia.'],s:['sch17','vol','bly']},
+ {a:'ent',t:'Días por semana según el nivel',lead:'ACSM 2009: 2–3 días el novato, 3–4 el intermedio y 4–5 el avanzado.',
+  b:['Para quien no ha entrenado, recomienda trabajar los grandes grupos musculares 2–3 días por semana.',
+     'Los novatos logran ganancias de fitness muscular similares con una serie que con varias.'],s:['acsm09']},
+ {a:'ent',e:1,t:'Repeticiones y progresión de carga',lead:'Rango clásico de 8–12 RM y subidas de carga del 2–10%.',
+  b:['Cuando puedes hacer 1–2 repeticiones más de las previstas, el ACSM (2009) indica subir la carga entre un 2% y un 10%.',
+     'El programa debe incluir acciones concéntricas, excéntricas e isométricas.',
+     'La variación se organiza con modelos de periodización.'],s:['acsm09']},
+ {a:'ent',t:'Qué cambia en el ACSM 2026',lead:'Actualiza el documento de 2009 con una revisión de revisiones.',
+  b:['Reúne datos de más de 137 estudios y más de 30.000 participantes.',
+     'Concluye que los adultos sanos deben hacer entrenamiento de fuerza progresivo, con prescripción variable, para mejorar función muscular, tamaño y rendimiento físico.',
+     'Según un comentario del sector, la sobrecarga progresiva sigue siendo la variable más importante.'],s:['acsm26','cls']},
+ {a:'ent',t:'No existe un programa único',lead:'Zatsiorsky y Kraemer: ningún programa sirve para todos, en todo momento y en todas las condiciones.',
+  b:['Su libro cubre velocidad, intensidad, timing, selección de ejercicios, prevención de lesiones, sobreentrenamiento y monitorización.',
+     'Israetel popularizó el volumen máximo recuperable (MRV) como umbral del volumen de entrenamiento.'],s:['zat','isr']},
+ {a:'nut',e:1,t:'Cuánta proteína al día',lead:'1,4–2,0 g por kg de peso corporal bastan para la mayoría de personas que entrenan.',
+  b:['En déficit calórico y con entrenamiento de fuerza, 2,3–3,1 g/kg ayudan a conservar masa magra.',
+     'Hay evidencia novedosa de que más de 3,0 g/kg podría favorecer la pérdida de grasa en personas entrenadas.',
+     'Conviene repartir las dosis de forma uniforme, cada 3–4 horas.'],s:['issn']},
+ {a:'nut',t:'Importa el momento de la proteína',lead:'Antes o después del entrenamiento sinergiza con el ejercicio, pero la ventana es amplia.',
+  b:['El efecto anabólico del ejercicio dura al menos 24 horas, aunque probablemente disminuye con el tiempo.',
+     'El momento óptimo depende sobre todo de la tolerancia individual.',
+     'La dosis óptima por toma varía con la edad y con el estímulo de entrenamiento reciente.'],s:['issn']},
+ {a:'nut',t:'La pirámide de nutrición de Helms',lead:'Ordena qué importa primero para no gastar energía en detalles.',
+  b:['Prioriza la nutrición según el objetivo y ofrece cálculos basados en ciencia para atletas de fuerza.',
+     'Sustituye los planes cerrados por principios y propone equilibrar adherencia, consistencia y flexibilidad a largo plazo.'],s:['helms']},
+ {a:'nut',t:'Qué ocurre en halterofilia de élite',lead:'Una revisión sistemática halló dietas subóptimas.',
+  b:['De 610 artículos, 8 cumplieron los criterios. La grasa corporal media rondaba el 15%.',
+     'Se observó un exceso generalizado de grasa en la dieta, que podría explicar parte de ese porcentaje.',
+     'Es un contexto de élite: úsalo como aviso, no como referencia directa.'],s:['halt']},
+ {a:'ana',e:1,t:'Sentadilla: glúteo o cuádriceps',lead:'Los dos. Cada uno extiende una articulación distinta.',
+  b:['El cuádriceps extiende la rodilla y el glúteo mayor extiende la cadera.',
+     'El reparto depende de cómo se carga el movimiento: profundidad, inclinación del tronco y posición de los pies.'],s:['gen']},
+ {a:'ana',t:'Músculos biarticulares',lead:'Algunos músculos cruzan dos articulaciones a la vez.',
+  b:['Recto femoral e isquiotibiales cruzan cadera y rodilla; el gastrocnemio, rodilla y tobillo; el bíceps braquial y la cabeza larga del tríceps, hombro y codo.',
+     'Su longitud cambia según la postura de ambas articulaciones, y eso condiciona cuánta fuerza pueden dar.'],s:['gen']},
+ {a:'ana',t:'Bíceps braquial: dos funciones',lead:'Flexiona el codo y supina el antebrazo.',
+  b:['El braquial, situado debajo, flexiona el codo sea cual sea la rotación del antebrazo.',
+     'Por eso el curl con el agarre en pronación carga más el braquial y el braquiorradial.'],s:['gen']},
+ {a:'ana',t:'Dorsal ancho, más que espalda',lead:'Extiende, aduce y rota internamente el hombro.',
+  b:['En dominadas y jalones lleva el brazo hacia el tronco, con ayuda del redondo mayor y del bíceps.',
+     'En el remo trabaja junto a romboides y trapecio para llevar los codos hacia atrás.'],s:['gen']},
+ {a:'ana',t:'Dónde profundizar en anatomía',lead:'Delavier para ver el músculo en el ejercicio; Kapandji para ver la articulación.',
+  b:['Strength Training Anatomy de Delavier reúne más de 600 ilustraciones de los músculos que actúan en cada ejercicio.',
+     'Fisiología articular de Kapandji tiene tres tomos: miembro superior (más de 800 dibujos), miembro inferior y tronco y raquis (539 dibujos).'],s:['del','kap']},
+ {a:'bio',e:1,t:'Torque = fuerza × brazo de momento',lead:'El brazo de momento es la distancia perpendicular entre la línea de la fuerza y el eje de la articulación.',
+  b:['Duplicar esa distancia duplica el torque con la misma carga. Pruébalo en la calculadora.',
+     'En una sentadilla, inclinar más el tronco tiende a alejar la barra de la cadera y a cargar más esa articulación que la rodilla.'],s:['mcg','gen']},
+ {a:'bio',t:'Tres tipos de contracción',lead:'Concéntrica, excéntrica e isométrica.',
+  b:['En la concéntrica el músculo se acorta mientras genera fuerza; en la excéntrica se alarga; en la isométrica mantiene su longitud.',
+     'El ACSM (2009) recomienda incluir las tres en el programa.'],s:['acsm09','gen']},
+ {a:'bio',t:'Por dónde empezar con biomecánica',lead:'McGinnis presenta la mecánica antes que la anatomía funcional.',
+  b:['La parte externa trata fuerzas, cinemática, cinética, trabajo y potencia, torques y momentos, y cinemática y cinética angular.',
+     'La parte interna cubre materiales biológicos y los sistemas esquelético, muscular y nervioso.',
+     'Está pensado para estudiantes universitarios: lee un capítulo cada vez.'],s:['mcg']}
+];
+F.forEach(function(f,i){f.id='f'+i;});
+
+/* ---------- PREGUNTAS (la primera opción es la correcta; se mezclan al mostrarlas) ---------- */
+var Q=[
+ {id:'q1',a:'nut',q:'Según la ISSN, ¿qué ingesta diaria de proteína basta para la mayoría de personas que entrenan?',
+  o:['1,4–2,0 g por kg de peso','0,8 g por kg de peso','2,5–3,5 g por kg de peso','4,0–5,0 g por kg de peso'],
+  e:'La ISSN (2017) la considera suficiente para construir y mantener masa muscular en la mayoría de personas que hacen ejercicio.',s:['issn']},
+ {id:'q2',a:'nut',q:'En déficit calórico y con entrenamiento de fuerza, ¿qué rango propone la ISSN para conservar masa magra?',
+  o:['2,3–3,1 g/kg','1,0–1,2 g/kg','0,8 g/kg','Menos de 1,4 g/kg'],
+  e:'En periodos hipocalóricos, las personas entrenadas pueden necesitar más proteína que en mantenimiento.',s:['issn']},
+ {id:'q3',a:'nut',q:'¿Cada cuánto conviene repartir las tomas de proteína, según la ISSN?',
+  o:['Cada 3–4 horas','Una sola toma grande al día','Solo justo después de entrenar','Cada 8 horas'],
+  e:'La ISSN recomienda repartir las dosis de forma uniforme a lo largo del día, cada 3–4 horas.',s:['issn']},
+ {id:'q4',a:'nut',q:'¿Cuánto dura, al menos, el efecto anabólico del ejercicio sobre la síntesis de proteínas?',
+  o:['Al menos 24 horas','Unos 30 minutos','Unas 2 horas','Exactamente 1 hora'],
+  e:'Es duradero (al menos 24 h) pero probablemente disminuye con el tiempo; por eso la ventana alrededor del entrenamiento es amplia.',s:['issn']},
+ {id:'q5',a:'nut',q:'¿Qué propone la Pirámide de nutrición de Helms?',
+  o:['Ordenar qué importa primero según el objetivo, con foco en la adherencia','Un plan idéntico y cerrado para todo el mundo','Contar solo las calorías de la cena','Tomar suplementos antes que comida'],
+  e:'El libro se aparta de los planes rígidos y ofrece principios priorizados y estrategias de adherencia a largo plazo.',s:['helms']},
+ {id:'q6',a:'ent',q:'¿Qué tres mecanismos de la hipertrofia revisa Schoenfeld (2010)?',
+  o:['Tensión mecánica, daño muscular y estrés metabólico','Calentamiento, estiramiento y descanso','Hidratación, sueño y suplementos','Velocidad, equilibrio y flexibilidad'],
+  e:'Los tres pueden participar en el crecimiento muscular inducido por el ejercicio.',s:['sch10']},
+ {id:'q7',a:'ent',q:'En una persona sin entrenar, ¿de dónde viene sobre todo el aumento de fuerza al principio?',
+  o:['De adaptaciones neurales','De un gran aumento del tamaño muscular','De la pérdida de grasa corporal','Del crecimiento óseo'],
+  e:'La hipertrofia es casi inexistente al inicio; tras un par de meses pasa a ser el factor dominante.',s:['sch10']},
+ {id:'q8',a:'ent',q:'Según el metaanálisis de 2017, ¿qué relación hay entre series semanales por músculo e hipertrofia?',
+  o:['Graduada: más series, más hipertrofia','No hay ninguna relación','Inversa: menos series dan más músculo','Solo cuenta la primera serie'],
+  e:'Con las categorías de menos de 5, 5–9 y 10 o más series, vieron una relación dosis-respuesta graduada. Un análisis posterior sugiere rendimientos decrecientes con volúmenes altos.',s:['sch17','vol']},
+ {id:'q9',a:'ent',q:'En hombres jóvenes entrenados, ¿qué halló la revisión al comparar 12–20 con más de 20 series semanales por músculo?',
+  o:['No hubo diferencias entre ambos volúmenes','Más de 20 series duplican la hipertrofia','12–20 series rinde menos que menos de 12','Más de 20 series es siempre peligroso'],
+  e:'No se vieron diferencias entre volumen moderado y alto, y 12–20 series puede ser un estándar óptimo en ese perfil.',s:['vol']},
+ {id:'q10',a:'ent',q:'¿Cuántos días por semana recomienda el ACSM (2009) a un nivel intermedio?',
+  o:['3–4 días','1 día','6–7 días','2–3 días'],
+  e:'2–3 días para novatos, 3–4 para intermedios y 4–5 para avanzados.',s:['acsm09']},
+ {id:'q11',a:'ent',q:'Según el ACSM (2009), ¿cuánto subir la carga cuando haces 1–2 repeticiones más de las previstas?',
+  o:['Entre un 2% y un 10%','Entre un 30% y un 40%','Un 0,1%','Duplicarla'],
+  e:'Es un incremento pequeño y gradual, aplicado cuando la carga actual deja de ser exigente.',s:['acsm09']},
+ {id:'q12',a:'ent',q:'¿Qué tipo de documento es el ACSM Position Stand de 2026 sobre entrenamiento de fuerza?',
+  o:['Una revisión de revisiones que actualiza la de 2009','Un ensayo con 20 participantes','Un manual de ejercicios ilustrado','Un plan de entrenamiento cerrado'],
+  e:'Reúne datos de más de 137 estudios y más de 30.000 participantes.',s:['acsm26']},
+ {id:'q13',a:'ent',q:'¿Qué sostienen Zatsiorsky y Kraemer sobre los programas de fuerza?',
+  o:['Ninguno sirve para todos, siempre y en todas las condiciones','El mejor programa es siempre el de 3×10','Un programa no debe cambiar nunca','Solo importa la máquina que se use'],
+  e:'Por eso su libro explica principios y métodos en lugar de una única receta.',s:['zat']},
+ {id:'q14',a:'ent',q:'¿Qué tipos de hipertrofia distingue la literatura?',
+  o:['Miofibrilar, sarcoplásmica y del tejido conectivo','Aguda, crónica y mixta','Neural, ósea y vascular','Concéntrica, excéntrica e isométrica'],
+  e:'La mayor parte de la hipertrofia miofibrilar se da por crecimiento en paralelo de las fibras.',s:['bly']},
+ {id:'q15',a:'bio',q:'¿Cómo se calcula el torque de una fuerza sobre una articulación?',
+  o:['Fuerza × brazo de momento','Fuerza + distancia','Masa ÷ distancia','Velocidad × tiempo'],
+  e:'El brazo de momento es la distancia perpendicular desde la línea de acción de la fuerza hasta el eje de giro.',s:['mcg','gen']},
+ {id:'q16',a:'bio',q:'En una contracción excéntrica, el músculo…',
+  o:['Se alarga mientras genera fuerza','Se acorta mientras genera fuerza','No cambia de longitud','Deja de generar fuerza'],
+  e:'El ACSM (2009) recomienda incluir acciones concéntricas, excéntricas e isométricas.',s:['acsm09','gen']},
+ {id:'q17',a:'bio',q:'En el libro de McGinnis, ¿qué se explica antes?',
+  o:['La mecánica, antes que la anatomía funcional','La nutrición deportiva','La historia de la halterofilia','Las lesiones de rodilla'],
+  e:'Primero las fuerzas y sus efectos; después cómo las estructuras del cuerpo las gestionan.',s:['mcg']},
+ {id:'q18',a:'ana',q:'¿Qué músculo cruza a la vez la cadera y la rodilla?',
+  o:['Recto femoral','Vasto lateral','Glúteo mayor','Sóleo'],
+  e:'El recto femoral, parte del cuádriceps, es biarticular. Los vastos solo cruzan la rodilla.',s:['gen']},
+ {id:'q19',a:'ana',q:'Además de flexionar el codo, ¿qué hace el bíceps braquial?',
+  o:['Supina el antebrazo','Extiende el codo','Abduce la escápula','Extiende la muñeca'],
+  e:'Supinar es girar el antebrazo con la palma hacia arriba.',s:['gen']},
+ {id:'q20',a:'ana',q:'¿Cuáles son los músculos principales del press de banca?',
+  o:['Pectoral mayor, deltoides anterior y tríceps braquial','Dorsal ancho, bíceps y trapecio','Glúteo mayor, isquiotibiales y erectores','Sóleo, gastrocnemio y tibial anterior'],
+  e:'El pectoral mayor lleva el brazo hacia delante y el tríceps extiende el codo.',s:['gen']},
+ {id:'q21',a:'ana',q:'¿Cuáles son los músculos principales del peso muerto convencional?',
+  o:['Glúteo mayor, isquiotibiales y erectores espinales','Pectoral mayor y deltoides anterior','Bíceps braquial y braquial','Solo recto abdominal y oblicuos'],
+  e:'Son los extensores de cadera y de columna, que sostienen el movimiento de bisagra.',s:['gen']},
+ {id:'q22',a:'ana',q:'¿De qué trata el tomo 3 de Fisiología articular de Kapandji?',
+  o:['Tronco y raquis','Miembro superior','Miembro inferior','Solo la mano'],
+  e:'El tomo 1 es el miembro superior, el 2 el miembro inferior y el 3 el tronco y raquis.',s:['kap']}
+];
+Q.push(
+ {id:'q23',a:'bio',q:'En la sentadilla en multipower, ¿qué pasa si adelantas los pies?',o:['La palanca pasa a la cadera y manda más el glúteo','La palanca pasa a la rodilla y manda más el cuádriceps','No cambia nada, la barra va guiada','El trabajo pasa al gemelo'],e:'Con los pies adelantados la rodilla avanza menos y la cadera queda más lejos de la línea de la carga. Muévelo en la simulación.',s:['gen']},
+ {id:'q24',a:'bio',q:'¿En qué punto de una elevación lateral con mancuerna la palanca es mayor?',o:['Con el brazo horizontal','Con el brazo pegado al cuerpo','A 45°','Es igual en todo el recorrido'],e:'La distancia horizontal entre la mancuerna y el hombro es máxima con el brazo horizontal. En máquina, la carga es mucho más constante.',s:['gen']},
+ {id:'q25',a:'ent',q:'En el estudio de Maeo (2021), ¿qué curl femoral hizo crecer más los isquiotibiales?',o:['El sentado','El tumbado','Los dos igual','Ninguno'],e:'Creció más sentado (un 14% frente a un 9%): con la cadera flexionada, los isquios trabajan más estirados.',s:['maeo21']},
+ {id:'q26',a:'ent',q:'¿Con qué posición del brazo creció más el tríceps en Maeo (2023)?',o:['Con el brazo por encima de la cabeza','Con el brazo pegado al costado','Con el brazo detrás del cuerpo','No hubo diferencias'],e:'Por encima de la cabeza la cabeza larga trabaja estirada. Es lo que aporta la katana a tu rutina.',s:['maeo23']},
+ {id:'q27',a:'ana',q:'¿Por qué conviene hacer el gemelo con la rodilla estirada?',o:['Porque el gastrocnemio cruza la rodilla y así trabaja estirado','Porque el sóleo solo trabaja de pie','Porque se mueve menos peso','Porque protege el tobillo'],e:'En Kinoshita (2023) el gastrocnemio creció claramente más de pie que sentado; el sóleo, parecido.',s:['kino']},
+ {id:'q28',a:'bio',q:'En el peso muerto rumano, ¿qué ocurre si la barra se separa de las piernas?',o:['Aumenta la palanca y la espalda carga más','Trabaja más el cuádriceps','Disminuye el esfuerzo de la cadera','No cambia nada'],e:'La carga queda más lejos de la cadera y de la columna. Por eso la barra debe rozar los muslos.',s:['gen']}
+);
+var QBY={};Q.forEach(function(q){QBY[q.id]=q;});
+
+/* ---------- FUENTES ---------- */
+var S=[
+ {a:'ent',items:[
+  ['ACSM Position Stand 2026: Resistance Training Prescription','ACSM','https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823',1],
+  ['ACSM Position Stand 2009: Progression Models in Resistance Training','ACSM','https://sfu.ca/~ryand/kin343/ACSMresistance.pdf',1],
+  ['The mechanisms of muscle hypertrophy and their application to resistance training (2010)','Brad Schoenfeld','https://www.lookgreatnaked.com/articles/mechanisms_of_muscle_hypertrophy.pdf',1],
+  ['Dose-response relationship between weekly resistance training volume and increases in muscle mass (2017)','Schoenfeld, Ogborn, Krieger','https://researchgate.net/profile/Brad-Schoenfeld/publication/305455324_Dose-response_relationship_between_weekly_resistance_training_volume_and_increases_in_muscle_mass_A_systematic_review_and_meta-analysis/links/59dc0269458515e9ab4527d6/Dose-response-relationship-between-weekly-resistance-training-volume-and-increases-in-muscle-mass-A-systematic-review-and-meta-analysis.pdf',1],
+  ['Análisis de volúmenes altos','Stronger By Science','https://www.strongerbyscience.com/?p=56687',1],
+  ['Science and Development of Muscle Hypertrophy, 2.ª ed.','Brad Schoenfeld','https://lookgreatnaked.com/Science_and_Development_of_Muscle_Hypertrophy.php',0],
+  ['Scientific Principles of Hypertrophy Training','Mike Israetel','https://www.goodreads.com/book/show/56443791',0],
+  ['Science and Practice of Strength Training, 3.ª ed.','Zatsiorsky, Kraemer, Fry','https://opencourser.com/book/7zi3gi/science-and-practice-of-strength-training',0]]},
+ {a:'nut',items:[
+  ['ISSN Position Stand: Protein and Exercise (2017)','Jäger et al.','https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153',1],
+  ['The Muscle and Strength Pyramid: Nutrition','Helms, Morgan, Valdez','https://www.goodreads.com/book/show/52665326',0],
+  ['Nutrición desde cero','David Marchante','https://fitgeneration.es/5-mejores-libros-nutricion-deportiva/',0],
+  ['Estrategias dietéticas y composición corporal en halterofilia de élite','Martínez-Rodríguez et al.','https://observatorio-cientifico.ua.es/documentos/6219ae8e8ac9b67e606e7c28?lang=de',0]]},
+ {a:'ana',items:[
+  ['Strength Training Anatomy','Frédéric Delavier','https://www.abebooks.com/9780736041850/Strength-Training-Anatomy-Delavier-Fr%C3%A9d%C3%A9ric-0736041850/plp',0],
+  ['Serie Delavier (14 títulos)','Delavier y colaboradores','https://us.humankinetics.com/collections/anatomy-for-conditioning',0],
+  ['Delavier\u2019s Anatomy for Bigger, Stronger Arms','Delavier, Gundill','https://us.humankinetics.com/products/Delaviers-Anatomy-for-Bigger-Stronger-Arms',0]]},
+ {a:'bio',items:[
+  ['Biomechanics of Sport and Exercise (reseña en JSSM)','Peter McGinnis','https://pmc.ncbi.nlm.nih.gov/articles/PMC3772615/',1],
+  ['Fisiología articular, tomo 1: miembro superior','Adalbert Kapandji','https://www.medicapanamericana.com/es-ES/libros/fisiologia-articular-tomo-1-miembro-superior-tomo-1-miembro-superior-6a-edicion',0],
+  ['Fisiología articular, tomo 2: miembro inferior','Adalbert Kapandji','https://www.medicapanamericana.com/es-ES/libros/fisiologia-articular-tomo-2-miembro-inferior-tomo-2-miembro-inferior',0],
+  ['Fisiología articular, tomo 3: tronco y raquis','Adalbert Kapandji','https://elsolucionario.net/fisiologia-articular-dibujos-comentados-de-mecanica-humana-tomo-3-a-1-kapandji-6ta-edicion/',0]]}
+];
+
+S[0].items.push(['Maeo et al. 2021: curl femoral sentado y tumbado','Med Sci Sports Exerc','https://pmc.ncbi.nlm.nih.gov/articles/PMC7969179',1],['Maeo et al. 2023: tríceps por encima de la cabeza','Eur J Sport Sci',EVID.tri[1],0],['Larsen et al. 2025: extensión de rodilla reclinada','J Sports Sci',EVID.rf[1],0],['Kinoshita et al. 2023: gemelo de pie y sentado','Front Physiol',EVID.calf[1],1],['Técnica para hipertrofia, revisión','Androulakis Korakakis et al.',EVID.tec[1],1],['Wolf et al. 2025: parciales en estiramiento','PeerJ',EVID.lp[1],1]);
+
+/* ---------- ESTADO ---------- */
+var KEY='aula-fuerza-v1';
+var TABS=['ejercicios','registro','test'], OLD={aprender:'d-fichas',calculos:'d-calc',fuentes:'d-fuentes',mapa:''};
+var state={tab:'ejercicios',area:'ess',parea:'all',day:'pierna',ex:'sentadilla',vr:{},muscle:'',known:{},read:{},missed:[],best:0};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv){state.known=sv.known||{};state.read=sv.read||{};state.missed=sv.missed||[];state.best=sv.best||0;if(sv.ex){state.ex=sv.ex;state.day=sv.day;state.vr=sv.vr||{};}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({known:state.known,read:state.read,missed:state.missed,best:state.best,ex:state.ex,day:state.day,vr:state.vr}));}catch(e){}}
+var game={view:'home'};   /* home | quiz | result | deck | deckend */
+
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function srcTags(keys){return '<div class="srcs">'+keys.map(function(k){var s=SRC[k];return '<span class="src '+s[1]+'" title="'+(s[1]==='gen'?'Conocimiento general, sin fuente concreta':'Fuente publicada')+'">'+s[0]+'</span>';}).join('')+'</div>';}
+function pool(){return Q.filter(function(q){return state.parea==='all'||q.a===state.parea;});}
+function nf(n){return n.toLocaleString('es-ES',{maximumFractionDigits:1});}
+function knownCount(){return Q.filter(function(q){return state.known[q.id];}).length;}
+/* Postel: acepta "80", "80,5", "80 kg", " 80.5 " */
+function num(id){var v=String($('#'+id).value).replace(',','.').replace(/[^0-9.]/g,'');var p=v.split('.');if(p.length>2)v=p[0]+'.'+p.slice(1).join('');return parseFloat(v);}
+
+/* ---------- PROGRESO (meta cercana) ---------- */
+function renderProgress(){
+  var k=knownCount(), n=Q.length, left=n-k;
+  $('#prog-n').textContent=k+'/'+n;
+  $('#prog-bar').style.width=Math.round(100*k/n)+'%';
+  var s=left===0?'Las dominas todas.':(left<=5?'Casi: te faltan solo '+left+'.':'Te faltan '+left+' para dominarlas todas.');
+  if(state.best)s+=' Mejor test: '+state.best+'%.';
+  $('#prog-sub').textContent=s;
+}
+
+/* ---------- APRENDER ---------- */
+function areaCount(key){
+  var list=F.filter(function(f){return key==='ess'?f.e:f.a===key;});
+  var r=list.filter(function(f){return state.read[f.id];}).length;
+  return r+'/'+list.length;
+}
+function renderAreaChips(){
+  var keys=[['ess','Esenciales'],['ent',AREAS.ent],['nut',AREAS.nut],['ana',AREAS.ana],['bio',AREAS.bio],['all','Todas']];
+  $('#areas-aprender').innerHTML=keys.map(function(k){
+    return '<button class="chip" data-area="'+k[0]+'" aria-pressed="'+(state.area===k[0])+'">'+k[1]+(k[0]==='all'?'':'<span class="ct">'+areaCount(k[0])+'</span>')+'</button>';
+  }).join('');
+}
+function renderPlates(){
+  var count={};
+  $('#plates').innerHTML=F.map(function(f){
+    count[f.a]=(count[f.a]||0)+1;
+    var show=state.area==='all'||(state.area==='ess'?f.e:f.a===state.area);
+    if(!show)return '';
+    var n=('0'+count[f.a]).slice(-2);
+    return '<article class="plate" data-a="'+f.a+'" data-id="'+f.id+'"><div class="ph"><p class="no">'+AREAS[f.a].toUpperCase()+' · '+n+'</p>'+
+      (f.e&&state.area!=='ess'?'<span class="tag ess">Esencial</span>':'')+
+      '<span class="tag done" data-done'+(state.read[f.id]?'':' hidden')+'>Leída</span></div>'+
+      '<h3>'+f.t+'</h3><p class="lead">'+f.lead+'</p>'+
+      '<button class="more-btn" data-more="'+f.id+'" aria-expanded="false">Ver detalle</button>'+
+      '<div class="more" hidden><ul>'+f.b.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'+srcTags(f.s)+'</div></article>';
+  }).join('');
+}
+function toggleMore(btn){
+  var art=btn.closest('.plate'), more=$('.more',art), open=btn.getAttribute('aria-expanded')==='true';
+  btn.setAttribute('aria-expanded',!open);btn.textContent=open?'Ver detalle':'Ocultar detalle';more.hidden=open;
+  if(!open&&!state.read[art.getAttribute('data-id')]){
+    state.read[art.getAttribute('data-id')]=true;save();$('[data-done]',art).hidden=false;renderAreaChips();
+  }
+}
+
+/* ---------- MAPA ---------- */
+/* [músculo, tipo, ...]: e = elipse (cx,cy,rx,ry,giro,espejo), r = rectángulo (x,y,ancho,alto), p = trazo. Coordenadas de la mitad izquierda de la figura; el espejo se genera. */
+var FRONT=[
+ ['Trapecio','e',80,70,12,5,-18,1],['Deltoides anterior','e',66,90,7,12,0,1],['Deltoides lateral','e',56,93,5,12,0,1],
+ ['Pectoral mayor','e',85,108,16,12,12,1],['Serrato anterior','e',73,134,5,9,8,1],['Oblicuos','e',78,162,7,20,8,1],
+ ['Abdominales','r',90,132,20,54],['Bíceps braquial','e',55,112,7,16,12,1],['Braquial','e',52,130,4,8,12,1],
+ ['Braquiorradial','e',49,156,5,12,6,1],['Antebrazos','e',46,178,6,16,6,1],['Aductor mayor','e',95,236,5,26,0,1],['Cuádriceps','e',84,244,13,42,0,1]
+];
+var BACK=[
+ ['Trapecio','p','M100,60 L128,78 L100,134 L72,78 Z'],['Deltoides posterior','e',66,90,7,12,0,1],['Deltoides lateral','e',56,93,5,12,0,1],
+ ['Romboides','e',90,100,7,10,-10,1],['Redondo mayor','e',72,112,7,5,-20,1],['Dorsal ancho','e',83,142,13,24,-14,1],
+ ['Erectores espinales','e',94,168,4,26,0,1],['Tríceps braquial','e',55,112,7,17,12,1],['Antebrazos','e',46,178,6,16,6,1],
+ ['Glúteo mayor','e',86,208,15,15,0,1],['Isquiotibiales','e',85,256,13,34,0,1],['Gastrocnemio','e',85,324,9,22,0,1],['Sóleo','e',84,356,7,13,0,1]
+];
+var LIMBS=[[62,82,50,142,20],[49,144,44,198,15],[86,208,84,294,34],[84,296,83,372,22]];
+function mshape(s){
+  var m=s[0],t=s[1];
+  if(t==='e'){
+    var one=function(x,r){return '<g transform="rotate('+r+' '+x+' '+s[3]+')"><ellipse class="mus" data-m="'+m+'" cx="'+x+'" cy="'+s[3]+'" rx="'+s[4]+'" ry="'+s[5]+'"/></g>';};
+    return one(s[2],s[6])+(s[7]?one(200-s[2],-s[6]):'');
+  }
+  if(t==='r')return '<rect class="mus" data-m="'+m+'" x="'+s[2]+'" y="'+s[3]+'" width="'+s[4]+'" height="'+s[5]+'" rx="7"/>';
+  return '<path class="mus" data-m="'+m+'" d="'+s[2]+'"/>';
+}
+function figure(list){
+  var o='',i;
+  for(i=0;i<LIMBS.length;i++){var l=LIMBS[i];o+='<line class="limb-o" x1="'+l[0]+'" y1="'+l[1]+'" x2="'+l[2]+'" y2="'+l[3]+'" stroke-width="'+(l[4]+2.4)+'"/><line class="limb-o" x1="'+(200-l[0])+'" y1="'+l[1]+'" x2="'+(200-l[2])+'" y2="'+l[3]+'" stroke-width="'+(l[4]+2.4)+'"/>';}
+  o+='<path class="skin" d="M64,72 Q100,60 136,72 L130,150 Q128,180 122,212 L78,212 Q72,180 70,150 Z"/><circle class="skin" cx="100" cy="30" r="16"/><rect class="skin" x="93" y="44" width="14" height="18" rx="6"/>';
+  for(i=0;i<LIMBS.length;i++){var k=LIMBS[i];o+='<line class="limb-i" x1="'+k[0]+'" y1="'+k[1]+'" x2="'+k[2]+'" y2="'+k[3]+'" stroke-width="'+k[4]+'"/><line class="limb-i" x1="'+(200-k[0])+'" y1="'+k[1]+'" x2="'+(200-k[2])+'" y2="'+k[3]+'" stroke-width="'+k[4]+'"/>';}
+  o+='<ellipse class="skin" cx="43" cy="207" rx="6" ry="8"/><ellipse class="skin" cx="157" cy="207" rx="6" ry="8"/><ellipse class="skin" cx="82" cy="387" rx="11" ry="5"/><ellipse class="skin" cx="118" cy="387" rx="11" ry="5"/>';
+  return o+list.map(mshape).join('');
+}
+function buildBody(){
+  if($('#bodysvg .mus'))return;
+  $('#bodysvg').innerHTML='<text class="lbl" x="100" y="11">FRENTE</text><text class="lbl" x="300" y="11">ESPALDA</text>'+
+    '<g transform="translate(0 16)">'+figure(FRONT)+'</g><g transform="translate(200 16)">'+figure(BACK)+'</g>';
+}
+/* ---------- EJERCICIOS ---------- */
+var EXBY={};EX.forEach(function(e){EXBY[e.id]=e;});
+var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+var sim={t:0,dir:1,wait:0,play:!rm,last:0,lev:true,D:null,tick:0};
+function curEx(){return EXBY[state.ex]||EXBY.sentadilla;}
+function curVar(ex){return ex.vars?(state.vr[ex.id]||ex.vars[0][0]):'';}
+var ICO={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4.5v14H6zM13.5 5H18v14h-4.5z"/></svg>'};
+function setPlay(on){sim.play=on;sim.last=0;$('#play').innerHTML=on?ICO.pause:ICO.play;$('#play').setAttribute('aria-label',on?'Pausar':'Reproducir');if(on)go();}
+function go(){cancelAnimationFrame(sim.raf);sim.last=0;sim.raf=requestAnimationFrame(loop);}
+function pickEx(id,keep){
+  var e=EXBY[id];if(!e)return;state.ex=id;state.day=e.d;if(!keep)state.muscle='';sim.t=0;sim.u=0;sim.dir=1;sim.wait=.4;save();renderEx();
+}
+function centre(box){var b=$('[aria-pressed="true"]',box);if(b)box.scrollLeft=b.offsetLeft-box.offsetLeft-(box.clientWidth-b.offsetWidth)/2;}
+function renderEx(){
+  var ex=curEx(),v=curVar(ex);state.ex=ex.id;if(!DAYS[state.day])state.day=ex.d;
+  $('#days').innerHTML=Object.keys(DAYS).map(function(k){return '<button class="chip" data-day="'+k+'" aria-pressed="'+(state.day===k)+'">'+DAYS[k]+'</button>';}).join('');
+  $('#exers').innerHTML=EX.filter(function(e){return e.d===state.day;}).map(function(e){return '<button class="chip" data-ex="'+e.id+'" aria-pressed="'+(e===ex)+'">'+e.n+'</button>';}).join('');
+  centre($('#days'));centre($('#exers'));
+  $('#exname').textContent=ex.n;
+  $('#explan').innerHTML=ex.plan.length?ex.plan.map(function(p){return '<li><b>'+p[0]+':</b> '+p[1]+'</li>';}).join(''):'<li>No está en tu rutina: es el ejercicio de la página que me pasaste.</li>';
+  $('#vars').innerHTML=(ex.vars||[]).map(function(x){return '<button class="chip" data-var="'+x[0]+'" aria-pressed="'+(x[0]===v)+'">'+x[1]+'</button>';}).join('');
+  $('#cues').innerHTML=ex.cues.map(function(c){return '<li>'+c+'</li>';}).join('');
+  $('#bad').textContent=ex.bad;
+  $('#evid').innerHTML='Para saber más: '+ex.ev.map(function(k){return '<a href="'+EVID[k][1]+'" target="_blank" rel="noopener noreferrer">'+EVID[k][0]+'</a>';}).join(' · ');
+  $('#end0').textContent=ex.st===0?'Estirado':'Contraído';$('#end1').textContent=ex.st===0?'Contraído':'Estirado';
+  $('#cv').setAttribute('aria-label','Muñeco haciendo '+ex.n+'. Músculos: '+ex.mu.map(function(m){return m[0];}).join(', ')+'.');
+  $('#levbtn').textContent=sim.lev?'Ocultar palancas':'Mostrar palancas';
+  $('#bars').innerHTML=ex.mu.map(function(m){return '<button class="mbar" data-mus="'+m[0]+'" aria-pressed="'+(m[0]===state.muscle)+'"><span>'+m[0]+'</span><span class="t"><i></i></span></button>';}).join('');
+  sim.bars=$$('#bars .mbar i');
+  renderUses();
+  var lead=ex.mu[0][0],top=0,pts=[],i,pk=0,pv=0;
+  for(i=0;i<=20;i++){var mm=SIM.demand(ex,i/20,v).mus;for(var k in mm)if(mm[k]>top+.02){top=mm[k];lead=k;}}
+  for(i=0;i<=40;i++){var y=SIM.demand(ex,i/40,v).mus[lead];pts.push(y);if(y>pv+.002){pv=y;pk=i;}}
+  var d=pts.map(function(y,i){return (i?'L':'M')+(i*2.5)+','+(29-y*27).toFixed(2);}).join('');
+  $('#curve').innerHTML='<path class="a" d="'+d+'L100,30L0,30Z"/><path class="l" d="'+d+'"/><line class="h" id="head" x1="0" x2="0" y1="0" y2="30"/>';
+  var flat=Math.max.apply(0,pts)-Math.min.apply(0,pts)<.08,near=pk/40,len=ex.st===0?1-near:near;
+  $('#curvecap').textContent='Curva: esfuerzo del '+lead.toLowerCase()+'. '+(flat?'Casi constante en todo el recorrido.':(len>.66?'Cuesta más con el músculo estirado.':(len<.34?'Cuesta más con el músculo contraído.':'Cuesta más a mitad del recorrido.')));
+  sim.key='';paint(true);
+}
+function renderUses(){
+  var m=state.muscle,ex=curEx(),u=$('#uses');
+  if(!m){u.textContent='Toca un músculo para verlo en el muñeco y saber en qué otros ejercicios lo trabajas.';return;}
+  var o=EX.filter(function(e){return e!==ex&&e.mu.some(function(x){return x[0]===m;});});
+  u.innerHTML=o.length?m+' también trabaja en:<br>'+o.map(function(e){return '<button data-ex="'+e.id+'" data-keep="1">'+e.n+'</button>';}).join(''):m+' no aparece en más ejercicios de tu rutina.';
+}
+function phaseName(ex){
+  var ed=sim.play?.03:.28;if(sim.t<ed||sim.t>1-ed)return (sim.t<.5)===(ex.st===0)?'Punto de estiramiento':'Punto de contracción';
+  if(!sim.play)return 'A mitad del recorrido';
+  return (sim.dir>0)===(ex.up===1)?'Concéntrica · sube la carga':'Excéntrica · frena la carga';
+}
+function paint(force){
+  if(state.tab!=='ejercicios')return;
+  var ex=curEx(),v=curVar(ex),D=SIM.draw($('#cv'),ex,sim.t,v,{lev:sim.lev,sel:state.muscle});sim.D=D;
+  ex.mu.forEach(function(m,i){sim.bars[i].style.transform='scaleX('+D.mus[m[0]].toFixed(3)+')';});
+  var h=$('#head');if(h){h.setAttribute('x1',sim.t*100);h.setAttribute('x2',sim.t*100);}
+  var r=$('#rep');if(document.activeElement!==r||sim.play)r.value=Math.round(sim.t*1000);
+  var zone=sim.t<.28?0:(sim.t>.72?2:1),ph=phaseName(ex),key=ph+zone;
+  if(force||key!==sim.key){sim.key=key;$('#phase').textContent=ph;$('#point').textContent=ex.pts[zone];r.setAttribute('aria-valuetext',ph);}
+  if(force||(sim.tick++%4===0)){
+    $('#lev').innerHTML=sim.lev?ex.j.map(function(j){return '<span><i style="background:'+SIM.C[j]+'"></i>Palanca de '+SIM.JN[j]+': '+Math.round(D.arms[j])+' cm</span>';}).join(''):'';
+    $$('#bodysvg .mus').forEach(function(s){
+      var m=s.getAttribute('data-m'),on=m in D.mus,q=D.mus[m]||0;
+      s.setAttribute('class','mus'+(on?' on':'')+(m===state.muscle?' sel':''));
+      s.style.fill=on?'color-mix(in srgb,#ff5a38 '+Math.round(q*100)+'%,#3b475c)':'';
+    });
+  }
+}
+function loop(now){
+  if(!sim.play||state.tab!=='ejercicios'||document.hidden){sim.last=0;return;}
+  var dt=sim.last?Math.min(.05,(now-sim.last)/1000):0;sim.last=now;
+  var ex=curEx();
+  if(sim.wait>0)sim.wait-=dt;
+  else{
+    var dur=(sim.dir>0)===(ex.up===1)?1.5:2.8;sim.u=(sim.u===undefined?inv(sim.t):sim.u)+sim.dir*dt/dur;
+    if(sim.u>=1){sim.u=1;sim.dir=-1;sim.wait=.5;}else if(sim.u<=0){sim.u=0;sim.dir=1;sim.wait=.5;}
+    sim.t=sim.u*sim.u*(3-2*sim.u);
+  }
+  paint();sim.raf=requestAnimationFrame(loop);
+}
+function inv(t){var a=0,b=1;for(var i=0;i<20;i++){var m=(a+b)/2;if(m*m*(3-2*m)<t)a=m;else b=m;}return a;}
+function wake(){if(sim.play)go();else paint(true);}
+
+/* ---------- FUENTES ---------- */
+function renderSources(){
+  $('#srclist').innerHTML=S.map(function(g){
+    return '<div class="srcgroup" data-a="'+g.a+'"><h3><span class="dot"></span>'+AREAS[g.a]+'</h3><ul>'+g.items.map(function(i){
+      return '<li><span><a href="'+i[2]+'" target="_blank" rel="noopener noreferrer">'+i[0]+'</a>'+(i[3]?'<span class="free">GRATIS</span>':'')+'</span><span class="au">'+i[1]+'</span></li>';
+    }).join('')+'</ul></div>';
+  }).join('');
+}
+
+/* ---------- PRACTICAR ---------- */
+var LET=['A','B','C','D'];
+var quiz=null, deck=null;
+function topbar(i,n){
+  return '<div class="gtop"><button class="btn ghost" data-act="exit">Salir</button><div class="bar"><i style="width:'+Math.round(100*i/n)+'%"></i></div><span class="gcount">'+Math.min(i+1,n)+'/'+n+'</span></div>';
+}
+function setFocus(on){document.body.classList.toggle('focus',on);$('#test-title').hidden=on;}
+function renderGame(){
+  var g=$('#game');
+  var v=game.view;
+  setFocus(v!=='home');
+  if(v==='home')return homeView(g);
+  if(v==='quiz')return quizView(g);
+  if(v==='result')return resultView(g);
+  if(v==='deck')return deckView(g);
+  if(v==='deckend')return deckEndView(g);
+}
+function homeView(g){
+  var pend=pool().filter(function(q){return !state.known[q.id];}).length;
+  var chips=[['all','Todas']].concat(Object.keys(AREAS).map(function(k){return [k,AREAS[k]];}));
+  var h='<p class="hint">Elige un área y cómo quieres practicar.</p><div class="chips" role="group" aria-label="Área">'+
+    chips.map(function(c){return '<button class="chip" data-parea="'+c[0]+'" aria-pressed="'+(state.parea===c[0])+'">'+c[1]+'</button>';}).join('')+'</div>'+
+    '<div class="modes"><button class="mode pri" data-act="quiz"><b>Test</b><span>10 preguntas · unos 3 min</span></button>'+
+    '<button class="mode" data-act="cards"><b>Tarjetas</b><span>'+(pend?pend+' pendientes':'Todas dominadas')+' de '+pool().length+'</span></button></div>';
+  if(state.missed.length)h+='<button class="btn block" data-act="missed">Repasar mis fallos ('+state.missed.length+')</button>';
+  g.innerHTML=h;
+}
+/* TEST */
+function startQuiz(ids,review){
+  var list=ids?ids.map(function(id){return QBY[id];}):shuffle(pool()).slice(0,10);
+  list=shuffle(list).slice(0,10);
+  quiz={list:list.map(function(q){return {q:q,opts:shuffle(q.o.map(function(t,i){return {t:t,ok:i===0};}))};}),i:0,score:0,pick:null,review:!!review,area:state.parea};
+  game.view='quiz';renderGame();
+}
+function quizView(g){
+  var c=quiz.list[quiz.i], q=c.q, a=quiz.pick!==null;
+  var h=topbar(quiz.i,quiz.list.length)+'<p class="qarea" data-a="'+q.a+'"><span class="dot"></span>'+AREAS[q.a]+'</p><h3 class="q">'+q.q+'</h3><div class="opts">';
+  h+=c.opts.map(function(o,i){
+    var cls='opt'+(a?(o.ok?' ok':(i===quiz.pick?' bad':'')):'');
+    return '<button class="'+cls+'" data-opt="'+i+'"'+(a?' disabled':'')+'><span class="l">'+LET[i]+'</span><span>'+o.t+'</span></button>';
+  }).join('')+'</div>';
+  if(a){
+    var good=c.opts[quiz.pick].ok;
+    h+='<div class="fb '+(good?'ok':'bad')+'"><b>'+(good?'Correcto':'Correcta: '+q.o[0])+'</b>'+q.e+srcTags(q.s)+'</div>'+
+       '<div class="actionbar"><button class="btn pri block" data-act="next">'+(quiz.i+1<quiz.list.length?'Siguiente':'Ver resultado')+'</button></div>';
+  }else h+='<p class="keys">Teclas 1–4 para responder</p>';
+  g.innerHTML=h;
+}
+function answer(i){
+  if(!quiz||quiz.pick!==null)return;
+  quiz.pick=i;var c=quiz.list[quiz.i];
+  if(c.opts[i].ok)quiz.score++;else quiz.wrong=(quiz.wrong||[]).concat(c.q.id);
+  renderGame();
+}
+function nextQ(){
+  quiz.i++;quiz.pick=null;
+  if(quiz.i>=quiz.list.length){finishQuiz();return;}
+  renderGame();
+}
+function finishQuiz(){
+  var wrong=quiz.wrong||[], asked=quiz.list.map(function(c){return c.q.id;});
+  state.missed=state.missed.filter(function(id){return asked.indexOf(id)<0||wrong.indexOf(id)>-1;});
+  wrong.forEach(function(id){if(state.missed.indexOf(id)<0)state.missed.push(id);});
+  var pct=Math.round(100*quiz.score/quiz.list.length);
+  quiz.pct=pct;quiz.newBest=false;
+  if(!quiz.review&&quiz.area==='all'&&pct>state.best){quiz.newBest=state.best>0;state.best=pct;}
+  save();renderProgress();
+  game.view='result';renderGame();
+}
+function resultView(g){
+  var n=quiz.list.length, wrong=quiz.wrong||[], pct=quiz.pct;
+  var verdict=pct>=80?'Dominas lo esencial':(pct>=50?'Buen avance':'Primer paso hecho');
+  var by={};quiz.list.forEach(function(c){var a=c.q.a;by[a]=by[a]||[0,0];by[a][1]++;if(wrong.indexOf(c.q.id)<0)by[a][0]++;});
+  var h='<div class="gtop"><button class="btn ghost" data-act="exit">Salir</button><div class="bar"><i style="width:100%"></i></div><span class="gcount">'+n+'/'+n+'</span></div>'+
+    '<p class="big">'+quiz.score+'/'+n+'</p><p class="verdict">'+verdict+(quiz.newBest?' · nuevo récord':'')+'</p><div class="brk">'+
+    Object.keys(by).map(function(a){return '<div data-a="'+a+'"><span>'+AREAS[a]+'</span><span class="bar"><i style="width:'+Math.round(100*by[a][0]/by[a][1])+'%"></i></span><b>'+by[a][0]+'/'+by[a][1]+'</b></div>';}).join('')+'</div>';
+  if(wrong.length){
+    h+='<p class="hint" style="margin-bottom:6px">Para repasar</p><ul class="review">'+wrong.map(function(id){var q=QBY[id];return '<li data-a="'+q.a+'"><span class="dot"></span><span>'+q.q+'</span></li>';}).join('')+'</ul>'+
+      '<div class="stack"><button class="btn pri block" data-act="redo">Repasar fallos ('+wrong.length+')</button><div class="two"><button class="btn" data-act="quiz-same">Otro test</button><button class="btn" data-act="exit">Salir</button></div></div>';
+  }else{
+    h+='<div class="stack"><button class="btn pri block" data-act="quiz-same">Otro test</button><div class="two"><button class="btn" data-act="cards">Probar tarjetas</button><button class="btn" data-act="exit">Salir</button></div></div>';
+  }
+  g.innerHTML=h;
+}
+/* TARJETAS */
+function startDeck(){
+  var p=shuffle(pool().filter(function(q){return !state.known[q.id];}));
+  deck={list:p,i:0,flip:false};
+  game.view=p.length?'deck':'deckend';renderGame();
+}
+function deckView(g){
+  var q=deck.list[deck.i], h=topbar(deck.i,deck.list.length)+'<p class="qarea" data-a="'+q.a+'"><span class="dot"></span>'+AREAS[q.a]+'</p>';
+  if(!deck.flip){
+    h+='<button class="card" data-act="flip"><p class="face">Pregunta · toca para ver la respuesta</p><h3 class="q" style="margin:0">'+q.q+'</h3></button><p class="keys">Enter para voltear</p>';
+  }else{
+    h+='<div class="card" style="cursor:default"><p class="face">Respuesta</p><p class="ans">'+q.o[0]+'</p><p>'+q.e+'</p>'+srcTags(q.s)+'</div>'+
+       '<div class="actionbar"><div class="two"><button class="btn" data-act="again">Repasar luego</button><button class="btn pri" data-act="knew">La sabía</button></div></div><p class="keys">← repasar luego · → la sabía</p>';
+  }
+  g.innerHTML=h;
+}
+function cardNext(knew){
+  var q=deck.list[deck.i];
+  if(knew){state.known[q.id]=true;save();renderProgress();}
+  deck.i++;deck.flip=false;
+  if(deck.i>=deck.list.length)game.view='deckend';
+  renderGame();
+}
+function deckEndView(g){
+  var total=pool().length, k=pool().filter(function(q){return state.known[q.id];}).length, left=total-k;
+  g.innerHTML='<div class="gtop"><button class="btn ghost" data-act="exit">Salir</button><div class="bar"><i style="width:'+Math.round(100*k/Math.max(total,1))+'%"></i></div><span class="gcount">'+k+'/'+total+'</span></div>'+
+    '<p class="verdict">'+(left===0?'Todas dominadas':'Mazo terminado · quedan '+left)+'</p><div class="stack">'+
+    (left?'<button class="btn pri block" data-act="cards">Repasar las pendientes</button>':'<button class="btn pri block" data-act="quiz">Hacer un test</button>')+
+    '<div class="two"><button class="btn" data-act="reset">Reiniciar área</button><button class="btn" data-act="exit">Salir</button></div></div>';
+}
+function exitGame(){quiz=null;deck=null;game.view='home';renderGame();window.scrollTo(0,0);}
+
+/* ---------- CALCULAR ---------- */
+function calcProt(){
+  var w=num('p-peso'), m=$('#p-modo').value, o=$('#p-out');
+  if(!(w>0)){o.innerHTML='<span>Escribe tu peso, por ejemplo 80 o 80,5.</span>';return;}
+  var lo=m==='mant'?1.4:2.3, hi=m==='mant'?2.0:3.1, a=Math.round(w*lo), b=Math.round(w*hi);
+  o.innerHTML='<b>'+a+'–'+b+' g al día</b><span>En 4 tomas: unos '+Math.round(a/4)+'–'+Math.round(b/4)+' g por toma.</span>';
+}
+function calcTorque(){
+  var m=parseFloat($('#t-carga').value), a=num('t-a'), b=num('t-b'), o=$('#t-out');
+  $('#t-carga-v').textContent=m+' kg';
+  if(!(a>0)||!(b>0)){o.innerHTML='<span>Escribe las dos distancias en cm, por ejemplo 30 y 45.</span>';return;}
+  var ta=m*9.81*a/100, tb=m*9.81*b/100, d=Math.round(100*(tb-ta)/ta);
+  o.innerHTML='<b>A '+nf(Math.round(ta))+' · B '+nf(Math.round(tb))+' N·m</b><span>'+(d===0?'Mismo torque en A y B.':'B exige un '+Math.abs(d)+'% '+(d>0?'más':'menos')+' de torque que A con la misma carga.')+'</span>';
+}
+function calcNext(){
+  var c=num('s-carga'), o=$('#s-out');
+  if(!(c>0)){o.innerHTML='<span>Escribe tu carga actual, por ejemplo 50 o 52,5.</span>';return;}
+  o.innerHTML='<b>'+nf(Math.round(c*1.02*10)/10)+'–'+nf(Math.round(c*1.10*10)/10)+' kg</b><span>Entre un 2% y un 10% más que '+nf(c)+' kg. Redondea al disco que tengas.</span>';
+}
+
+/* ---------- NAVEGACIÓN ---------- */
+function showTab(t){
+  if(TABS.indexOf(t)<0){if(OLD[t])$('#'+OLD[t]).open=true;t='ejercicios';}
+  state.tab=t;
+  $$('[data-view]').forEach(function(v){v.hidden=v.getAttribute('data-view')!==t;});
+  $$('.tab').forEach(function(b){var on=b.getAttribute('data-tab')===t;b.setAttribute('aria-selected',on);});
+  if(t!=='test'&&game.view!=='home'){game.view='home';quiz=null;deck=null;}
+  renderGame();
+  if(t==='ejercicios')wake();
+  if(t==='registro')REG.show();else REG.hide();
+}
+function goTab(n){showTab(n);window.scrollTo(0,0);try{history.replaceState(null,'','#'+n);}catch(x){}}
+function renderAll(){
+  REG.init({EX:EX,DAYS:DAYS,openEx:function(id){pickEx(id);goTab('ejercicios');}});
+  renderProgress();renderAreaChips();renderPlates();buildBody();renderSources();calcProt();calcTorque();calcNext();showTab(state.tab);renderEx();setPlay(sim.play);
+}
+
+document.addEventListener('click',function(e){
+  var ms=e.target.closest('.mus');
+  if(ms){selMus(ms.getAttribute('data-m'));return;}
+  var t=e.target.closest('button');if(!t)return;
+  if(t.classList.contains('tab')){goTab(t.getAttribute('data-tab'));return;}
+  if(t.hasAttribute('data-goto')){goTab(t.getAttribute('data-goto'));return;}
+  if(t.id==='logbtn'){REG.open(state.ex,curEx().d);goTab('registro');return;}
+  if(t.hasAttribute('data-area')){state.area=t.getAttribute('data-area');renderAreaChips();renderPlates();return;}
+  if(t.hasAttribute('data-more')){toggleMore(t);return;}
+  if(t.hasAttribute('data-day')){pickEx(EX.filter(function(e){return e.d===t.getAttribute('data-day');})[0].id);return;}
+  if(t.hasAttribute('data-ex')){var kp=t.hasAttribute('data-keep');pickEx(t.getAttribute('data-ex'),kp);if(kp)$('.simcard').scrollIntoView({block:'start'});return;}
+  if(t.hasAttribute('data-var')){state.vr[state.ex]=t.getAttribute('data-var');save();renderEx();return;}
+  if(t.hasAttribute('data-mus')){selMus(t.getAttribute('data-mus'));return;}
+  if(t.id==='play'){setPlay(!sim.play);if(!sim.play)paint(true);return;}
+  if(t.id==='levbtn'){sim.lev=!sim.lev;t.textContent=sim.lev?'Ocultar palancas':'Mostrar palancas';paint(true);return;}
+  if(t.hasAttribute('data-parea')){state.parea=t.getAttribute('data-parea');renderGame();return;}
+  if(t.hasAttribute('data-opt')){answer(+t.getAttribute('data-opt'));return;}
+  var act=t.getAttribute('data-act');if(!act)return;
+  switch(act){
+    case 'quiz':startQuiz();break;
+    case 'quiz-same':startQuiz();break;
+    case 'missed':startQuiz(state.missed.slice(),true);break;
+    case 'redo':startQuiz((quiz.wrong||[]).slice(),true);break;
+    case 'next':nextQ();break;
+    case 'cards':startDeck();break;
+    case 'flip':deck.flip=true;renderGame();break;
+    case 'knew':cardNext(true);break;
+    case 'again':cardNext(false);break;
+    case 'reset':pool().forEach(function(q){delete state.known[q.id];});save();renderProgress();startDeck();break;
+    case 'exit':exitGame();break;
+  }
+});
+document.addEventListener('keydown',function(e){
+  if(e.metaKey||e.ctrlKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test((e.target.tagName||'')))return;
+  if(game.view==='quiz'&&quiz){
+    if(quiz.pick===null&&/^[1-4]$/.test(e.key)){answer(+e.key-1);e.preventDefault();}
+    else if(quiz.pick!==null&&(e.key==='Enter'||e.key==='ArrowRight')){nextQ();e.preventDefault();}
+  }else if(game.view==='deck'&&deck){
+    if(!deck.flip&&(e.key==='Enter'||e.key===' ')){deck.flip=true;renderGame();e.preventDefault();}
+    else if(deck.flip&&e.key==='ArrowRight'){cardNext(true);e.preventDefault();}
+    else if(deck.flip&&e.key==='ArrowLeft'){cardNext(false);e.preventDefault();}
+  }
+});
+['p-peso','p-modo'].forEach(function(id){$('#'+id).addEventListener('input',calcProt);});
+['t-carga','t-a','t-b'].forEach(function(id){$('#'+id).addEventListener('input',calcTorque);});
+$('#s-carga').addEventListener('input',calcNext);
+function selMus(m){state.muscle=m===state.muscle?'':m;$$('#bars .mbar').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-mus')===state.muscle);});renderUses();paint(true);}
+$('#rep').addEventListener('input',function(){if(sim.play)setPlay(false);sim.t=this.value/1000;sim.u=undefined;sim.wait=0;paint();sim.tick=0;});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)wake();});
+window.addEventListener('resize',function(){paint(true);});
+window.addEventListener('hashchange',function(){showTab(location.hash.slice(1));});
+
+function start(d){
+  if(d&&typeof d==='object'){
+    ['tab','area','parea','day','ex','muscle'].forEach(function(k){if(typeof d[k]==='string')state[k]=d[k];});
+    if(d.known&&typeof d.known==='object')state.known=Object.assign({},state.known,d.known);
+    if(d.read&&typeof d.read==='object')state.read=Object.assign({},state.read,d.read);
+    if(Array.isArray(d.missed))d.missed.forEach(function(id){if(state.missed.indexOf(id)<0&&QBY[id])state.missed.push(id);});
+    if(typeof d.best==='number'&&d.best>state.best)state.best=d.best;
+  }
+  if(d&&d.vr&&typeof d.vr==='object')state.vr=d.vr;
+  if(!EXBY[state.ex]){state.ex='sentadilla';state.day='pierna';}
+  var h=location.hash.slice(1);if(h in OLD||TABS.indexOf(h)>-1)state.tab=h;
+  renderAll();
+}
+window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return JSON.parse(JSON.stringify(state));});
+window.claude&&window.claude.hot&&window.claude.hot.ready?window.claude.hot.ready(start):start((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
+})();
+</script>
+<script src="/app.js"></script>
+</body>
+</html>
