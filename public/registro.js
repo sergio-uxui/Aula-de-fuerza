@@ -171,17 +171,17 @@ function home(){
   h+='<p class="pl-foot">En total llevas '+tot+' de '+NM*NS+' entrenos.</p><button class="link" data-plfree="1">Apuntar un ejercicio fuera del plan</button>';
   $('#pl-home').innerHTML=h;var on=$('#pl-home [aria-pressed="true"]'),sc=$('#pl-home .scroller');sc.scrollLeft=on.offsetLeft-sc.offsetLeft-(sc.clientWidth-on.offsetWidth)/2;
 }
-/* bajo las series: siguiente ejercicio o terminar */
+/* botón flotante: siguiente ejercicio, terminar o volver; bajo las series solo quedan los avisos */
 function foot(){
-  var f=$('#pl-end'),c=ctx();if(!f)return;if(!c){f.innerHTML='';return;}
-  var x=ses(c),L=PLAN[c.s-1].ex,i=L.map(function(e){return e.id;}).indexOf(ui.ex),nx=L[i+1],h='',nm=PLAN[c.s-1].n;
-  if(x.done&&!x.fin)h='<p class="pl-msg ok"><b>'+nm+' completado.</b></p><button class="btn pri block" data-plback="1">Volver al microciclo</button>';
-  else{
-    if(nx)h='<button class="btn pri block" data-go="'+nx.id+'">Siguiente: '+exName(nx.id).n+'</button>';
-    if(x.fin)h+='<button class="link" data-plopen="1">Este entreno está terminado. Volver a abrirlo</button>';
-    else if(!nx)h+=finBtn(x,nm);
+  var c=ctx(),h='',n='';
+  if(c){
+    var x=ses(c),L=PLAN[c.s-1].ex,i=L.map(function(e){return e.id;}).indexOf(ui.ex),nx=L[i+1],nm=PLAN[c.s-1].n,all1=x.done&&!x.fin;
+    if(all1)h='<p class="pl-msg ok"><b>'+nm+' completado.</b></p>';
+    if(x.fin)h='<button class="link" data-plopen="1">Este entreno está terminado. Volver a abrirlo</button>';
+    n=nx&&!all1?'<button class="fab pri" data-go="'+nx.id+'" aria-label="Siguiente: '+exName(nx.id).n+'">Siguiente<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>':
+      x.done?'<button class="fab pri" data-plback="1">Volver al microciclo</button>':'<button class="fab pri" data-plfin="1">Terminar '+nm+'</button>';
   }
-  if(f._h!==h){f._h=h;f.innerHTML=h;}
+  [[$('#pl-end'),h],[$('#nextbox'),n]].forEach(function(p){if(p[0]&&p[0]._h!==p[1]){p[0]._h=p[1];p[0].innerHTML=p[1];}});
 }
 function finBtn(x,nm){var k=x.tot-x.n;return '<button class="btn pri block" data-plfin="1">Terminar '+nm+'</button>'+(k?'<p class="rg-tip">'+(k===1?'Falta 1 ejercicio por apuntar.':'Faltan '+k+' ejercicios por apuntar.')+' Puedes terminar igualmente.</p>':'');}
 
@@ -202,8 +202,8 @@ function work(){
   $('#exspec').innerHTML=h;heads();editor($('#logbox'),ui.ex);foot();
 }
 function heads(){
-  var c=ctx(),d=c?sesDate():ui.date,x=c&&ses(c);
-  $('#dt-t').textContent=c?PLAN[c.s-1].n:'Fuera del plan';$('#dt-s').textContent=c?MICROS[c.m-1]+' · '+x.n+' de '+x.tot:'No cuenta para el microciclo';
+  var c=ctx(),d=c?sesDate():ui.date;
+  $('#dt-t').textContent=c?PLAN[c.s-1].n+' · '+(c.m===NM?'Descarga':'Micro '+c.m):'Fuera del plan';$('#dt-s').textContent=exName(ui.ex).n;
   $('#rg-date').value=d;$('#rg-date').max=today();$('#rg-dlabel').textContent=d===today()?'Hoy':sh(d);
   $('#strip').innerHTML=c?PLAN[c.s-1].ex.map(function(e,i){var k=status1(e.id);return '<li><button data-go="'+e.id+'" class="'+['','part','ok'][k]+'"'+(e.id===ui.ex?' aria-current="step"':'')+' aria-label="'+exName(e.id).n+['','. A medias','. Hecho'][k]+'">'+(k===2?'✓':i+1)+'</button></li>';}).join(''):'';
 }
@@ -221,7 +221,7 @@ function editor(b,id){
   b._saved=JSON.stringify(now);
   b.innerHTML=(p?'<p class="rg-plan"><b>'+(where(p)||'Última vez')+'</b>, '+lg(p.d)+': '+setsTxt(p.sets)+(p.nota?'<br>Nota: '+esc(p.nota):'')+'</p>':'')+
    '<div class="rg-cols"><span>Serie</span><span>Peso (kg)</span><span>Reps</span><span></span></div><div class="rg-rows">'+rowsHtml(id,now?now.sets:[],n)+'</div>'+
-   '<div class="rg-acts"><button class="btn" data-rgadd="1">Añadir serie</button>'+(p?'<button class="btn" data-rgcopy="1">Copiar la última vez</button>':'')+'</div>'+
+   '<div class="rg-acts"><button class="addset" data-rgadd="1">Añadir serie</button>'+(p?'<button class="btn" data-rgcopy="1">Copiar la última vez</button>':'')+'</div>'+
    '<p class="rg-tip">'+(p?'En gris, el peso de la última vez'+(t.length?' y las repeticiones que tocan':'')+'. Si solo escribes las repeticiones, se usa ese peso.':'Se guarda solo al escribir. En dominadas y fondos, deja el peso vacío o pon el lastre.')+'</p>'+
    '<label class="rg-note">Nota<input data-f="nota" autocomplete="off" maxlength="200" placeholder="Opcional"></label>'+
    '<div id="pl-end"></div><details class="evo"'+(ui.evo?' open':'')+'><summary>Evolución e historial</summary><div class="rg-prog"><div class="chips">'+Object.keys(MET).map(function(k){return '<button class="chip" data-rgmet="'+k+'" aria-pressed="'+(k===ui.metric)+'">'+MET[k][0]+'</button>';}).join('')+'</div><div class="rg-scope"></div><div class="plot"></div><div class="rg-hist"></div></div></details>';
@@ -377,7 +377,7 @@ function click(e){
   else if(a('data-pls'))openSes({run:planCfg().run,m:ui.m||(cur()||{m:NM}).m,s:+a('data-pls')});
   else if(a('data-go')){api.closeSheet();toEx(a('data-go'));}
   else if(a('data-plback'))api.go('entreno');
-  else if(a('data-plfin')){saveNow();var c=ui.c,x=ses(c);if(x.n<x.tot&&!twice(t,'¿Seguro? Pulsa otra vez para terminar'))return;put('ajustes/fin-'+c.run+'-'+c.m+'-'+c.s,{fin:sesDate()});ui.flash=PLAN[c.s-1].n+' completado.';api.closeSheet();api.go('entreno');}
+  else if(a('data-plfin')){saveNow();var c=ui.c,x=ses(c);if(x.n<x.tot&&!twice(t,'Faltan '+(x.tot-x.n)+'. ¿Terminar ya?'))return;put('ajustes/fin-'+c.run+'-'+c.m+'-'+c.s,{fin:sesDate()});ui.flash=PLAN[c.s-1].n+' completado.';api.closeSheet();api.go('entreno');}
   else if(a('data-plopen')){put('ajustes/fin-'+ui.c.run+'-'+ui.c.m+'-'+ui.c.s,null);heads();foot();}
   else if(a('data-pljump')){if(!twice(t,'¿Seguro? Pulsa otra vez para cambiar'))return;put('ajustes/plan',{run:planCfg().run,desde:+a('data-pljump')});home();}
   else if(a('data-plnew')){if(!twice(t,'¿Seguro? Lo anterior se conserva en tu historial'))return;put('ajustes/plan',{run:planCfg().run+1,desde:1});ui.m=0;home();window.scrollTo(0,0);}

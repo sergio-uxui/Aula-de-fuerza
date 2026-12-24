@@ -47,7 +47,7 @@ h1{margin:0;font:800 clamp(30px,6vw,44px)/.9 var(--f-display);letter-spacing:.01
 .bar i{display:block;height:100%;width:0;border-radius:inherit;background:var(--acc);transition:width .25s ease}
 .prog p{margin:8px 0 0;font-size:14px;color:var(--mute)}
 </style>
-<header class="top" id="top"><div class="wrap"><h1>Aula de fuerza</h1></div></header>
+<h1 class="sr">Aula de fuerza</h1>
 
 <style>
 .nav{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -78,7 +78,7 @@ body.focus .top,body.focus .nav{display:none}
 <style>
 html{scroll-padding-top:72px}
 /* en iPhone, si algo se sale por la derecha Safari aleja toda la página */
-main.wrap{padding:16px 16px 32px;overflow-x:clip}
+main.wrap{padding:calc(16px + env(safe-area-inset-top)) 16px 32px;overflow-x:clip}
 #v-ejercicio{touch-action:pan-y pinch-zoom}
 .slide #v-ejercicio{transition:transform .2s ease-out}
 @keyframes vuelve{from{opacity:0;transform:translateX(-28px)}}
@@ -126,15 +126,14 @@ h2.sec{margin:0 0 6px;font:800 clamp(34px,6vw,48px)/.95 var(--f-display);text-tr
 .screen{position:relative}
 .onair{position:absolute;top:12px;left:16px;max-width:32%;margin:0;font:800 17px/1 var(--f-display);text-transform:uppercase;opacity:0;transition:opacity .15s;pointer-events:none}
 .meta{padding:14px 0 0}
-.t-det .top{display:none}
-.dhead{display:flex;align-items:center;gap:6px;min-height:52px;margin:-8px 0 8px -12px;padding-top:env(safe-area-inset-top)}
+.dhead{display:flex;align-items:center;gap:6px;min-height:52px;margin:-8px 0 8px -12px}
 .backbtn{flex:0 0 48px;display:grid;place-items:center;height:48px;border:0;background:none;color:var(--text);cursor:pointer}
-.backbtn svg,.listbtn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.backbtn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .dt{flex:1;min-width:0}
 .dt b{display:block;font:800 24px/1 var(--f-display);text-transform:uppercase}
 .dt small{display:block;margin-top:2px;font-size:13px;color:var(--mute)}
 .dhead .rg-pick{flex:0 0 auto;min-height:40px;padding:0 14px;font-size:17px}
-body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) .listbtn,body:not(.logging) .spec,.logging #explan{display:none}
+body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) .spec,.logging #explan,.logging .dtitle{display:none}
 .strip{display:flex;gap:5px;margin:0 0 10px;padding:0;list-style:none}
 .strip:empty{display:none}
 .strip li{flex:1 1 0;max-width:64px}
@@ -143,8 +142,7 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
 .strip button.part{color:var(--text)}
 .strip button[aria-current]{background:var(--text);border-color:var(--text);color:var(--bg)}
 .dtitle{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 0 0}
-.listbtn{flex:0 0 48px;display:grid;place-items:center;height:48px;margin:-6px 0 0;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel2);color:var(--text);cursor:pointer}
-.spec{margin:6px 0 0;font-size:15px}
+.spec{margin:0 0 12px;font-size:15px}
 .spec u{text-decoration:none;margin-left:4px;padding:1px 6px;border:1px solid var(--mute);border-radius:5px;font-size:11px;font-weight:600}
 .spec span{color:var(--mute)}
 .info button{scroll-margin-top:60svh}
@@ -163,7 +161,7 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
 .plan{margin:6px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
 .plan b{color:var(--text);font-weight:600}
 #cv{display:block;width:100%;height:clamp(170px,31svh,300px)}
-@media (min-width:821px){.dhead{padding-top:0;margin-bottom:12px}.strip{margin-bottom:22px}.player{box-shadow:0 -16px 0 var(--bg)}#cv{height:clamp(200px,40svh,400px)}}
+@media (min-width:821px){.dhead{margin-bottom:12px}.strip{margin-bottom:22px}.player{box-shadow:0 -16px 0 var(--bg)}#cv{height:clamp(200px,40svh,400px)}}
 .vars{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0 0}
 .vars:empty{display:none}
 .ctl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:0 16px}
@@ -241,9 +239,10 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
         </div>
         <div class="now"><b id="phase"></b><p id="point"></p></div>
       </div>
-      <div class="dtitle"><div><h3 class="exname" id="exname"></h3><p class="spec" id="exspec"></p></div><button class="listbtn" id="listbtn" aria-haspopup="dialog" aria-label="Ver todos los ejercicios de este entreno"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></button></div>
+      <div class="dtitle"><div><h3 class="exname" id="exname"></h3></div></div>
       <div class="rg-body" id="logbox" hidden></div>
       <div class="meta">
+        <p class="spec" id="exspec"></p>
         <ul class="plan" id="explan"></ul>
         <div class="vars" id="vars" role="group" aria-label="Variante"></div>
         <p class="cap" id="curvecap"></p>
@@ -364,7 +363,10 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
 <style>
 .fabs{position:fixed;z-index:9;right:max(16px,calc((100vw - 980px)/2 + 16px));bottom:calc(24px + env(safe-area-inset-bottom));display:flex;gap:12px}
 @media (max-width:720px){.fabs{bottom:calc(76px + env(safe-area-inset-bottom))}}
-body:not(.t-det) .fabs,.logging .fabs{display:none}
+body:not(.t-det) .fabs,.logging #fabs,body:not(.logging) #lfabs{display:none}
+#nextbox{display:contents}
+#lfabs .fab.pri{padding:0 20px}
+#lfabs .fab.pri svg{margin:0 -6px 0 6px}
 .fab{display:flex;align-items:center;justify-content:center;height:56px;min-width:56px;padding:0 20px 0 16px;border:1px solid #465064;border-radius:28px;background:var(--panel2);color:var(--text);font:600 15px/1 var(--f-body);cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.5);transition:padding .18s}
 .fab.pri{border-color:var(--acc);background:var(--acc);color:var(--acc-ink)}
 .fab:active{transform:scale(.96)}
@@ -372,8 +374,8 @@ body:not(.t-det) .fabs,.logging .fabs{display:none}
 .fab span{line-height:1.5;overflow:hidden;max-width:120px;margin-left:8px;white-space:nowrap;transition:max-width .18s,margin .18s,opacity .12s}
 .mini .fab{padding:0 15px}
 .mini .fab span{max-width:0;margin-left:0;opacity:0}
-.t-det:not(.logging) .foot{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
-@media (max-width:720px){.t-det:not(.logging) .foot{padding-bottom:calc(150px + env(safe-area-inset-bottom))}}
+.t-det .foot{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+@media (max-width:720px){.t-det .foot{padding-bottom:calc(150px + env(safe-area-inset-bottom))}}
 .sheet{width:100%;max-width:560px;max-height:82svh;margin:auto auto 0;padding:0;border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;background:var(--panel);color:var(--text);overflow:hidden}
 .sheet[open]{display:flex;flex-direction:column;animation:up .2s ease-out}
 .sheet::backdrop{background:rgba(0,0,0,.6)}
@@ -395,6 +397,10 @@ body:not(.t-det) .fabs,.logging .fabs{display:none}
 .pick[aria-pressed="true"]{background:var(--panel2)}
 .pick[aria-pressed="true"]::after{content:"✓";font-weight:700;color:var(--acc)}
 </style>
+<div class="fabs" id="lfabs">
+  <button class="fab" id="listbtn" style="padding:0 15px" aria-haspopup="dialog" aria-label="Ver todos los ejercicios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></button>
+  <div id="nextbox"></div>
+</div>
 <div class="fabs" id="fabs">
   <button class="fab" id="pickbtn" aria-haspopup="dialog" aria-label="Cambiar de ejercicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg><span>Cambiar</span></button>
   <button class="fab pri" id="logbtn" aria-label="Registrar series de este ejercicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Registrar</span></button>
@@ -453,6 +459,7 @@ body:not(.t-det) .fabs,.logging .fabs{display:none}
 .evo summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--mute)}
 .evo[open] summary::after{content:"–"}
 #pl-end{margin-top:18px;display:grid;gap:8px}
+#pl-end:empty{display:none}
 #pl-end .link{justify-self:center}
 .rg-plan{margin:0 0 14px;font-size:13px;color:var(--mute)}
 .rg-cols,.rg-row{display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center}
@@ -468,6 +475,9 @@ body:not(.t-det) .fabs,.logging .fabs{display:none}
 .rg-body input::placeholder,#v-peso input::placeholder{color:#6f7788;font-weight:500}
 .rg-x{min-height:44px;border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer}
 .rg-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.addset{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 12px 0 0;border:0;background:none;color:var(--text);font:600 15px/1 var(--f-body);cursor:pointer}
+.addset::before{content:"+";font-size:22px;font-weight:400;color:var(--acc)}
+.addset:active{opacity:.6}
 .rg-tip{margin:10px 0 0;font-size:13px;color:var(--mute)}
 .rg-note{display:grid;gap:6px;margin-top:14px;font-size:13px;color:var(--mute)}
 .rg-body .rg-note input:not([type=date]):not([type=checkbox]){font-size:16px;font-weight:400}
