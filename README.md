@@ -1,6 +1,6 @@
 # Aula de fuerza
 
-Simulador de ejercicios con palancas y músculos, y registro de series y peso corporal. Es una web estática: no hay que compilar nada.
+Tres secciones: biblioteca de ejercicios con palancas y músculos, entreno por microciclos con la animación y el registro en la misma pantalla, y peso corporal. Es una web estática: no hay que compilar nada.
 
 ## Desplegar en Vercel
 
