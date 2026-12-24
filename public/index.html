@@ -364,9 +364,20 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
 .fabs{position:fixed;z-index:9;right:max(16px,calc((100vw - 980px)/2 + 16px));bottom:calc(24px + env(safe-area-inset-bottom));display:flex;gap:12px}
 @media (max-width:720px){.fabs{bottom:calc(76px + env(safe-area-inset-bottom))}}
 body:not(.t-det) .fabs,.logging #fabs,body:not(.logging) #lfabs{display:none}
+@media (max-width:720px){
+  .nav,.fabs{transition:transform .22s ease}
+  .nonav .nav{transform:translateY(101%)}
+  .nonav .fabs{transform:translateY(60px)}
+}
 #nextbox{display:contents}
 #lfabs .fab.pri{padding:0 20px}
-#lfabs .fab.pri svg{margin:0 -6px 0 6px}
+#lfabs .fab.pri svg{margin:0 -6px 0 6px;transition:margin .18s}
+#lfabs .fab.pri span{margin-left:0}
+@media (max-width:720px){
+  .nonav #lfabs .fab.nx{padding:0 15px}
+  .nonav #lfabs .fab.nx span{max-width:0;opacity:0}
+  .nonav #lfabs .fab.nx svg{margin:0}
+}
 .fab{display:flex;align-items:center;justify-content:center;height:56px;min-width:56px;padding:0 20px 0 16px;border:1px solid #465064;border-radius:28px;background:var(--panel2);color:var(--text);font:600 15px/1 var(--f-body);cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.5);transition:padding .18s}
 .fab.pri{border-color:var(--acc);background:var(--acc);color:var(--acc-ink)}
 .fab:active{transform:scale(.96)}
@@ -1160,7 +1171,7 @@ function showTab(t){
   $$('[data-view]').forEach(function(v){v.hidden=v.getAttribute('data-view')!==t;});
   document.body.classList.toggle('t-det',t==='ejercicio');marks();
   if(t!=='test'&&game.view!=='home'){game.view='home';quiz=null;deck=null;}
-  renderGame();closeSheet();
+  renderGame();closeSheet();ny=null;bar(false);
   if(t==='ejercicio'){place();wake();}
   if(t==='biblioteca')renderLib();
   REG.draw();stick();
@@ -1283,8 +1294,18 @@ $('#rep').addEventListener('input',function(){if(sim.play)setPlay(false);sim.t=t
 var stk=false;
 function stick(){var p=$('#player'),on=state.tab==='ejercicio'&&innerWidth<=820&&$('.stage').getBoundingClientRect().top<p.getBoundingClientRect().top-1;if(on!==stk){stk=on;document.body.classList.toggle('stuck',on);}$('#fabs').classList.toggle('mini',window.scrollY>60||innerHeight<620);}
 window.addEventListener('scroll',stick,{passive:true});
+/* la barra de secciones se esconde al bajar y vuelve al subir; el rebote del final de página en iPhone no cuenta */
+var ny=null;
+function bar(hide){document.body.classList.toggle('nonav',hide);}
+window.addEventListener('scroll',function(){
+  var y=window.scrollY,max=document.documentElement.scrollHeight-innerHeight;
+  if(y<=10){ny=Math.max(0,y);bar(false);return;}
+  if(ny===null||y>=max){if(ny!==null&&y-ny>12)bar(true);ny=Math.min(y,max);return;}
+  if(y-ny>12){bar(true);ny=y;}else if(ny-y>12){bar(false);ny=y;}
+},{passive:true});
+$('#nav').addEventListener('focusin',function(){bar(false);});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)wake();});
-var lw=innerWidth;window.addEventListener('resize',function(){paint(true);stick();if(state.tab==='biblioteca'&&innerWidth!==lw)thumbs();lw=innerWidth;});
+var lw=innerWidth;window.addEventListener('resize',function(){paint(true);stick();if(innerWidth!==lw){ny=null;bar(false);if(state.tab==='biblioteca')thumbs();}lw=innerWidth;});
 $('#lib-q').addEventListener('input',renderLib);
 window.addEventListener('hashchange',function(){var t=location.hash.slice(1);if(t===state.tab)return;showTab(t);window.scrollTo(0,scr[state.tab]||0);});
 

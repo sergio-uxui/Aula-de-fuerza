@@ -178,7 +178,7 @@ function foot(){
     var x=ses(c),L=PLAN[c.s-1].ex,i=L.map(function(e){return e.id;}).indexOf(ui.ex),nx=L[i+1],nm=PLAN[c.s-1].n,all1=x.done&&!x.fin;
     if(all1)h='<p class="pl-msg ok"><b>'+nm+' completado.</b></p>';
     if(x.fin)h='<button class="link" data-plopen="1">Este entreno está terminado. Volver a abrirlo</button>';
-    n=nx&&!all1?'<button class="fab pri" data-go="'+nx.id+'" aria-label="Siguiente: '+exName(nx.id).n+'">Siguiente<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>':
+    n=nx&&!all1?'<button class="fab pri nx" data-go="'+nx.id+'" aria-label="Siguiente: '+exName(nx.id).n+'"><span>Siguiente</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>':
       x.done?'<button class="fab pri" data-plback="1">Volver al microciclo</button>':'<button class="fab pri" data-plfin="1">Terminar '+nm+'</button>';
   }
   [[$('#pl-end'),h],[$('#nextbox'),n]].forEach(function(p){if(p[0]&&p[0]._h!==p[1]){p[0]._h=p[1];p[0].innerHTML=p[1];}});
