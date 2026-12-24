@@ -114,33 +114,46 @@ h2.sec{margin:0 0 6px;font:800 clamp(34px,6vw,48px)/.95 var(--f-display);text-tr
 .scroller::-webkit-scrollbar{display:none}
 .scroller .chip{flex:0 0 auto;scroll-snap-align:center}
 #days{margin-bottom:10px}
-.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
-@media (max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
-.simcard{border:1px solid var(--line);border-radius:var(--r1);background:var(--panel);overflow:hidden}
-.simhead{padding:16px 16px 0}
+/* El reproductor se queda fijo arriba mientras el resto se desliza por debajo */
+.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+.watch{align-self:stretch}
+.player{position:sticky;top:69px;z-index:6;border:1px solid var(--line);border-radius:var(--r1);background:var(--panel);overflow:hidden}
+.screen{position:relative}
+.onair{position:absolute;top:12px;left:16px;max-width:32%;margin:0;font:800 17px/1 var(--f-display);text-transform:uppercase;opacity:0;transition:opacity .15s;pointer-events:none}
+.meta{padding:16px 0 0}
+.info button{scroll-margin-top:60svh}
+@media (max-width:820px){
+  .stage{display:block}
+  .watch{display:contents}
+  .player{top:0;margin:0 -16px;padding-top:env(safe-area-inset-top);border-width:0 0 1px;border-radius:0}
+  .stuck .player{box-shadow:0 10px 24px rgba(0,0,0,.45)}
+  .stuck .onair{opacity:1}
+  .info{margin-top:28px}
+}
 .exname{margin:0;font:800 clamp(26px,5vw,40px)/.95 var(--f-display);text-transform:uppercase}
 .plan{margin:6px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
 .plan b{color:var(--text);font-weight:600}
-#cv{display:block;width:100%;aspect-ratio:236/190}
-.vars{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 0}
+#cv{display:block;width:100%;height:clamp(170px,31svh,300px)}
+@media (min-width:821px){.player{box-shadow:0 -16px 0 var(--bg)}#cv{height:clamp(200px,40svh,400px)}}
+.vars{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0 0}
 .vars:empty{display:none}
-.ctl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:end;padding:6px 16px 0}
-.play{display:grid;place-items:center;width:56px;height:56px;border:0;border-radius:50%;background:var(--acc);color:var(--acc-ink);cursor:pointer}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:0 16px}
+.play{display:grid;place-items:center;width:52px;height:52px;border:0;border-radius:50%;background:var(--acc);color:var(--acc-ink);cursor:pointer}
 .play:active{transform:scale(.96)}
 .play svg{width:26px;height:26px;fill:currentColor}
 .track{min-width:0}
-.curve{display:block;width:calc(100% - 24px);height:38px;margin:0 12px -6px;overflow:visible}
+.curve{display:block;width:calc(100% - 24px);height:26px;margin:0 12px -8px;overflow:visible}
 .curve .a{fill:var(--acc);fill-opacity:.16}
 .curve .l{fill:none;stroke:var(--acc);stroke-width:2;vector-effect:non-scaling-stroke}
 .curve .h{stroke:var(--text);stroke-width:1.5;vector-effect:non-scaling-stroke}
-#rep{display:block;width:100%;height:36px;margin:0;accent-color:var(--acc);cursor:pointer;touch-action:pan-y}
-.ends{grid-column:2;display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--mute)}
-.cap{margin:0;padding:8px 16px 0;font-size:12px;color:var(--mute)}
-.now{margin:12px 16px 16px;padding:12px 14px;border-radius:var(--r2);background:var(--panel2)}
-.now b{display:block;margin-bottom:4px;font:800 20px/1 var(--f-display);text-transform:uppercase}
-.now p{margin:0;min-height:3.1em;font-size:15px}
-.simfoot{padding:0 16px 16px}
-.lev{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:8px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+#rep{display:block;width:100%;height:32px;margin:0;accent-color:var(--acc);cursor:pointer;touch-action:pan-y}
+.ends{display:flex;justify-content:space-between;gap:10px;margin-top:-6px;font-size:11px;line-height:1.3;color:var(--mute)}
+.cap{margin:0;padding:14px 0 0;font-size:13px;color:var(--mute)}
+.now{padding:8px 16px 12px}
+.now b{display:block;margin-bottom:2px;font:800 16px/1.1 var(--f-display);text-transform:uppercase;color:var(--mute)}
+.now p{margin:0;min-height:calc(2 * 1.35em);font-size:15px;line-height:1.35}
+.levrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;margin:4px 0 12px}
+.lev{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .lev i{display:inline-block;width:14px;height:3px;margin-right:6px;border-radius:2px;vertical-align:3px}
 .levbtn{min-height:44px;padding:0;border:0;background:none;color:var(--mute);font:500 13px/1 var(--f-body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .info{display:grid;gap:22px;min-width:0}
@@ -182,21 +195,26 @@ h2.sec{margin:0 0 6px;font:800 clamp(34px,6vw,48px)/.95 var(--f-display);text-tr
   <div class="scroller" id="days" role="group" aria-label="Día"></div>
   <div class="scroller" id="exers" role="group" aria-label="Ejercicio"></div>
   <div class="stage">
-    <div class="simcard">
-      <div class="simhead"><h3 class="exname" id="exname"></h3><ul class="plan" id="explan"></ul></div>
-      <div class="vars" id="vars" role="group" aria-label="Variante"></div>
-      <canvas id="cv" role="img" aria-label="Simulación del ejercicio"></canvas>
-      <div class="ctl">
-        <button class="play" id="play" aria-label="Pausar"></button>
-        <div class="track">
-          <svg class="curve" id="curve" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg>
-          <input type="range" id="rep" min="0" max="1000" value="0" aria-label="Posición de la repetición">
+    <div class="watch">
+      <div class="player" id="player">
+        <div class="screen"><canvas id="cv" role="img" aria-label="Simulación del ejercicio"></canvas><p class="onair" aria-hidden="true"><b id="airname"></b></p></div>
+        <div class="ctl">
+          <button class="play" id="play" aria-label="Pausar"></button>
+          <div class="track">
+            <svg class="curve" id="curve" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <input type="range" id="rep" min="0" max="1000" value="0" aria-label="Posición de la repetición">
+            <div class="ends"><span id="end0"></span><span id="end1"></span></div>
+          </div>
         </div>
-        <div class="ends"><span id="end0"></span><span id="end1"></span></div>
+        <div class="now"><b id="phase"></b><p id="point"></p></div>
       </div>
-      <p class="cap" id="curvecap"></p>
-      <div class="now"><b id="phase"></b><p id="point"></p><div class="lev" id="lev"></div><button class="levbtn" id="levbtn">Ocultar palancas</button></div>
-      <div class="simfoot"><button class="btn block" id="logbtn">Registrar series</button></div>
+      <div class="meta">
+        <h3 class="exname" id="exname"></h3><ul class="plan" id="explan"></ul>
+        <div class="vars" id="vars" role="group" aria-label="Variante"></div>
+        <p class="cap" id="curvecap"></p>
+        <div class="levrow"><div class="lev" id="lev"></div><button class="levbtn" id="levbtn">Ocultar palancas</button></div>
+        <button class="btn block" id="logbtn">Registrar series</button>
+      </div>
     </div>
     <div class="info">
       <div><h4>Músculos que trabajan</h4><div id="bars"></div><div class="uses" id="uses"></div></div>
@@ -758,7 +776,7 @@ function renderEx(){
   $('#days').innerHTML=Object.keys(DAYS).map(function(k){return '<button class="chip" data-day="'+k+'" aria-pressed="'+(state.day===k)+'">'+DAYS[k]+'</button>';}).join('');
   $('#exers').innerHTML=EX.filter(function(e){return e.d===state.day;}).map(function(e){return '<button class="chip" data-ex="'+e.id+'" aria-pressed="'+(e===ex)+'">'+e.n+'</button>';}).join('');
   centre($('#days'));centre($('#exers'));
-  $('#exname').textContent=ex.n;
+  $('#exname').textContent=ex.n;$('#airname').textContent=ex.n;
   $('#explan').innerHTML=ex.plan.length?ex.plan.map(function(p){return '<li><b>'+p[0]+':</b> '+p[1]+'</li>';}).join(''):'<li>No está en tu rutina: es el ejercicio de la página que me pasaste.</li>';
   $('#vars').innerHTML=(ex.vars||[]).map(function(x){return '<button class="chip" data-var="'+x[0]+'" aria-pressed="'+(x[0]===v)+'">'+x[1]+'</button>';}).join('');
   $('#cues').innerHTML=ex.cues.map(function(c){return '<li>'+c+'</li>';}).join('');
@@ -994,7 +1012,7 @@ document.addEventListener('click',function(e){
   if(t.hasAttribute('data-area')){state.area=t.getAttribute('data-area');renderAreaChips();renderPlates();return;}
   if(t.hasAttribute('data-more')){toggleMore(t);return;}
   if(t.hasAttribute('data-day')){pickEx(EX.filter(function(e){return e.d===t.getAttribute('data-day');})[0].id);return;}
-  if(t.hasAttribute('data-ex')){var kp=t.hasAttribute('data-keep');pickEx(t.getAttribute('data-ex'),kp);if(kp)$('.simcard').scrollIntoView({block:'start'});return;}
+  if(t.hasAttribute('data-ex')){var kp=t.hasAttribute('data-keep');pickEx(t.getAttribute('data-ex'),kp);if(kp)$('.stage').scrollIntoView({block:'start'});return;}
   if(t.hasAttribute('data-var')){state.vr[state.ex]=t.getAttribute('data-var');save();renderEx();return;}
   if(t.hasAttribute('data-mus')){selMus(t.getAttribute('data-mus'));return;}
   if(t.id==='play'){setPlay(!sim.play);if(!sim.play)paint(true);return;}
@@ -1032,8 +1050,12 @@ document.addEventListener('keydown',function(e){
 $('#s-carga').addEventListener('input',calcNext);
 function selMus(m){state.muscle=m===state.muscle?'':m;$$('#bars .mbar').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-mus')===state.muscle);});renderUses();paint(true);}
 $('#rep').addEventListener('input',function(){if(sim.play)setPlay(false);sim.t=this.value/1000;sim.u=undefined;sim.wait=0;paint();sim.tick=0;});
+/* al fijarse el reproductor, el nombre del ejercicio aparece sobre la imagen */
+var stk=false;
+function stick(){var p=$('#player'),on=state.tab==='ejercicios'&&innerWidth<=820&&$('.stage').getBoundingClientRect().top<-1;if(on!==stk){stk=on;document.body.classList.toggle('stuck',on);}}
+window.addEventListener('scroll',stick,{passive:true});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)wake();});
-window.addEventListener('resize',function(){paint(true);});
+window.addEventListener('resize',function(){paint(true);stick();});
 window.addEventListener('hashchange',function(){showTab(location.hash.slice(1));});
 
 function start(d){

@@ -1,7 +1,7 @@
 /* Motor: calcula palancas y demanda muscular de un ejercicio y dibuja el muñeco en un canvas. */
 (function(){
 'use strict';
-var W=236,H=190; /* proporción del lienzo; el encuadre se ajusta a cada ejercicio */
+var H=190; /* alto del encuadre; el ancho sale de la proporción real del lienzo */
 var C={skin:'#39455b',edge:'#6f7f9c',far:'#222a38',farE:'#3a465a',mus:'#4b5a75',hot:[255,90,56],cold:[75,90,117],eq:'#8d97a8',eqD:'#4a5364',load:'#ff5a38',
   hip:'#7fb2ff',knee:'#f0c24b',ankle:'#5fd3a4',shoulder:'#7fb2ff',elbow:'#f0c24b'};
 var JN={hip:'cadera',knee:'rodilla',ankle:'tobillo',shoulder:'hombro',elbow:'codo'}, JP={hip:'hi',knee:'kn',ankle:'an',shoulder:'sh',elbow:'el'};
@@ -31,8 +31,8 @@ function demand(ex,t,v){
 function heat(v,al){v=Math.max(0,Math.min(1,v));var c=C.cold.map(function(x,i){return Math.round(x+(C.hot[i]-x)*v);});return 'rgba('+c.join(',')+','+(al||1)+')';}
 
 var boxC={};
-function frame(ex){
-  if(boxC[ex.id])return boxC[ex.id];var x0=1e9,x1=-1e9,y0=0,y1=-1e9;
+function frame(ex,asp){
+  var id=ex.id+asp.toFixed(2),W=H*asp;if(boxC[id])return boxC[id];var x0=1e9,x1=-1e9,y0=0,y1=-1e9;
   if(ex.view==='F'){var L=!!ex.pose(0).legs;x0=L?-62:-84;x1=-x0;y1=L?142:180;}
   else if(ex.view==='T'){x0=-88;x1=88;y0=2;y1=134;}
   else (ex.vars||[['']]).forEach(function(v){for(var i=0;i<=12;i++){var p=ex.pose(i/12,v[0]),u=[(p.sh[0]-p.hi[0])/50,(p.sh[1]-p.hi[1])/50],P=[p.hi,p.sh,p.kn,p.an,p.el,p.ha,[p.sh[0]+u[0]*32,p.sh[1]+u[1]*32],[p.an[0]+16,p.an[1]]];
@@ -40,12 +40,12 @@ function frame(ex){
     P.forEach(function(q){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1]);});
     (p.eq||[]).forEach(function(z){if(z[0]==='plate'||z[0]==='db')y1=Math.max(y1,z[2]+(z[3]||6));});}});
   x0-=17;x1+=17;y0-=8;y1+=9;var k=Math.max((x1-x0)/W,(y1-y0)/H,.62);
-  return boxC[ex.id]={k:k,cx:(x0+x1)/2,y0:y0+((y1-y0)-H*k)/2*((y1-y0)<H*k?.35:1)};
+  return boxC[id]={k:k,cx:(x0+x1)/2,y0:y0+((y1-y0)-H*k)/2*((y1-y0)<H*k?.35:1)};
 }
 function draw(cv,ex,t,v,opt){
-  var r=cv.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2.5),w=Math.round(r.width*dpr),h=Math.round(r.width*H/W*dpr);
+  var r=cv.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2.5),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);if(!w||!h)return demand(ex,t,v);
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
-  var g=cv.getContext('2d'),B=frame(ex),S=w/W/B.k,D=demand(ex,t,v),p=D.pose,mu=D.mus;
+  var g=cv.getContext('2d'),B=frame(ex,w/h),S=h/H/B.k,D=demand(ex,t,v),p=D.pose,mu=D.mus;
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.lineJoin=g.lineCap='round';
   function X(q){return w/2+(q[0]-B.cx)*S;}function Y(q){return h-(q[1]-B.y0)*S;}
   function line(a,b,lw,c,dash){g.beginPath();g.setLineDash(dash?dash.map(function(x){return x*S;}):[]);g.moveTo(X(a),Y(a));g.lineTo(X(b),Y(b));g.lineWidth=lw*S;g.strokeStyle=c;g.stroke();g.setLineDash([]);}
