@@ -24,6 +24,7 @@ En esta versión, en el propio dispositivo (`localStorage`). No se sincronizan e
 | `public/index.html` | Interfaz, fichas, test y calculadoras |
 | `public/ejercicios.js` | Rutina, posturas, músculos y consejos |
 | `public/sim.js` | Motor de la animación y cálculo de palancas |
+| `public/plan.js` | Plan de 6 microciclos y descarga, sacado del Excel |
 | `public/registro.js` | Registro, gráficas y copias |
 | `public/sw.js` | Uso sin conexión |
 

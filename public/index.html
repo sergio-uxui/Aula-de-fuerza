@@ -353,6 +353,27 @@ body:not(.t-ej) .fabs{display:none}
 .rg-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 .rg-pick:focus-within{outline:2px solid var(--acc);outline-offset:2px}
 #rg-list{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.pl-top{display:flex;align-items:baseline;justify-content:space-between;margin:6px 0 10px}
+.pl-top h3,#pl-title{margin:0;font:800 clamp(32px,8vw,44px)/1 var(--f-display);text-transform:uppercase}
+#pl-title{margin:2px 0 14px}
+.pl-top b{font:800 28px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.pl-msg{margin:16px 0 12px;color:var(--mute)}.pl-msg b{color:var(--text)}.pl-msg.ok b{color:var(--ok)}
+.pl-list{display:grid;gap:8px;margin:22px 0 0;padding:0;list-style:none}
+.pl-ses{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 16px 10px 12px;border:1px solid var(--line);border-radius:var(--r1);background:var(--panel);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.pl-ses .no{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;font:800 20px/1 var(--f-display);color:var(--mute)}
+.pl-ses b{display:block;font-weight:600;font-size:17px}.pl-ses small{display:block;font-size:13px;color:var(--mute)}
+.pl-ses i{font-style:normal;font-size:22px;color:var(--mute)}
+.pl-ses.done .no{border-color:var(--ok);color:var(--ok)}
+.pl-ses.next{border-color:var(--acc)}.pl-ses.next .no{border-color:var(--acc);color:var(--text)}
+.pl-foot{margin:18px 0 0;font-size:14px;color:var(--mute)}
+#pl-end{margin-top:18px}
+.rg-head em{display:block;margin-top:3px;font-style:normal;font-size:14px}
+.rg-head u{text-decoration:none;margin-left:4px;padding:1px 6px;border:1px solid var(--mute);border-radius:5px;font-size:11px;font-weight:600}
+.rg-head .var{font-weight:400;color:var(--mute)}
+.rg-head i.part{color:var(--mute);font-variant-numeric:tabular-nums}
+.rg-scope label{display:flex;align-items:center;gap:10px;min-height:44px;margin:-6px 0 8px;font-size:14px;color:var(--mute);cursor:pointer}
+#v-registro .rg-scope input{flex:0 0 20px;width:20px;min-height:20px;height:20px;padding:0;accent-color:var(--acc)}
+.rg-head,.rg-item{scroll-margin-top:72px}
 .rg-item{border:1px solid var(--line);border-radius:var(--r1);background:var(--panel);overflow:hidden}
 .rg-head{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;padding:12px 16px;border:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
 .rg-head b{display:block;font-weight:600}
@@ -414,9 +435,15 @@ body:not(.t-ej) .fabs{display:none}
   <p class="rg-status" id="rg-status" role="status"></p>
   <div class="seg" role="group" aria-label="Qué registrar"><button class="chip" data-rgsec="entreno">Entreno</button><button class="chip" data-rgsec="peso">Peso corporal</button></div>
   <div id="rg-ent">
+    <div id="pl-home"></div>
+    <div id="pl-work" hidden>
+    <button class="link" id="pl-back"></button>
+    <h3 id="pl-title"></h3>
     <div class="rg-day"><button class="btn" id="rg-prev" aria-label="Día anterior">‹</button><label class="rg-pick"><span id="rg-dlabel"></span><input type="date" id="rg-date" aria-label="Fecha del entreno"></label><button class="btn" id="rg-next" aria-label="Día siguiente">›</button></div>
     <div class="scroller" id="rg-days" role="group" aria-label="Sesión"></div>
     <ul id="rg-list"></ul>
+    <div id="pl-end"></div>
+    </div>
   </div>
   <div id="rg-pw" hidden>
     <form class="pw-form" id="pw-form" novalidate>
@@ -501,6 +528,7 @@ body:not(.t-ej) .fabs{display:none}
 
 <script src="ejercicios.js"></script>
 <script src="sim.js"></script>
+<script src="plan.js"></script>
 <script src="registro.js"></script>
 <script>
 (function(){
@@ -1053,7 +1081,7 @@ document.addEventListener('click',function(e){
   var t=e.target.closest('button');if(!t)return;
   if(t.classList.contains('tab')){goTab(t.getAttribute('data-tab'));return;}
   if(t.hasAttribute('data-goto')){goTab(t.getAttribute('data-goto'));return;}
-  if(t.id==='logbtn'){REG.open(state.ex,curEx().d);goTab('registro');return;}
+  if(t.id==='logbtn'){REG.open(state.ex,curEx().d);goTab('registro');REG.focus();return;}
   if(t.hasAttribute('data-area')){state.area=t.getAttribute('data-area');renderAreaChips();renderPlates();return;}
   if(t.hasAttribute('data-more')){toggleMore(t);return;}
   if(t.id==='pickbtn'){openSheet();return;}

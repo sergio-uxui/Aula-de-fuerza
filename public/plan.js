@@ -1,0 +1,74 @@
+/* Plan PPLB x2 del Excel "Mesociclo 2, temporada 24". p = [series, técnica] de los microciclos 1 a 6 y la descarga. */
+window.PLAN=[
+ {n:"Pull 1",d:"pull",ex:[
+  {"id":"jalon","p":[["2x10-12","parciales al fallo en cada serie, bajando escápulas"],["2x10-12","parciales al fallo en cada serie, bajando escápulas"],["2x10-12","parciales al fallo en cada serie, bajando escápulas"],["2x10-12","parciales al fallo en cada serie, bajando escápulas"],["2x10-12","parciales al fallo en cada serie, bajando escápulas"],["2x10-12","parciales al fallo en cada serie, bajando escápulas"],["2x12-15",""]]},
+  {"id":"gironda","p":[["1x10-12","retracciones escapulares al fallar"],["1x10-12","retracciones escapulares al fallar"],["1x10-12","retracciones escapulares al fallar"],["1x10-12","retracciones escapulares al fallar"],["1x10-12","retracciones escapulares al fallar"],["1x10-12","retracciones escapulares al fallar"],["1x10-12",""]]},
+  {"id":"remobarra","p":[["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""]]},
+  {"id":"jalonuni","p":[["3x8-10","descendente en la última serie"],["3x8-10","descendente en la última serie"],["3x8-10","descendente en la última serie"],["3x8-10","descendente en la última serie"],["3x8-10","descendente en la última serie"],["3x8-10","descendente en la última serie"],["2x8-10",""]]},
+  {"id":"pullover","v":"unilateral, con tobillera","p":[["2x12-15","descendente en cada serie"],["2x12-15","descendente en cada serie"],["2x12-15","descendente en cada serie"],["2x12-15","descendente en cada serie"],["2x12-15","descendente en cada serie"],["2x12-15","descendente en cada serie"],["2x12-15",""]]},
+  {"id":"posterior","p":[["3x12-15",""],["3x12-15",""],["3x12-15",""],["3x12-15",""],["3x12-15",""],["3x12-15",""],["2x12-15",""]]},
+  {"id":"dominada","p":[["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""]]}
+ ]},
+ {n:"Push 1",d:"push",ex:[
+  {"id":"latmaq","p":[["3x12-15","descendente en cada serie"],["3x12-15","descendente en cada serie"],["3x12-15","descendente en cada serie"],["3x12-15","descendente en cada serie"],["3x12-15","descendente en cada serie"],["3x12-15","descendente en cada serie"],["2x12-15","descendente en cada serie"]]},
+  {"id":"pressplano","v":"en multipower","p":[["1x6-8 1x8-10 1x10-12",""],["1x6-8 1x8-10 1x10-12",""],["1x6-8 1x8-10 1x10-12",""],["1x6-8 1x8-10 1x10-12","descendente en la última serie"],["1x6-8 1x8-10 1x10-12","descendente en la última serie"],["1x6-8 1x8-10 1x10-12","descendente en la última serie"],["1x6-8 1x8-10 1x10-12",""]]},
+  {"id":"pressinc","v":"con mancuernas","p":[["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10","descendente en la última serie"],["1x6-8 1x8-10","descendente en cada serie"],["1x6-8 1x8-10","descendente en cada serie"],["1x6-8 1x8-10",""]]},
+  {"id":"aperturas","p":[["2x12-15","parciales al fallo en cada serie"],["2x12-15","parciales al fallo en cada serie"],["2x12-15","parciales al fallo en cada serie"],["2x12-15","parciales al fallo en cada serie"],["2x12-15","parciales al fallo en cada serie"],["2x12-15","parciales al fallo en cada serie"],["2x12-15",""]]},
+  {"id":"militar","p":[["1x6-8 1x8-10 1x10-12",""],["1x6-8 1x8-10 1x10-12",""],["1x6-8 1x8-10 1x10-12",""],["1x6-8 1x8-10 1x10-12",""],["1x6-8 1x8-10 1x10-12",""],["1x6-8 1x8-10 1x10-12",""],["1x6-8 1x8-10 1x10-12",""]]},
+  {"id":"latdb","p":[["7x10","10 s de descanso"],["7x10","10 s de descanso"],["7x10","10 s de descanso"],["7x10","10 s de descanso"],["7x10","10 s de descanso"],["7x10","10 s de descanso"],["3x10-12",""]]}
+ ]},
+ {n:"Pierna 1",d:"pierna",ex:[
+  {"id":"aductor","p":[["3x12-15","descendente en la última serie"],["3x12-15","descendente en la última serie"],["3x12-15","descendente en la última serie"],["3x12-15","descendente en la última serie"],["3x12-15","descendente en la última serie"],["3x12-15","descendente en la última serie"],["3x12-15","descendente en la última serie"]]},
+  {"id":"femoral","p":[["2x12-15","descendente en la última serie"],["2x12-15","descendente en la última serie"],["2x12-15","descendente en la última serie"],["2x12-15","descendente en la última serie"],["2x12-15","descendente en la última serie"],["2x12-15","descendente en la última serie"],["2x12-15","descendente en la última serie"]]},
+  {"id":"sentadilla","p":[["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10","descendente en la última serie"],["1x6-8 1x8-10","descendente en cada serie"],["1x6-8 1x8-10","descendente en cada serie"],["1x6-8 1x8-10",""]]},
+  {"id":"rumano","p":[["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""]]},
+  {"id":"bulgara","v":"tronco inclinado, tibia vertical","p":[["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""]]},
+  {"id":"extension","p":[["10x10","10 s de descanso"],["10x10","10 s de descanso"],["10x10","10 s de descanso"],["10x10","10 s de descanso"],["10x10","10 s de descanso"],["10x10","10 s de descanso"],["3x10",""]]},
+  {"id":"talones","v":"puedes hacerlo el día de descanso","p":[["4x12-15","descendente en la última serie"],["4x12-15","descendente en la última serie"],["4x12-15","descendente en la última serie"],["4x12-15","descendente en la última serie"],["4x12-15","descendente en la última serie"],["4x12-15","descendente en la última serie"],["2x12-15",""]]}
+ ]},
+ {n:"Brazo 1",d:"brazo",ex:[
+  {"id":"militar","p":[["1x6-8 1x8-10 1x10-12",""],["1x6-8 1x8-10 1x10-12",""],["1x6-8 1x8-10 1x10-12",""],["1x6-8 1x8-10 1x10-12",""],["1x6-8 1x8-10 1x10-12",""],["1x6-8 1x8-10 1x10-12",""],["1x6-8 1x8-10 1x10-12",""]]},
+  {"id":"lat65","p":[["2x12-15","parciales al fallo en cada serie"],["2x12-15","parciales al fallo en cada serie"],["2x12-15","parciales al fallo en cada serie"],["2x12-15","parciales al fallo en cada serie"],["2x12-15","parciales al fallo en cada serie"],["2x12-15","parciales al fallo en cada serie"],["2x12-15",""]]},
+  {"id":"martillo","p":[["3x12-15","descendente en cada serie"],["2x12-15","descendente en cada serie"],["3x12-15","descendente en cada serie"],["3x12-15","descendente en cada serie"],["3x12-15","descendente en cada serie"],["3x12-15","descendente en cada serie"],["2x12-15",""]]},
+  {"id":"bayesian","p":[["2x12-15","rest-pause en cada serie"],["2x12-15","rest-pause en cada serie"],["2x12-15","rest-pause en cada serie"],["2x12-15","rest-pause en cada serie"],["2x12-15","rest-pause en cada serie"],["2x12-15","rest-pause en cada serie"],["2x12-15",""]]},
+  {"id":"fondos","p":[["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10","descendente en la última serie"],["1x6-8 1x8-10","descendente en cada serie"],["1x6-8 1x8-10","descendente en cada serie"],["1x6-8 1x8-10",""]]},
+  {"id":"trialta","p":[["3x8-10","descendente en cada serie"],["3x8-10","descendente en cada serie"],["3x8-10","descendente en cada serie"],["3x8-10","descendente en cada serie"],["3x8-10","descendente en cada serie"],["3x8-10","descendente en cada serie"],["2x8-10","descendente en cada serie"]]},
+  {"id":"katana","p":[["2x8-10",""],["2x8-10",""],["2x8-10",""],["2x8-10",""],["2x8-10",""],["2x8-10",""],["2x8-10",""]]}
+ ]},
+ {n:"Pull 2",d:"pull",ex:[
+  {"id":"jalon","p":[["2x10-12","parciales al fallo en cada serie, bajando escápulas"],["2x10-12","parciales al fallo en cada serie, bajando escápulas"],["2x10-12","parciales al fallo en cada serie, bajando escápulas"],["2x10-12","parciales al fallo en cada serie, bajando escápulas"],["2x10-12","parciales al fallo en cada serie, bajando escápulas"],["2x10-12","parciales al fallo en cada serie, bajando escápulas"],["2x12-15",""]]},
+  {"id":"gironda","v":"para la parte alta de la espalda","p":[["3x10-12","retracciones escapulares al fallar"],["3x10-12","retracciones escapulares al fallar"],["3x10-12","retracciones escapulares al fallar"],["3x10-12","retracciones escapulares al fallar"],["3x10-12","retracciones escapulares al fallar"],["3x10-12","retracciones escapulares al fallar"],["2x10-12",""]]},
+  {"id":"remouni","p":[["3x8-10","descendente en la última serie"],["3x8-10","descendente en la última serie"],["3x8-10","descendente en la última serie"],["3x8-10","descendente en la última serie"],["3x8-10","descendente en la última serie"],["3x8-10","descendente en la última serie"],["2x8-10",""]]},
+  {"id":"pullover","v":"con cuerda, de rodillas","p":[["3x12-15","descendente en cada serie"],["3x12-15","descendente en cada serie"],["3x12-15","descendente en cada serie"],["3x12-15","descendente en cada serie"],["3x12-15","descendente en cada serie"],["2x12-15","descendente en cada serie"],["2x12-15",""]]},
+  {"id":"posterior","p":[["3x12-15",""],["3x12-15",""],["3x12-15",""],["3x12-15",""],["3x12-15",""],["3x12-15",""],["2x12-15",""]]},
+  {"id":"dominada","p":[["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""]]}
+ ]},
+ {n:"Push 2",d:"push",ex:[
+  {"id":"latmaq","p":[["3x12-15","descendente en cada serie"],["3x12-15","descendente en cada serie"],["3x12-15","descendente en cada serie"],["3x12-15","descendente en cada serie"],["3x12-15","descendente en cada serie"],["3x12-15","descendente en cada serie"],["2x12-15","descendente en cada serie"]]},
+  {"id":"pressinc","v":"en multipower","p":[["1x6-8 1x8-10 1x10-12",""],["1x6-8 1x8-10 1x10-12",""],["1x6-8 1x8-10 1x10-12",""],["1x6-8 1x8-10 1x10-12","descendente en la última serie"],["1x6-8 1x8-10 1x10-12","descendente en la última serie"],["1x6-8 1x8-10 1x10-12","descendente en la última serie"],["1x6-8 1x8-10 1x10-12",""]]},
+  {"id":"pressplano","v":"con mancuernas","p":[["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10","descendente en la última serie"],["1x6-8 1x8-10","descendente en cada serie"],["1x6-8 1x8-10","descendente en cada serie"],["1x6-8 1x8-10",""]]},
+  {"id":"aperturas","p":[["3x12-15","parciales al fallo en cada serie"],["3x12-15","parciales al fallo en cada serie"],["3x12-15","parciales al fallo en cada serie"],["3x12-15","parciales al fallo en cada serie"],["2x12-15","parciales al fallo en cada serie"],["3x12-15","parciales al fallo en cada serie"],["2x12-15",""]]},
+  {"id":"militar","v":"banco a 75°","p":[["1x6-8 1x8-10 1x10-12",""],["1x6-8 1x8-10 1x10-12",""],["1x6-8 1x8-10 1x10-12",""],["1x6-8 1x8-10 1x10-12",""],["1x6-8 1x8-10 1x10-12",""],["1x6-8 1x8-10 1x10-12",""],["1x6-8 1x8-10 1x10-12",""]]},
+  {"id":"latdb","p":[["7x10","10 s de descanso"],["7x10","10 s de descanso"],["7x10","10 s de descanso"],["7x10","10 s de descanso"],["7x10","10 s de descanso"],["7x10","10 s de descanso"],["3x10-12",""]]}
+ ]},
+ {n:"Pierna 2",d:"pierna",ex:[
+  {"id":"aductor","p":[["3x12-15","descendente en la última serie"],["3x12-15","descendente en la última serie"],["3x12-15","descendente en la última serie"],["3x12-15","descendente en la última serie"],["3x12-15","descendente en la última serie"],["3x12-15","descendente en la última serie"],["3x12-15","descendente en la última serie"]]},
+  {"id":"femoral","p":[["2x12-15","descendente en la última serie"],["2x12-15","descendente en la última serie"],["2x12-15","descendente en la última serie"],["2x12-15","descendente en las dos series"],["2x12-15","descendente en las dos series"],["2x12-15","descendente en las dos series"],["2x12-15","descendente en la última serie"]]},
+  {"id":"rumano","p":[["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""]]},
+  {"id":"sentadilla","v":"pausa de 1 s abajo","p":[["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10","descendente en la última serie"],["1x6-8 1x8-10","descendente en cada serie"],["1x6-8 1x8-10","descendente en cada serie"],["1x6-8 1x8-10",""]]},
+  {"id":"prensa","p":[["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""]]},
+  {"id":"extension","p":[["3x12-15","descendente en la última serie"],["3x12-15","descendente en la última serie"],["3x12-15","descendente en la última serie"],["3x12-15","descendente en las dos últimas series"],["3x12-15","descendente en la última serie"],["3x12-15","descendente en las dos últimas series"],["2x12-15",""]]},
+  {"id":"talones","p":[["4x12-15","descendente en la última serie"],["4x12-15","descendente en la última serie"],["4x12-15","descendente en la última serie"],["4x12-15","descendente en la última serie"],["4x12-15","descendente en la última serie"],["4x12-15","descendente en la última serie"],["4x12-15","descendente en la última serie"]]}
+ ]},
+ {n:"Brazo 2",d:"brazo",ex:[
+  {"id":"militar","p":[["7x10","10 s de descanso"],["7x10","10 s de descanso"],["7x10","10 s de descanso"],["7x10","10 s de descanso"],["7x10","10 s de descanso"],["7x10","10 s de descanso"],["3x10-12",""]]},
+  {"id":"latdb","p":[["7x10","10 s de descanso"],["7x10","10 s de descanso"],["7x10","10 s de descanso"],["7x10","10 s de descanso"],["7x10","10 s de descanso"],["7x10","10 s de descanso"],["3x10-12",""]]},
+  {"id":"fondos","p":[["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10","descendente en la última serie"],["1x6-8 1x8-10","descendente en cada serie"],["1x6-8 1x8-10","descendente en cada serie"],["1x6-8 1x8-10",""]]},
+  {"id":"frances","p":[["3x12-15","descendente en cada serie"],["2x12-15","descendente en cada serie"],["3x12-15","descendente en cada serie"],["3x12-15","descendente en cada serie"],["3x12-15","descendente en cada serie"],["3x12-15","descendente en cada serie"],["2x12-15",""]]},
+  {"id":"katana","v":"1 s parado en el estiramiento","p":[["2x8-10",""],["2x8-10",""],["2x8-10",""],["2x8-10",""],["2x8-10",""],["2x8-10",""],["2x8-10",""]]},
+  {"id":"curlz","p":[["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""],["1x6-8 1x8-10",""]]},
+  {"id":"martillo","p":[["3x12-15","descendente en cada serie"],["2x12-15","descendente en cada serie"],["3x12-15","descendente en cada serie"],["3x12-15","descendente en cada serie"],["3x12-15","descendente en cada serie"],["3x12-15","descendente en cada serie"],["2x12-15",""]]},
+  {"id":"curl45","p":[["2x12-15","rest-pause en cada serie"],["2x12-15","rest-pause en cada serie"],["2x12-15","rest-pause en cada serie"],["2x12-15","rest-pause en cada serie"],["2x12-15","rest-pause en cada serie"],["2x12-15","rest-pause en cada serie"],["2x12-15",""]]}
+ ]}
+];
+window.MICROS=["Microciclo 1","Microciclo 2","Microciclo 3","Microciclo 4","Microciclo 5","Microciclo 6","Descarga"];
