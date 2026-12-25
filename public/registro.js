@@ -222,11 +222,13 @@ function rowsHtml(id,sets,n){
 function editor(b,id){
   var now=nowOf(id),p=refOf(id),t=target(id),n=Math.max(now?now.sets.length:0,t.length||(p?p.sets.length:3));
   b._saved=JSON.stringify(now);
+  /* la nota va plegada; si ya hay una escrita, se ve */
+  var open=ui.nota===docId(id)||!!(now&&now.nota);
   b.innerHTML=(p?'<div class="rg-last"><div><span>'+(where(p)||'Última vez')+' · '+lg(p.d)+'</span><b>'+setsTxt(p.sets)+'</b>'+(p.nota?'<span>'+esc(p.nota)+'</span>':'')+'</div><button data-rgcopy="1" aria-label="Copiar estas series">Copiar</button></div>':'')+
    '<div class="rg-cols"><span>Serie</span><span>Peso (kg)</span><span>Reps</span><span></span></div><div class="rg-rows">'+rowsHtml(id,now?now.sets:[],n)+'</div>'+
-   '<div class="rg-acts"><button class="addset" data-rgadd="1">Añadir serie</button>'+'</div>'+
-   '<p class="rg-tip">'+(p?'Si solo escribes las repeticiones, se usa el peso en gris.':'Se guarda solo al escribir. En dominadas y fondos, deja el peso vacío o pon el lastre.')+'</p>'+
-   '<label class="rg-note">Nota<input data-f="nota" autocomplete="off" maxlength="200" placeholder="Opcional"></label>'+
+   '<div class="rg-acts"><button class="addset" data-rgadd="1">Añadir serie</button><button class="addset" data-rgnota="1" aria-expanded="'+open+'" aria-controls="rg-more">'+(now&&now.nota?'Nota':'Añadir nota')+'</button></div>'+
+   '<div class="rg-more" id="rg-more"'+(open?'':' hidden')+'><label class="rg-note">Nota<input data-f="nota" autocomplete="off" maxlength="200" placeholder="Opcional"></label>'+
+   '<p class="rg-tip">'+(p?'Si solo escribes las repeticiones, se usa el peso en gris.':'Se guarda solo al escribir. En dominadas y fondos, deja el peso vacío o pon el lastre.')+'</p></div>'+
    '<div id="pl-end"></div><details class="evo"'+(ui.evo?' open':'')+'><summary>Evolución e historial</summary><div class="rg-prog"><div class="chips">'+Object.keys(MET).map(function(k){return '<button class="chip" data-rgmet="'+k+'" aria-pressed="'+(k===ui.metric)+'">'+MET[k][0]+'</button>';}).join('')+'</div><div class="rg-scope"></div><div class="plot"></div><div class="rg-hist"></div></div></details>';
   b.setAttribute('data-id',id);$('.evo',b).addEventListener('toggle',function(){ui.evo=this.open;keep();if(this.open)progress(b,id);});
   if(now&&now.nota)$('[data-f="nota"]',b).value=now.nota;
@@ -387,6 +389,7 @@ function click(e){
   else if(a('data-plfree'))api.sheet('libre');
   else if(a('data-rgadd')){var r=$$('.rg-row',b),l=r[r.length-1],kg=l?num($('[data-f="kg"]',l).value||$('[data-f="kg"]',l).placeholder)||0:undefined;$('.rg-rows',b).insertAdjacentHTML('beforeend',rowHtml(r.length,null,kg,l?$('[data-f="r"]',l).placeholder:''));}
   else if(a('data-rgx')){var row=t.closest('.rg-row');row.remove();$$('.rg-row',b).forEach(function(x,i){x.firstChild.textContent=i+1;});queueSave(b);}
+  else if(a('data-rgnota')){var mo=$('#rg-more'),on=mo.hidden;mo.hidden=!on;t.setAttribute('aria-expanded',on);ui.nota=on?docId(ui.ex):'';}
   else if(a('data-rgcopy')){var p=refOf(ui.ex);$('.rg-rows',b).innerHTML=rowsHtml(ui.ex,p.sets,Math.max(p.sets.length,target(ui.ex).length));queueSave(b);}
   else if(a('data-rgmet')){ui.metric=a('data-rgmet');keep();progress(b,ui.ex);}
   else if(a('data-rggo')){var g=hist(ui.ex).filter(function(x){return x.id===a('data-rggo');})[0];if(!g)return;if(g.m)openSes({run:g.run,m:g.m,s:g.s},g.ex);else openFree(g.ex,g.d);}

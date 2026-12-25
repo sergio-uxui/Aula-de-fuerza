@@ -496,12 +496,13 @@ body:not(.t-det) .fabs,.logging #fabs,body:not(.logging) #lfabs{display:none}
 #v-peso #pw-date{font-size:15px;padding:0 8px}
 .rg-body input::placeholder,#v-peso input::placeholder{color:#6f7788;font-weight:500}
 .rg-x{min-height:44px;border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer}
-.rg-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.rg-acts{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:12px}
 .addset{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 12px 0 0;border:0;background:none;color:var(--text);font:600 15px/1 var(--f-body);cursor:pointer}
 .addset::before{content:"+";font-size:22px;font-weight:400;color:var(--acc)}
 .addset:active{opacity:.6}
+.addset[aria-expanded="true"]::before{content:"–"}
 .rg-tip{margin:12px 0 0;font-size:14px;line-height:1.5;color:var(--mute)}
-.rg-note{display:grid;gap:8px;margin-top:28px;font-size:14px;color:var(--mute)}
+.rg-note{display:grid;gap:8px;margin-top:16px;font-size:14px;color:var(--mute)}
 .rg-body .rg-note input:not([type=date]):not([type=checkbox]){font-size:16px;font-weight:400}
 .rg-prog{padding:12px 0 0}
 .rg-prog .chips{gap:8px;margin-bottom:20px}
