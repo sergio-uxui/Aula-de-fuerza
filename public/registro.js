@@ -190,7 +190,7 @@ function setsTxt(s){
   var g=[];s.forEach(function(x){var l=g[g.length-1];if(l&&l.kg===x.kg)l.r.push(x.r);else g.push({kg:x.kg,r:[x.r]});});
   return g.map(function(x){return (x.kg?nf(x.kg)+' kg':'Sin peso')+' × '+x.r.join(', ');}).join(' · ');
 }
-var MET={max:['Peso máximo','kg'],reps:['Repeticiones totales','reps'],vol:['Volumen','kg']};
+var MET={max:['Peso máximo','kg'],reps:['Repeticiones','reps'],vol:['Volumen','kg']};
 function metric(s,k){return k==='max'?Math.max.apply(0,s.sets.map(function(x){return x.kg;})):s.sets.reduce(function(a,x){return a+(k==='reps'?x.r:x.kg*x.r);},0);}
 function exName(id){return api.EX.filter(function(e){return e.id===id;})[0];}
 function target(id){var c=ctx(),e=c&&planEx(c,id);return e?sets1(e.p[c.m-1][0]):[];}
@@ -198,8 +198,11 @@ function status1(id){var n=nowOf(id),t=target(id).length;return !n?0:n.sets.leng
 /* pantalla del ejercicio con el registro */
 function work(){
   var c=ctx(),e=c&&planEx(c,ui.ex),h='';
-  if(e){var a=e.p[c.m-1],b=c.m>1&&c.m<NM?e.p[c.m-2]:null;h=specTxt(a)+(b&&(a[0]!==b[0]||a[1]!==b[1])?' <u>Cambia</u>':'')+(e.v?'<br><span>'+e.v.charAt(0).toUpperCase()+e.v.slice(1)+'</span>':'');}
-  $('#exspec').innerHTML=h;heads();editor($('#logbox'),ui.ex);foot();
+  if(e){
+    var a=e.p[c.m-1],b=c.m>1&&c.m<NM?e.p[c.m-2]:null,up=function(t){return t.charAt(0).toUpperCase()+t.slice(1);};
+    h='<b>'+specTxt([a[0]]).replace(/×/g,' × ')+(b&&(a[0]!==b[0]||a[1]!==b[1])?'<u>Cambia</u>':'')+'</b>'+(a[1]?'<p>'+up(a[1])+'</p>':'')+(e.v?'<p>'+up(e.v)+'</p>':'');
+  }
+  $('#specblk').hidden=!h;$('#exspec').innerHTML=h;heads();editor($('#logbox'),ui.ex);foot();
 }
 function heads(){
   var c=ctx(),d=c?sesDate():ui.date;
@@ -219,10 +222,10 @@ function rowsHtml(id,sets,n){
 function editor(b,id){
   var now=nowOf(id),p=refOf(id),t=target(id),n=Math.max(now?now.sets.length:0,t.length||(p?p.sets.length:3));
   b._saved=JSON.stringify(now);
-  b.innerHTML=(p?'<p class="rg-plan"><b>'+(where(p)||'Última vez')+'</b>, '+lg(p.d)+': '+setsTxt(p.sets)+(p.nota?'<br>Nota: '+esc(p.nota):'')+'</p>':'')+
+  b.innerHTML=(p?'<div class="rg-last"><div><span>'+(where(p)||'Última vez')+' · '+lg(p.d)+'</span><b>'+setsTxt(p.sets)+'</b>'+(p.nota?'<span>'+esc(p.nota)+'</span>':'')+'</div><button data-rgcopy="1" aria-label="Copiar estas series">Copiar</button></div>':'')+
    '<div class="rg-cols"><span>Serie</span><span>Peso (kg)</span><span>Reps</span><span></span></div><div class="rg-rows">'+rowsHtml(id,now?now.sets:[],n)+'</div>'+
-   '<div class="rg-acts"><button class="addset" data-rgadd="1">Añadir serie</button>'+(p?'<button class="btn" data-rgcopy="1">Copiar la última vez</button>':'')+'</div>'+
-   '<p class="rg-tip">'+(p?'En gris, el peso de la última vez'+(t.length?' y las repeticiones que tocan':'')+'. Si solo escribes las repeticiones, se usa ese peso.':'Se guarda solo al escribir. En dominadas y fondos, deja el peso vacío o pon el lastre.')+'</p>'+
+   '<div class="rg-acts"><button class="addset" data-rgadd="1">Añadir serie</button>'+'</div>'+
+   '<p class="rg-tip">'+(p?'Si solo escribes las repeticiones, se usa el peso en gris.':'Se guarda solo al escribir. En dominadas y fondos, deja el peso vacío o pon el lastre.')+'</p>'+
    '<label class="rg-note">Nota<input data-f="nota" autocomplete="off" maxlength="200" placeholder="Opcional"></label>'+
    '<div id="pl-end"></div><details class="evo"'+(ui.evo?' open':'')+'><summary>Evolución e historial</summary><div class="rg-prog"><div class="chips">'+Object.keys(MET).map(function(k){return '<button class="chip" data-rgmet="'+k+'" aria-pressed="'+(k===ui.metric)+'">'+MET[k][0]+'</button>';}).join('')+'</div><div class="rg-scope"></div><div class="plot"></div><div class="rg-hist"></div></div></details>';
   b.setAttribute('data-id',id);$('.evo',b).addEventListener('toggle',function(){ui.evo=this.open;keep();if(this.open)progress(b,id);});
