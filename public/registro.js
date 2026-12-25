@@ -49,7 +49,7 @@ function clean(col,id,o){
 }
 function cleanDieta(o){
   if((o.t!=='e'&&o.t!=='d')||!Array.isArray(o.m))return null;
-  return {p:int(o.p,1,99,1),t:o.t,m:o.m.slice(0,5).map(function(x){x=x||{};var r={v:x.v===1||x.v===2?x.v:0,o:(Array.isArray(x.o)?x.o:[]).slice(0,8).map(function(k){return int(k,0,9,0);})};if(x.t==='e'||x.t==='d')r.t=x.t;return r;})};
+  return {p:int(o.p,1,99,1),t:o.t,m:o.m.slice(0,5).map(function(x){x=x||{};var r={v:x.v===1||x.v===2?x.v:0,o:(Array.isArray(x.o)?x.o:[]).slice(0,8).map(function(k){return int(k,0,9,0);})};if(x.t==='e'||x.t==='d')r.t=x.t;if(int(x.p,1,99,0))r.p=+x.p;return r;})};
 }
 function cleanRut(o){
   if(!Array.isArray(o.dias))return null;var vis={};

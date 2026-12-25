@@ -22,6 +22,8 @@ Qué se decidió y por qué, para no deshacerlo sin querer. Lo más reciente va 
 18. **Los macros son una estimación nuestra.** El plan original no los trae. Salen de etiquetas de producto y tablas de composición, y la app avisa de un margen del 10 %. Las legumbres son cocidas y 6–8 claras se cuentan como 7.
 19. **Cada día guarda la versión del plan y cada comida su tipo de día.** Al cambiar la dieta se añade otra versión en `PLANES`, sin tocar la anterior: así los días pasados no cambian de macros.
 20. **La sección Dieta sustituye a la tarjeta "Comidas del finde" de Inicio.** Lo apuntado allí (`ajustes/comida-<fecha>`) se conserva, sale en su día y va en la copia.
+21. **El plan 2 da unas 2.240 kcal todos los días** (desde el 25 de diciembre de 2026; el 1 daba 1.681 y 1.523). Gasto estimado de 2.700–2.900 kcal con Mifflin-St Jeor por 1,5–1,6, y un recorte cercano al 20 %, para perder 0,4–0,6 kg por semana con unos 2 g/kg de proteína. Es una estimación: se revisa con la tendencia de peso a las 3 semanas.
+22. **El fin de semana no lleva más comida.** Se pensó en añadirla, pero en las personas que mantienen el peso perdido comer igual toda la semana se asocia a mejores resultados (Gorin, 2004; Jorge, 2019). Lo que sí va en sábado o domingo es la comida libre.
 
 ## Tropiezos que ya costaron tiempo
 

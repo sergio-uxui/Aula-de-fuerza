@@ -29,7 +29,8 @@ Las palabras del proyecto, con un solo significado cada una. Se usan igual en la
 - **Día de entreno.** Lunes, martes, jueves y viernes, salvo que se cambie a mano. No depende de si se ha apuntado un entreno. La natación cuenta como día sin entreno.
 - **Comida hecha.** Marcada a mano. Suma los macros de las opciones elegidas.
 - **Opción de referencia.** La primera de cada grupo a elegir. Con ellas se calcula el objetivo del día y el resumen de la dieta.
-- **Comida libre.** Una por semana, de lunes a domingo. Cuenta como hecha, pero no suma macros y se descuenta del objetivo de ese día.
+- **Comida libre.** Una por semana, en sábado o domingo. Cuenta como hecha, pero no suma macros y se descuenta del objetivo de ese día.
+- **Plan 1 y plan 2.** Versiones de la dieta. Cada día usa la que estaba en vigor.
 - **Macros.** Gramos de proteína, hidratos y grasa. Las kcal salen de ellos: 4, 4 y 9 por gramo.
 
 ## Ver un ejercicio
