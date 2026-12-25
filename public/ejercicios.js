@@ -130,6 +130,8 @@ function rearT(t){return {a:L(80,-12,t),rear:1,arms:{shoulder:52}};}
 
 /* ---------- FUENTES DE TÉCNICA ---------- */
 window.EVID={
+ agr:['Buonsenso et al. 2025: siete agarres e inclinaciones en el jalón','https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12452428/'],
+ agr2:['Lusk et al. 2010: prono, supino, ancho y estrecho','https://pure.psu.edu/en/publications/grip-width-and-forearm-orientation-effects-on-muscle-activity-dur/'],
  tri:['Maeo et al. 2023: tríceps por encima de la cabeza','https://pubmed.ncbi.nlm.nih.gov/35819335/'],
  ham:['Maeo et al. 2021: curl femoral sentado y tumbado','https://pubmed.ncbi.nlm.nih.gov/33009197/'],
  rf:['Larsen et al. 2025: extensión de rodilla reclinada','https://pubmed.ncbi.nlm.nih.gov/39699974/'],
@@ -148,7 +150,7 @@ window.EX=[
  plan:[['Pull 1 y 2','2×10–12 + parciales al fallo bajando escápulas']],
  mu:[['Dorsal ancho','shoulder',.35,.65],['Redondo mayor','shoulder',.35,.5],['Bíceps braquial','elbow',.3,.25],['Trapecio','shoulder',.2,.3],['Romboides','shoulder',.2,.3]],
  pts:['Brazos arriba y hombros subidos: el dorsal está estirado. No sueltes la tensión.','Empieza bajando las escápulas y luego lleva los codos hacia el suelo.','Barra a la altura de la clavícula, pecho alto. Bajar más solo adelanta los hombros.'],
- cues:['Piensa en bajar los codos, no en tirar con las manos.','Inclina el tronco 10–15° y mantenlo quieto.','En los parciales, usa la mitad de arriba: es donde el dorsal está estirado.'],bad:'Balancear el tronco para arrancar la barra.',ev:['lp']},
+ cues:['Agarre algo más ancho que los hombros, el que te deje estirar bien arriba. Más ancho o más estrecho cambia poco el trabajo del dorsal.','Piensa en bajar los codos, no en tirar con las manos.','Inclina el tronco 10–15° y mantenlo quieto.','En los parciales, usa la mitad de arriba: es donde el dorsal está estirado.'],bad:'Balancear el tronco para arrancar la barra.',ev:['agr','agr2','lp']},
 {id:'gironda',d:'pull',n:'Remo gironda',pose:row,st:0,up:1,j:['shoulder','elbow'],
  plan:[['Pull 1','1×10–12 + retracciones al fallo'],['Pull 2','3×10–12 + retracciones al fallo']],
  mu:[['Romboides','shoulder',.4,.55],['Trapecio','shoulder',.4,.55],['Deltoides posterior','shoulder',.4,.35],['Dorsal ancho','shoulder',.3,.35],['Bíceps braquial','elbow',.3,.15],['Erectores espinales','hip',0,.35]],

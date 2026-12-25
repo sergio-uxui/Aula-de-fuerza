@@ -166,14 +166,14 @@ function when(x){var c=ctx();return c&&x.m&&x.s===c.s?MICROS[x.m-1]:(x.m?PLAN[x.
 
 /* portada: en qué microciclo estás y sus 8 sesiones */
 function home(){
-  var g=planCfg(),L=all('series'),c=cur(),m=ui.m||(c?c.m:NM),n=microDone(g.run,m,L),tot=0,i,h=ui.flash?'<p class="pl-msg ok"><b>'+ui.flash+'</b></p>':'';
+  var g=planCfg(),L=all('series'),c=cur(),m=ui.m||(c?c.m:NM),n=microDone(g.run,m,L),tot=0,i,fab='',h=ui.flash?'<p class="pl-msg ok"><b>'+ui.flash+'</b></p>':'';
   for(i=1;i<=NM;i++)tot+=microDone(g.run,i,L);
   h+='<div class="scroller" role="group" aria-label="Microciclo">'+MICROS.map(function(x,i){var k=i+1,ok=microDone(g.run,k,L)===NS;return '<button class="chip" data-plm="'+k+'" aria-pressed="'+(k===m)+'" aria-label="'+x+(ok?', completado':'')+'">'+(k===NM?'Descarga':k)+(ok?' ✓':'')+'</button>';}).join('')+'</div>';
   h+='<div class="pl-top"><h3>'+MICROS[m-1]+'</h3><b>'+n+'/'+NS+'</b></div><div class="bar"><i style="width:'+n/NS*100+'%"></i></div>';
   if(n===NS){
     h+='<p class="pl-msg ok"><b>'+(m===NM?'Descarga completada.':MICROS[m-1]+' completado.')+'</b> '+(c?'Ahora toca '+(c.m===NM?'la descarga':'el '+MICROS[c.m-1].toLowerCase())+'.':'Has terminado el plan entero.')+'</p>';
-    if(c&&c.m!==m)h+='<button class="btn pri block" data-plm="'+c.m+'">'+(c.m===NM?'Ir a la descarga':'Ir al '+MICROS[c.m-1].toLowerCase())+'</button>';
-  }else if(c&&c.m===m){var x=ses(c,L);h+='<p class="pl-msg">'+(x.n?'A medias: ':'Siguiente entreno: ')+'<b>'+PLAN[c.s-1].n+'</b></p><button class="btn pri block" data-pls="'+c.s+'">'+(x.n?'Seguir con ':'Empezar ')+PLAN[c.s-1].n+'</button>';}
+    if(c&&c.m!==m)fab='<button class="fab pri" data-plm="'+c.m+'">'+(c.m===NM?'Ir a la descarga':'Ir al '+MICROS[c.m-1].toLowerCase())+'</button>';
+  }else if(c&&c.m===m)fab='<button class="fab pri" data-pls="'+c.s+'">'+(ses(c,L).n?'Seguir con ':'Empezar ')+PLAN[c.s-1].n+'</button>';
   else if(m<g.desde)h+='<p class="pl-msg">Te has saltado este microciclo.</p><button class="btn block" data-pljump="'+m+'">Volver a este microciclo</button>';
   else if(c&&c.m<m)h+='<p class="pl-msg">Aún no toca: vas por '+(c.m===NM?'la descarga':'el '+MICROS[c.m-1].toLowerCase())+'.</p><button class="btn block" data-pljump="'+m+'">Saltar a '+(m===NM?'la descarga':'este microciclo')+'</button>';
   if(!c)h+='<button class="btn '+(n===NS?'pri ':'')+'block" data-plnew="1">Empezar el plan de nuevo</button>';
@@ -181,6 +181,8 @@ function home(){
     var k={run:g.run,m:m,s:i+1},x=ses(k,L),nx=c&&c.m===m&&c.s===i+1;
     return '<li><button class="pl-ses'+(x.done?' done':nx?' next':'')+'" data-pls="'+(i+1)+'"><span class="no">'+(x.done?'✓':i+1)+'</span><span><b>'+p.n+'</b><small>'+(x.done?'Hecho'+(x.d?' el '+lg(x.d):'')+(x.n<x.tot?' · '+x.n+' de '+x.tot+' ejercicios apuntados':''):x.n?x.n+' de '+x.tot+' ejercicios':p.ex.length+' ejercicios')+'</small></span><i>›</i></button></li>';}).join('')+'</ol>';
   h+='<p class="pl-foot">En total llevas '+tot+' de '+NM*NS+' entrenos.</p><button class="link" data-plfree="1">Apuntar un ejercicio fuera del plan</button>';
+  /* la acción principal flota sobre la barra de secciones */
+  var fb=$('#efab');fb.hidden=!fab;if(fb._h!==fab){fb._h=fab;fb.innerHTML=fab;}
   $('#pl-home').innerHTML=h;var on=$('#pl-home [aria-pressed="true"]'),sc=$('#pl-home .scroller');sc.scrollLeft=on.offsetLeft-sc.offsetLeft-(sc.clientWidth-on.offsetWidth)/2;
 }
 /* botón flotante: siguiente ejercicio, terminar o volver; bajo las series solo quedan los avisos */
@@ -371,7 +373,7 @@ function upload(file){
 
 /* ---- pintar y eventos ---- */
 function draw(soft){
-  if(!api.tab)return;var t=api.tab();status();
+  if(!api.tab)return;var t=api.tab();status();if(t!=='entreno')$('#efab').hidden=true;
   if(t==='inicio'){window.INICIO.draw();return;}
   if(t==='peso'){weight();return;}
   if(t==='entreno'){if(!(soft&&$('#pl-home [data-plarm]')))home();return;}

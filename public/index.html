@@ -397,12 +397,17 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
 .fabs{position:fixed;z-index:9;right:max(16px,calc((100vw - 980px)/2 + 16px));bottom:calc(24px + env(safe-area-inset-bottom));display:flex;gap:12px}
 /* dentro de un ejercicio no hay barra de secciones: se sale con la flecha o deslizando */
 @media (max-width:720px){.t-det .nav{display:none}.fabs{bottom:calc(16px + env(safe-area-inset-bottom))}}
-body:not(.t-det) .fabs,.logging #fabs,body:not(.logging) #lfabs{display:none}
+body:not(.t-det) .fabs:not(#efab),.t-det #efab,.fabs[hidden],.logging #fabs,body:not(.logging) #lfabs{display:none}
 @media (max-width:720px){
   .nav{transition:transform .22s ease}
   .nonav .nav{transform:translateY(101%)}
+  /* en Entreno hay barra de secciones: el botón flota encima y baja con ella */
+  #efab{bottom:calc(76px + env(safe-area-inset-bottom));transition:transform .22s ease}
+  .nonav #efab{transform:translateY(60px)}
 }
 #nextbox{display:contents}
+#efab .fab{padding:0 24px}
+#pl-home{padding-bottom:16px}
 #lfabs .fab.pri{padding:0 20px}
 #lfabs .fab.pri svg{margin:0 -6px 0 6px;transition:margin .18s}
 #lfabs .fab.pri span{margin-left:0}
@@ -445,6 +450,7 @@ body:not(.t-det) .fabs,.logging #fabs,body:not(.logging) #lfabs{display:none}
   <button class="fab" id="listbtn" style="padding:0 15px" aria-haspopup="dialog" aria-label="Ver todos los ejercicios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></button>
   <div id="nextbox"></div>
 </div>
+<div class="fabs" id="efab" hidden></div>
 <div class="fabs" id="fabs">
   <button class="fab" id="pickbtn" aria-haspopup="dialog" aria-label="Cambiar de ejercicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg><span>Cambiar</span></button>
 </div>
