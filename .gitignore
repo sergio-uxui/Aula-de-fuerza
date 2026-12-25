@@ -4,3 +4,4 @@
 node_modules
 pruebas/.capturas/
 __pycache__/
+*.whl
