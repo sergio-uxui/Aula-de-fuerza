@@ -4,29 +4,12 @@ Cuatro secciones: inicio con el resumen y los avances, biblioteca de ejercicios 
 
 ## Stack
 
-```mermaid
-flowchart TB
-  claude["<b>Claude</b><br/>Programa y pasa las pruebas"] --> github["<b>GitHub</b><br/>Guarda el código original"]
-  github --> vercel["<b>Vercel</b><br/>Publica cada cambio"]
-  vercel --> app
-  subgraph app["La app en el móvil"]
-    direction LR
-    html["<b>HTML y CSS</b><br/>Pantallas y diseño"]
-    js["<b>JavaScript</b><br/>Registro y cálculos"]
-    dibujo["<b>Canvas y SVG</b><br/>Muñeco y gráficas"]
-    pwa["<b>PWA</b><br/>Icono y sin conexión"]
-    local["<b>localStorage</b><br/>Copia en el móvil"]
-    html ~~~ js
-    dibujo ~~~ pwa
-  end
-  app <--> supabase
-  subgraph supabase["Supabase"]
-    direction LR
-    pg["<b>Postgres</b><br/>Entrenos y pesajes"]
-    auth["<b>Auth</b><br/>Usuario y contraseña"]
-    pg ~~~ auth
-  end
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/stack-oscuro.svg">
+  <img src="docs/stack-claro.svg" width="720" alt="Esquema del stack. 1: Claude escribe el código, GitHub lo guarda y Vercel lo publica. 2: la app se usa en el móvil con HTML y CSS, JavaScript, Canvas y SVG, PWA y localStorage. 3: los registros se guardan en Supabase, con Postgres y Auth.">
+</picture>
+
+<sub>El dibujo sale de <code>herramientas/esquema.py</code>: si cambia el stack, se edita ahí y se vuelve a ejecutar.</sub>
 
 | Pieza | Qué hace |
 |---|---|
