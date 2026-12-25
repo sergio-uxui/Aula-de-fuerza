@@ -1,6 +1,6 @@
 # Aula de fuerza
 
-Cuatro secciones: inicio con el resumen y los avances, biblioteca de ejercicios con palancas y músculos, entreno por microciclos con la animación y el registro en la misma pantalla, y peso corporal. Es una web estática: no hay que compilar nada.
+Cuatro secciones: inicio con el resumen y los avances, biblioteca de ejercicios con palancas y músculos, entreno con el plan PPLB x2 o rutinas propias, con la animación y el registro en la misma pantalla, y peso corporal. Es una web estática: no hay que compilar nada.
 
 ## Desplegar en Vercel
 
@@ -34,8 +34,26 @@ Sin configurar o sin entrar, solo en el propio dispositivo (`localStorage`). La 
 | `public/config.js` | Dirección y clave pública de Supabase |
 | `public/sw.js` | Uso sin conexión |
 
+## Documentos
+
+- [`GLOSARIO.md`](GLOSARIO.md): qué significa cada palabra (microciclo, vuelta, entreno hecho…).
+- [`DECISIONES.md`](DECISIONES.md): qué se decidió y por qué.
+- [`AGENTS.md`](AGENTS.md): cómo se trabaja, para cualquier persona o IA que toque el proyecto.
+
 ## Probar en local
 
 ```
-npx serve public
+python -m http.server -d public
 ```
+
+Ojo: usa la base de datos real si entras con tu cuenta.
+
+## Pruebas
+
+```
+pip install -r pruebas/requirements.txt
+playwright install chromium
+python pruebas/todo.py
+```
+
+Abren la app en un móvil simulado y la usan como una persona. Tardan unos 4 minutos y no tocan la base de datos real. `python pruebas/todo.py rutinas nube` pasa solo esas.

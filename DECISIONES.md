@@ -1,0 +1,27 @@
+# Decisiones
+
+Qué se decidió y por qué, para no deshacerlo sin querer. Lo más reciente va al final. Si una decisión cambia, se anota la nueva y se marca la antigua como sustituida.
+
+1. **Web estática, sin framework ni compilación.** Se edita `public/` y se despliega tal cual. Para una persona y siete archivos, un framework añadiría mantenimiento sin aportar nada.
+2. **Se guarda solo, sin botón Guardar.** En el gimnasio se apunta deprisa y con el móvil bloqueándose. Todo va primero al dispositivo y después a la nube.
+3. **La fuerza se compara por entreno, no por semana.** Un mismo ejercicio puede ir en dos entrenos con cargas distintas (multipower y mancuernas), y comparar semanas los mezclaría.
+4. **Media con tope del 25 % por ejercicio.** Así un peso mal escrito no dispara el porcentaje. Con menos de 4 ejercicios comparados se enseña el microciclo anterior.
+5. **Sin rachas que vuelvan a cero.** Se muestra "10 de las últimas 12 semanas": un fallo no borra lo conseguido.
+6. **Una sola tabla en Supabase** (`registros`: usuario, id, contenido). Los datos son pocos y todos del mismo tipo. Añadir una función no obliga a cambiar la base de datos.
+7. **Seguridad en la base de datos, no en la app.** La clave de `config.js` es pública. Lo que protege son las reglas por usuario de `supabase/esquema.sql`.
+8. **Cuentas creadas a mano y registro cerrado.** El correo de serie de Supabase no llega a gente de fuera del proyecto. Abrir el registro está hablado y aplazado (código de invitación, perfil y borrar cuenta).
+9. **Al entrar por primera vez en un dispositivo, si hay choque manda la nube.** Lo local se guarda aparte en `aula-fuerza-pend-v1-antes-nube`.
+10. **Las rutinas propias llevan `run = 1000 + número`.** Así usan el mismo registro, las mismas gráficas y la misma copia que el PPLB. Los números no se reutilizan.
+11. **Cada día de una rutina tiene un número fijo (`k`).** Reordenar o quitar días no mezcla su historial.
+12. **Borrar una rutina la marca, no la elimina,** para que el historial conserve los nombres.
+13. **Al editar una rutina, los días ya hechos de la vuelta se cierran antes.** Si no, añadir un ejercicio los volvería a dejar pendientes.
+14. **Dentro de un ejercicio no hay barra de secciones.** Se sale con la flecha o deslizando. El espacio es para el muñeco y las series.
+15. **El muñeco es una estimación** con proporciones medias. Sirve para ver dónde cuesta más, no para comparar ejercicios entre sí. La app lo dice en "Músculos que trabajan".
+16. **El repositorio es el original** (desde diciembre de 2026). La versión de Claude se genera con `herramientas/version_claude.py`.
+
+## Tropiezos que ya costaron tiempo
+
+- **iPhone aleja toda la página si algo se sale por la derecha.** Pasó con el campo de fecha, que tiene un ancho mínimo propio. Lo vigila `pruebas/ancho.py`.
+- **Guardar justo al salir de un campo repinta la pantalla y se pierde el toque.** Por eso se espera 300 ms.
+- **Las claves de `localStorage` no se renombran.** Son `aula-fuerza-v1`, `aula-fuerza-pend-v1`, `aula-fuerza-pend-v1-ui`, `aula-fuerza-nube-v1`, `aula-fuerza-sesion-v1` y `aula-fuerza-modo`. Cambiarlas dejaría sin datos a quien ya usa la app.
+- **Si cambia algo de `public/`, hay que subir el número `aula-vN` de `sw.js`.** Si se añade un archivo, también va en su lista.
