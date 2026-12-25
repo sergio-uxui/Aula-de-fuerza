@@ -113,7 +113,7 @@ h2.sec.small{font-size:30px}
 .menu::backdrop{background:rgba(0,0,0,.55)}
 .mtop{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
 .mtop h2{margin:0;font:800 30px/1 var(--f-display);text-transform:uppercase}
-.menu h3{margin:0 0 4px;font:600 14px/1.3 var(--f-body);color:var(--mute)}
+.menu>h3{margin:0 0 4px;font:600 14px/1.3 var(--f-body);color:var(--mute)}
 .mrow{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:60px;padding:0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--text);font:600 17px/1.3 var(--f-body);text-align:left;cursor:pointer}
 .sw{flex:0 0 52px;height:32px;border-radius:16px;background:var(--dot);transition:background .16s}
 .sw::before{content:"";display:block;width:26px;height:26px;margin:3px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .16s}
@@ -426,7 +426,7 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
 .fabs{position:fixed;z-index:9;right:max(16px,calc((100vw - 980px)/2 + 16px));bottom:calc(24px + env(safe-area-inset-bottom));display:flex;gap:12px}
 /* dentro de un ejercicio no hay barra de secciones: se sale con la flecha o deslizando */
 @media (max-width:720px){.t-det .nav{display:none}.fabs{bottom:calc(16px + env(safe-area-inset-bottom))}}
-body:not(.t-det) .fabs:not(#efab),.t-det #efab,.fabs[hidden],.logging #fabs,body:not(.logging) #lfabs{display:none}
+body:not(.t-det) .fabs:not(#efab):not(.mid),.t-det #efab,.fabs[hidden],.logging #fabs,body:not(.logging) #lfabs{display:none}
 @media (max-width:720px){
   .nav{transition:transform .22s ease}
   .nonav .nav{transform:translateY(101%)}
@@ -479,11 +479,25 @@ body:not(.t-det) .fabs:not(#efab),.t-det #efab,.fabs[hidden],.logging #fabs,body
 .pick[aria-pressed="true"]{background:var(--panel2)}
 .pick[aria-pressed="true"]::after{content:"✓";font-weight:700;color:var(--acc)}
 </style>
+<dialog class="sheet" id="pk" aria-labelledby="pk-t">
+  <div class="sheet-top"><h3 id="pk-t"></h3><button class="sheet-x" id="pk-x" aria-label="Cerrar">×</button></div>
+  <div class="pk-s"><input type="search" id="pk-q" placeholder="Busca un ejercicio o un músculo" aria-label="Buscar ejercicio o músculo" autocomplete="off"></div>
+  <div class="scroller" id="pk-d" role="group" aria-label="Tipo"></div>
+  <ul id="pk-l"></ul>
+  <div class="sheet-end"><button class="btn pri block" id="pk-ok"></button></div>
+</dialog>
 <!-- MENÚ -->
 <dialog class="menu" id="menu" aria-labelledby="menu-t">
   <div class="mtop"><h2 id="menu-t">Ajustes</h2><button class="mclose" id="mclose" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <h3>Aspecto</h3>
   <button class="mrow" id="modo" role="switch" aria-checked="true"><span>Modo oscuro</span><i class="sw"></i></button>
+  <div id="m-cuenta"></div>
+  <div class="rg-data">
+    <h3>Tus datos</h3>
+    <p>Descarga una copia de tus entrenos y pesajes. Se abre en Excel y también sirve para recuperarlos aquí.</p>
+    <div class="rg-acts"><button class="btn" id="dl-btn">Descargar mis datos</button><button class="btn ghost" id="up-btn">Cargar una copia</button><input type="file" id="up-file" accept=".csv,text/csv" hidden></div>
+    <p id="dl-msg" role="status"></p>
+  </div>
 </dialog>
 <div class="fabs" id="lfabs">
   <button class="fab" id="listbtn" style="padding:0 15px" aria-haspopup="dialog" aria-label="Ver todos los ejercicios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></button>
@@ -560,7 +574,10 @@ body:not(.t-det) .fabs:not(#efab),.t-det #efab,.fabs[hidden],.logging #fabs,body
 .nb-form label{display:grid;gap:8px;font-size:14px;color:var(--mute)}
 #nb-msg:empty{display:none}
 #nb-msg{margin-top:12px}
-#v-peso .rg-data .rg-acts{gap:12px}
+.rg-data .rg-acts{gap:12px}
+#nube input{width:100%;min-width:0;min-height:50px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel2);color:var(--text);font:500 16px/1 var(--f-body)}
+.menu .rg-data{border-top:0;padding-top:0}
+.menu .rg-data h3{color:var(--text)}
 .rg-data h3{margin:0 0 6px;font:800 24px/1 var(--f-display);text-transform:uppercase}
 .rg-data p{margin:0;max-width:60ch;font-size:14px;color:var(--mute)}
 #dl-msg{margin-top:12px;color:var(--text)}
@@ -669,6 +686,78 @@ body:not(.t-det) .fabs:not(#efab),.t-det #efab,.fabs[hidden],.logging #fabs,body
   <p class="rg-status" role="status"></p>
   <div id="pl-home"></div>
 </section>
+<style>
+.pl-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;margin:4px 0 16px;padding:10px 16px;border:1px solid var(--line);border-radius:var(--r1);background:var(--panel);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.pl-sw small{display:block;font-size:13px;color:var(--mute)}
+.pl-sw b{font-weight:600}
+.pl-sw i{font:600 15px/1 var(--f-body);text-decoration:underline;text-underline-offset:4px}
+.rt-intro{margin:0 0 20px;font-size:15px;color:var(--mute)}
+#rt-list{display:grid;gap:12px;margin:0;padding:0 0 88px;list-style:none}
+.rt-card{padding:16px 20px}
+.rt-card.on{border-color:var(--acc)}
+.rt-card b{display:block;font-weight:600;font-size:18px;line-height:1.3;overflow-wrap:anywhere}
+.rt-card small{display:block;margin-top:4px;font-size:14px;color:var(--mute)}
+.rt-btns{display:flex;align-items:center;gap:10px;margin-top:14px}
+.rt-btns .btn{min-height:44px;padding:0 20px}
+.rt-on{font-weight:600;color:var(--ok);margin-right:auto}
+.rt-name{display:grid;gap:8px;margin:0 0 20px;font-size:14px;color:var(--mute)}
+#v-rutina input{width:100%;min-width:0;min-height:50px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel2);color:var(--text);font:600 17px/1.2 var(--f-body)}
+#v-rutina input::placeholder{color:var(--ph);font-weight:500}
+:root[data-modo="claro"] #v-rutina :is(input,select),:root[data-modo="claro"] #pk-q{background-color:#fff;border-color:#8b93a2}
+#rt-dias{display:grid;gap:12px}
+.rt-dia{padding:16px}
+.rt-dh{display:flex;align-items:center;gap:2px}
+.rt-dh input{flex:1;margin-right:6px}
+.ib{flex:0 0 40px;display:grid;place-items:center;height:44px;padding:0;border:0;background:none;color:var(--mute);cursor:pointer}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib:disabled{opacity:.3;cursor:default}
+.ib.sure{flex-basis:auto;padding:0 6px;color:var(--bad);font:600 15px/1 var(--f-body)}
+.rt-dia ol{margin:8px 0 0;padding:0;list-style:none}
+.rt-dia li{padding:14px 0 16px;border-bottom:1px solid var(--line)}
+.rt-en{display:flex;align-items:center}
+.rt-en>span{flex:1;min-width:0}
+.rt-en b{display:block;font-weight:600;line-height:1.3}
+.rt-en small{display:block;margin-top:2px;font-size:14px;color:var(--mute)}
+.rt-sr{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:10px}
+.rt-sr span{display:block;margin-bottom:6px;font-size:13px;color:var(--mute)}
+.rt-sr select{-webkit-appearance:none;appearance:none;width:100%;height:48px;padding:0 36px 0 14px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b93a2' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/18px;color:var(--text);font:600 16px/1 var(--f-body)}
+.rt-vacio{margin:14px 0 0;font-size:15px;color:var(--mute)}
+.rt-dia .addset{margin-top:8px}
+.rt-end{display:flex;flex-direction:column;align-items:flex-start;gap:20px;padding:16px 0 88px}
+.fabs.mid{left:0;right:0;justify-content:center;pointer-events:none}
+.fabs.mid .fab{padding:0 24px;pointer-events:auto}
+#pk{height:92svh;max-height:92svh}
+.pk-s{padding:4px 20px 0}
+#pk-q{width:100%;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel2);color:var(--text);font:500 16px/1 var(--f-body)}
+#pk-l{flex:1;margin:0;padding:4px 12px;overflow-y:auto;overscroll-behavior:contain;list-style:none}
+.pkr{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:6px 8px;border:0;border-radius:var(--r2);background:none;color:var(--text);font:500 16px/1.3 var(--f-body);text-align:left;cursor:pointer}
+.pkr canvas{flex:0 0 72px;width:72px;height:58px}
+.pkr span{flex:1;min-width:0}
+.pkr small{display:block;margin-top:2px;font-size:14px;color:var(--mute)}
+.pkr i{flex:0 0 26px;display:grid;place-items:center;height:26px;border:2px solid var(--dot);border-radius:8px;font:700 15px/1 var(--f-body)}
+.pkr[aria-pressed="true"]{background:var(--panel2)}
+.pkr[aria-pressed="true"] i{border-color:var(--acc);background:var(--acc)}
+.pkr[aria-pressed="true"] i::before{content:"✓";color:var(--acc-ink)}
+.pkr:disabled{cursor:default}
+.pkr:disabled canvas{opacity:.45}
+.pkr:disabled i{visibility:hidden}
+#pk-l .empty{padding:20px 8px}
+#pk-ok:disabled{background:var(--panel2);border-color:var(--line);color:var(--mute);opacity:1}
+@media (max-width:720px){.t-sub .nav{display:none}}
+</style>
+<section id="v-rutinas" data-view="rutinas" aria-labelledby="rts-h" hidden>
+  <div class="dhead"><button class="backbtn" data-rtback="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="sr">Volver</span></button><div class="dt"><b id="rts-h" role="heading" aria-level="2">Rutinas</b></div></div>
+  <p class="rt-intro">Puedes cambiar de rutina cuando quieras. Lo que apuntes en cada una se conserva.</p>
+  <ul id="rt-list"></ul>
+  <div class="fabs mid"><button class="fab pri" id="rt-new">Crear rutina</button></div>
+</section>
+<section id="v-rutina" data-view="rutina" aria-labelledby="rt-h" hidden>
+  <div class="dhead"><button class="backbtn" data-rtback="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="sr">Volver</span></button><div class="dt"><b id="rt-h" role="heading" aria-level="2"></b><small>Se guarda sola</small></div></div>
+  <label class="rt-name">Nombre<input id="rt-n" maxlength="40" placeholder="Mi rutina" autocomplete="off"></label>
+  <div id="rt-dias"></div>
+  <div class="rt-end"><button class="addset" id="rt-addd">Añadir día</button><button class="link" id="rt-del">Eliminar rutina</button></div>
+  <div class="fabs mid" id="rt-fab"></div>
+</section>
 <section id="v-peso" data-view="peso" aria-labelledby="t-peso" hidden>
   <div class="sechead"><h2 class="sec">Peso corporal</h2><button class="menubtn" data-menu="1" aria-haspopup="dialog" aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
   <p class="rg-status" role="status"></p>
@@ -685,12 +774,6 @@ body:not(.t-det) .fabs:not(#efab),.t-det #efab,.fabs[hidden],.logging #fabs,body
     <div class="plot" id="pw-plot"></div>
     <label class="pw-goal" for="pw-goal">Objetivo (kg, opcional)<input id="pw-goal" inputmode="decimal" autocomplete="off"></label>
     <div id="pw-table"></div>
-  </div>
-  <div class="rg-data">
-    <h3>Tus datos</h3>
-    <p>Descarga una copia de tus entrenos y pesajes. Se abre en Excel y también sirve para recuperarlos aquí.</p>
-    <div class="rg-acts"><button class="btn" id="dl-btn">Descargar mis datos</button><button class="btn ghost" id="up-btn">Cargar una copia</button><input type="file" id="up-file" accept=".csv,text/csv" hidden></div>
-    <p id="dl-msg" role="status"></p>
   </div>
 </section>
 
@@ -760,6 +843,7 @@ body:not(.t-det) .fabs:not(#efab),.t-det #efab,.fabs[hidden],.logging #fabs,body
 <script src="/nube.js"></script>
 <script src="registro.js"></script>
 <script src="inicio.js"></script>
+<script src="rutinas.js"></script>
 <script>
 (function(){
 'use strict';
@@ -956,7 +1040,7 @@ S[0].items.push(['Maeo et al. 2021: curl femoral sentado y tumbado','Med Sci Spo
 
 /* ---------- ESTADO ---------- */
 var KEY='aula-fuerza-v1';
-var TABS=['inicio','biblioteca','entreno','peso','ejercicio','test'], OLD={aprender:'d-fichas',calculos:'d-calc',fuentes:'d-fuentes',mapa:'',ejercicios:'',registro:''};
+var TABS=['rutinas','rutina','inicio','biblioteca','entreno','peso','ejercicio','test'], OLD={aprender:'d-fichas',calculos:'d-calc',fuentes:'d-fuentes',mapa:'',ejercicios:'',registro:''};
 var state={tab:'inicio',lday:'all',area:'ess',parea:'all',day:'pierna',ex:'sentadilla',vr:{},muscle:'',known:{},read:{},missed:[],best:0};
 try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv){state.known=sv.known||{};state.read=sv.read||{};state.missed=sv.missed||[];state.best=sv.best||0;if(sv.ex){state.ex=sv.ex;state.day=sv.day;state.vr=sv.vr||{};}}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({known:state.known,read:state.read,missed:state.missed,best:state.best,ex:state.ex,day:state.day,vr:state.vr}));}catch(e){}}
@@ -1083,6 +1167,7 @@ function modo(claro,save){
   if(save){try{localStorage.setItem(CM,claro?'claro':'oscuro');}catch(e){}renderEx();paint(true);if(state.tab==='biblioteca')thumbs();}
 }
 function openMenu(){var d=$('#menu');if(!d.open)d.showModal();document.documentElement.style.overflow='hidden';}
+window.AULA_MENU=openMenu;
 $('#menu').addEventListener('close',function(){document.documentElement.style.overflow='';});
 $('#menu').addEventListener('click',function(e){if(e.target===this||e.target.closest('#mclose'))this.close();else if(e.target.closest('#modo'))modo($('#modo').getAttribute('aria-checked')==='true',true);});
 modo(document.documentElement.getAttribute('data-modo')==='claro');
@@ -1324,9 +1409,10 @@ function showTab(t){
   if(TABS.indexOf(t)<0){if(OLD[t])$('#'+OLD[t]).open=true;t=t==='registro'?'entreno':t in OLD?'biblioteca':'inicio';}
   if(state.tab!==t){scr[state.tab]=window.scrollY;unswipe();}
   if(t!=='ejercicio')REG.leave();
+  if(state.tab==='rutina'&&t!=='rutina')RUTINAS.leave();if(t!=='rutina'&&t!=='rutinas')subN=0;
   state.tab=t;
   $$('[data-view]').forEach(function(v){v.hidden=v.getAttribute('data-view')!==t;});
-  document.body.classList.toggle('t-det',t==='ejercicio');marks();
+  document.body.classList.toggle('t-det',t==='ejercicio');document.body.classList.toggle('t-sub',t==='rutina'||t==='rutinas');marks();
   if(t!=='test'&&game.view!=='home'){game.view='home';quiz=null;deck=null;}
   renderGame();closeSheet();ny=null;bar(false);
   if(t==='ejercicio'){place();wake();}
@@ -1334,12 +1420,19 @@ function showTab(t){
   REG.draw();stick();
 }
 function marks(){
-  var on=state.tab==='ejercicio'?parent():state.tab==='test'?'biblioteca':state.tab;
+  var on=state.tab==='ejercicio'?parent():state.tab==='test'?'biblioteca':state.tab.indexOf('rutina')===0?'entreno':state.tab;
   $$('.tab').forEach(function(b){b.setAttribute('aria-selected',b.getAttribute('data-tab')===on);});
   document.body.classList.toggle('logging',!!REG.mode());$('#logbox').hidden=!REG.mode();
   if(!REG.mode()){$('#dt-t').textContent=curEx().n;$('#dt-s').textContent=DAYS[curEx().d];}
 }
 function goTab(n){showTab(n);window.scrollTo(0,0);try{history.replaceState(null,'','#'+n);}catch(x){}}
+/* pantallas de rutinas: cada una añade un paso al historial, y la flecha lo deshace */
+var subN=0;
+function openSub(n){var k=subN;showTab(n);subN=k+1;window.scrollTo(0,0);try{location.hash=n;}catch(x){}}
+function subBack(){
+  var p=state.tab==='rutina'?'rutinas':'entreno',t=state.tab;
+  if(subN>0){subN--;history.back();setTimeout(function(){if(state.tab===t)goTab(p);},300);}else goTab(p);
+}
 /* abrir el detalle añade un paso al historial, para que el gesto de volver del móvil funcione */
 function openDetail(){var was=state.tab;if(was!=='ejercicio')from=was;showTab('ejercicio');window.scrollTo(0,0);if(was!=='ejercicio'){try{location.hash='ejercicio';}catch(x){}}}
 function goBack(){
@@ -1381,6 +1474,8 @@ var wide=matchMedia('(min-width:821px)');
 function place(){var l=$('#logbox');if(wide.matches){if(l.parentNode!==$('.info'))$('.info').prepend(l);}else if(l.previousElementSibling!==$('.dtitle'))$('.dtitle').after(l);}
 wide.addEventListener('change',place);
 function renderAll(){
+  RUTINAS.init({EX:EX,DAYS:DAYS,by:EXBY,plain:plain,rm:rm,tab:function(){return state.tab;},go:goTab,sub:openSub,back:subBack,
+    thumb:function(c,id){var e=EXBY[id];SIM.draw(c,e,e.view?.75:.6,curVar(e),{lev:false,sel:''});}});
   REG.init({EX:EX,DAYS:DAYS,tab:function(){return state.tab;},go:goTab,sheet:openSheet,closeSheet:closeSheet,
     /* enseña un ejercicio en el muñeco; v es la variante que pide el plan */
     open:function(id,v){if(v)state.vr[id]=v;pickEx(id);if(state.tab==='ejercicio'){marks();window.scrollTo(0,0);}else openDetail();}});
@@ -1472,7 +1567,7 @@ $('#nav').addEventListener('focusin',function(){bar(false);});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)wake();});
 var lw=innerWidth;window.addEventListener('resize',function(){paint(true);stick();if(innerWidth!==lw){ny=null;bar(false);if(state.tab==='biblioteca')thumbs();}lw=innerWidth;});
 $('#lib-q').addEventListener('input',renderLib);
-window.addEventListener('hashchange',function(){var t=location.hash.slice(1);if(t===state.tab)return;showTab(t);window.scrollTo(0,scr[state.tab]||0);});
+window.addEventListener('hashchange',function(){var t=location.hash.slice(1);if(t===state.tab)return;var k=subN;showTab(t);if(t==='rutinas')subN=Math.min(k,1);window.scrollTo(0,scr[state.tab]||0);});
 
 function start(d){
   if(d&&typeof d==='object'){

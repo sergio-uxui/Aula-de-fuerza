@@ -65,7 +65,7 @@ var db={
 };
 function again(){if(!document.hidden&&subs.length&&get(KS)&&Date.now()-lastPull>20000)pull();}
 document.addEventListener('visibilitychange',again);window.addEventListener('online',function(){lastPull=0;again();});
-/* ---- pantalla: Peso > Tu cuenta ---- */
+/* ---- pantalla: Menú > Tu cuenta ---- */
 var box,note='';
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});}
 function say(t){note=t;var m=document.getElementById('nb-msg');if(m)m.textContent=t;}
@@ -81,7 +81,7 @@ function login(e){
     return r.json().catch(function(){return {};}).then(function(j){
       if(!r.ok){say(r.status===400?'El correo o la contraseña no son correctos.':r.status===429?'Demasiados intentos. Espera un minuto.':'La nube no responde bien ahora mismo. Prueba más tarde.');b.disabled=false;return;}
       var same=old&&!old.link&&k&&k.uid===j.user.id;if(!same)put(KC,null);
-      keepSes(j,{link:!same});location.reload();});
+      keepSes(j,{link:!same});try{sessionStorage.setItem('aula-menu','1');}catch(x){}location.reload();});
   }).catch(function(){say('No hay conexión con la nube. Prueba en un momento.');b.disabled=false;});
 }
 function logout(){
@@ -89,7 +89,9 @@ function logout(){
   var s=get(KS);(s?call('/auth/v1/logout?scope=local',{m:'POST',token:s.access}).catch(function(){}):Promise.resolve()).then(function(){put(KS,null);put(KC,null);location.reload();});
 }
 function mount(){
-  var d=document.querySelector('#v-peso .rg-data');if(!d)return;box=document.createElement('div');box.className='rg-data';box.id='nube';d.before(box);draw();
+  var d=document.getElementById('m-cuenta');if(!d)return;box=document.createElement('div');box.className='rg-data';box.id='nube';d.append(box);draw();
+  /* tras entrar se recarga: se vuelve a abrir el menú para ver el resultado */
+  try{if(sessionStorage.getItem('aula-menu')){sessionStorage.removeItem('aula-menu');setTimeout(function(){if(window.AULA_MENU)AULA_MENU();},0);}}catch(x){}
   box.addEventListener('submit',login);box.addEventListener('click',function(e){if(e.target.id==='nb-out')logout();});
 }
 window.AULA_NUBE={use:function(){return Promise.resolve(get(KS)?db:null);},expired:function(){draw(true);}};

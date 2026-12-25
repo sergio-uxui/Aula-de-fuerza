@@ -15,7 +15,7 @@ Cuatro secciones: inicio con el resumen y los avances, biblioteca de ejercicios 
 
 ## Dónde se guardan los datos
 
-En Supabase, si `public/config.js` tiene la dirección y la clave pública del proyecto y has entrado en Peso > Tu cuenta. La tabla y sus permisos están en `supabase/esquema.sql`. Sin conexión se guarda en el dispositivo y se envía después.
+En Supabase, si `public/config.js` tiene la dirección y la clave pública del proyecto y has entrado en Menú > Tu cuenta. La tabla y sus permisos están en `supabase/esquema.sql`. Sin conexión se guarda en el dispositivo y se envía después.
 
 Sin configurar o sin entrar, solo en el propio dispositivo (`localStorage`). La clave pública puede estar en el repositorio; la secreta (`sb_secret_…`) y las copias en CSV, no.
 
@@ -29,6 +29,7 @@ Sin configurar o sin entrar, solo en el propio dispositivo (`localStorage`). La 
 | `public/plan.js` | Plan de 6 microciclos y descarga, sacado del Excel |
 | `public/registro.js` | Registro, gráficas y copias |
 | `public/inicio.js` | Resumen: semana, fuerza, marcas, peso y plan |
+| `public/rutinas.js` | Crear, editar y elegir rutinas |
 | `public/nube.js` | Sesión y sincronización con Supabase |
 | `public/config.js` | Dirección y clave pública de Supabase |
 | `public/sw.js` | Uso sin conexión |
