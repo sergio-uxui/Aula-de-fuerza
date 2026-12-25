@@ -60,14 +60,10 @@ function calc(today){
   /* plan */
   var done=0,tot=0;if(!g.rut)for(var i=g.desde;i<=7;i++){tot+=8;done+=K.micro(g.run,i,S);}o.plan={done:done,tot:tot,run:g.run,rut:g.rut};
   var c0=K.cur();o.next=c0;if(c0){var ss=K.ses(c0,S);if(g.rut){o.plan.m=c0.m;o.plan.done=K.micro(g.run,c0.m,S);o.plan.tot=K.dias(g.run).length;}o.next={run:c0.run,m:c0.m,s:c0.s,n:ss.n,tot:ss.tot,med:ss.n>0&&ss.d===today};if(!g.rut)o.plan.fin=K.plus(today,Math.ceil((tot-done)/W.length*7));}
-  /* comidas del fin de semana: de viernes a domingo; el lunes aún se puede completar */
-  var C={};A.forEach(function(x){if(/^comida-/.test(x.id))C[x.id.slice(7)]=x.v;});
-  var dw=wd(today),fri=dw===1?K.plus(today,-3):K.plus(mon,4);o.com={ver:dw===0||dw===1||dw===5||dw===6,d:[0,1,2].map(function(i){var d=K.plus(fri,i);return {d:d,v:C[d],on:d<=today};}),dw:dw};
-  var past=Object.keys(C).filter(function(d){return d<fri&&K.days(d,today)<=31;});if(past.length>=3)o.com.antes={si:past.filter(function(d){return C[d]===2;}).length,tot:past.length};
   return o;
 }
 /* ---- pantalla ---- */
-var sel='',abierto=false;
+var abierto=false;
 function sg(x,k){var r=Math.round(x*10)/10;return (r>0?'+':r<0?'−':'')+K.nf(Math.abs(r),k===undefined?1:k);}
 function cuando(d){var n=K.dt(d);return (n.getDate()<=10?'principios':n.getDate()<=20?'mediados':'finales')+' de '+MES[n.getMonth()]+(n.getFullYear()!==new Date().getFullYear()&&K.days(K.today(),d)>330?' de '+n.getFullYear():'');}
 function setTxt(ex,s){return (s.kg?(BW[ex]?'+':'')+K.nf(s.kg)+' kg':'Sin lastre')+' × '+s.r;}
@@ -85,13 +81,9 @@ function draw(){
   h+='<div class="ficha"><div class="in-top"><h4>Tu semana</h4><b>'+o.sem+' de '+W.length+'</b></div><ol class="in-week">'+['L','M','X','J','V','S','D'].map(function(l,i){
     var d=K.plus(o.mon,i),ok=o.dias[d],pl=W.indexOf(wd(d))>-1;return '<li class="'+(ok?'ok':pl?'pl':'')+(d===t?' hoy':'')+'"'+(d===t?' aria-current="date"':'')+'><span>'+l+'</span><i aria-label="'+(ok?'Entrenado':pl?(d<t?'Sin entrenar':'Previsto'):'Descanso')+'">'+(ok?'✓':'')+'</i></li>';}).join('')+'</ol>'+
     '<p class="in-s">'+(o.sem>=W.length?'Semana cumplida.':o.reg?'':'Tu objetivo son '+W.length+' entrenos por semana.')+(o.reg?' Has cumplido '+o.reg.ok+' de las últimas '+o.reg.tot+' semanas.':'')+'</p></div>';
-  /* 3. comidas */
-  if(o.com.ver){
-    var D=o.com.d,act=D.filter(function(d){return d.on&&d.d===sel;})[0]||D.filter(function(d){return d.on&&d.v===undefined;}).pop(),nn=D.filter(function(d){return d.v!==undefined;}).length,si=D.filter(function(d){return d.v===2;}).length,VT=['No','A medias','Sí'];
-    h+='<div class="ficha"><div class="in-top"><h4>Comidas del finde</h4>'+(nn?'<b>'+si+' de '+(nn<3?nn:3)+'</b>':'')+'</div><div class="in-com" role="group" aria-label="Día">'+D.map(function(d){var n=DN[wd(d.d)];return '<button data-comd="'+d.d+'"'+(d.on?'':' disabled')+' aria-pressed="'+!!(act&&act.d===d.d)+'"><span>'+n.charAt(0).toUpperCase()+n.slice(1)+'</span><b class="v'+(d.v===undefined?'':d.v)+'">'+(d.v===undefined?(d.on?'Sin apuntar':'—'):VT[d.v])+'</b></button>';}).join('')+'</div>'+
-      (act?'<p class="in-q">'+(act.d===t?'¿Has seguido hoy el plan de comidas?':'¿Seguiste el plan de comidas el '+DN[wd(act.d)]+'?')+'</p>'+'<div class="in-resp">'+[2,1,0].map(function(v){return '<button class="chip" data-com="'+v+'" data-comf="'+act.d+'" aria-pressed="'+(act.v===v)+'">'+VT[v]+'</button>';}).join('')+'</div>':'')+
-      (o.com.antes?'<p class="in-s">En los findes anteriores del último mes: '+o.com.antes.si+' de '+o.com.antes.tot+' días.</p>':'')+'</div>';
-  }
+  /* 3. dieta */
+  var di=window.DIETA.hoy();
+  h+='<button class="ficha in-link" data-goto="dieta"><div class="in-top"><h4>Dieta de hoy</h4><b>'+di.n+' de 5</b></div><div class="bar"><i style="width:'+di.n*20+'%"></i></div><p class="in-s">'+di.f(di.kcal)+' de '+di.f(di.tot)+' kcal'+(di.libre?', sin la comida libre':'')+'. '+(di.sig?'Siguiente: '+di.sig.toLowerCase()+'.':'Día completo.')+(di.antes.n?' Antes de hoy, esta semana: '+di.antes.n+' de '+di.antes.tot+' comidas.':'')+'</p></button>';
   /* 4. fuerza y peso juntos */
   if(o.duo){
     var dk=Math.round(o.duo.kg*10)/10,df=o.duo.pc,msg=dk<=-.5&&df>=-1?'Buena señal: bajas de peso sin perder fuerza.':dk<=-.5&&df<-3?'La fuerza baja con el peso. Revisa el descanso, la proteína y si estás bajando demasiado rápido.':'';
@@ -113,15 +105,12 @@ function draw(){
   h+='</button>';
   /* 8. plan */
   h+='<button class="ficha in-link" data-goto="entreno"><div class="in-top"><h4>'+(o.plan.rut?K.esc(K.rutName(o.plan.run)):'Plan')+'</h4><b>'+o.plan.done+' de '+o.plan.tot+'</b></div><div class="bar"><i style="width:'+o.plan.done/o.plan.tot*100+'%"></i></div><p class="in-s">'+(o.plan.rut?'Vuelta '+o.plan.m+' de tu rutina.':o.plan.fin?'Con '+W.length+' entrenos por semana, lo terminas a '+cuando(o.plan.fin)+'.':'Terminado.')+'</p></button>';
-  if(box._h===h)return;box._h=h;var fo=document.activeElement,key=fo&&box.contains(fo)&&['data-com','data-comd'].map(function(a){return fo.hasAttribute(a)?'['+a+'="'+fo.getAttribute(a)+'"]':'';}).join('');
-  box.innerHTML=h;box._o=o;if(key){var q=box.querySelector(key);if(q)q.focus({preventScroll:true});}
+  if(box._h===h)return;box._h=h;box.innerHTML=h;box._o=o;
 }
 document.addEventListener('click',function(e){
   var b=e.target.closest('#in-home button,#in-home summary');if(!b)return;
   if(b.tagName==='SUMMARY'){abierto=!b.parentNode.open;var bx=document.querySelector('#in-home');bx._h=null;return;}
   if(b.hasAttribute('data-inses')){var x=document.querySelector('#in-home')._o.next;window.REG.start({run:x.run,m:x.m,s:x.s});}
-  else if(b.hasAttribute('data-comd')){sel=b.getAttribute('data-comd');draw();}
-  else if(b.hasAttribute('data-com')){sel='';window.REG.kit.put('ajustes/comida-'+b.getAttribute('data-comf'),{v:+b.getAttribute('data-com')});draw();}
 });
-window.INICIO={draw:draw,calc:function(t){K=window.REG.kit;return calc(t);}};
+window.INICIO={draw:draw,W:W,calc:function(t){K=window.REG.kit;return calc(t);}};
 })();

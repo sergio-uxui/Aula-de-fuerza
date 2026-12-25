@@ -4,7 +4,8 @@
      series/<fecha>_<ej>     {d, ex, sets:[{kg,r}], nota}
      series/p<plan>-<micro>-<sesión>_<ej>  {d, ex, sets, nota, run, m, s}  (lo apuntado dentro del plan)
      ajustes/peso            {meta}
-     ajustes/comida-<fecha>  {v: 2 sí, 1 a medias, 0 no}  (plan de comidas del fin de semana)
+     ajustes/comida-<fecha>  {v: 2 sí, 1 a medias, 0 no}  (comidas del fin de semana hasta diciembre de 2026; ya no se escribe, solo se conserva)
+     ajustes/dieta-<fecha>   {p, t, m:[{v, o, t}]}  (comidas del día; se explica en dieta.js)
      ajustes/rutina-<n>      {n, dias:[{k, n, ex:[{id, s, r}]}], del}  (rutinas propias; sus entrenos llevan run = 1000 + n)
      ajustes/activa          {r}  (rutina en uso; 0 es el plan PPLB)
      ajustes/plan            {run, desde}      ajustes/fin-<plan>-<micro>-<sesión> {fin}
@@ -39,12 +40,16 @@ var OKD=/^\d{4}-\d{2}-\d{2}$/;
 function clean(col,id,o){
   if(!o||typeof o!=='object')return null;
   if(col==='peso')return OKD.test(o.d)&&+o.kg>0?{d:o.d,kg:+o.kg}:null;
-  if(col==='ajustes')return id==='peso'?{meta:+o.meta>0?+o.meta:0}:id==='plan'?{run:int(o.run,1,999,1),desde:int(o.desde,1,NM,1)}:/^comida-\d{4}-\d{2}-\d{2}$/.test(id)?(o.v===0||o.v===1||o.v===2?{v:o.v}:null):id==='activa'?{r:int(o.r,1,899,0)}:/^rutina-\d+$/.test(id)?cleanRut(o):OKD.test(o.fin)?{fin:o.fin}:null;
+  if(col==='ajustes')return id==='peso'?{meta:+o.meta>0?+o.meta:0}:id==='plan'?{run:int(o.run,1,999,1),desde:int(o.desde,1,NM,1)}:/^comida-\d{4}-\d{2}-\d{2}$/.test(id)?(o.v===0||o.v===1||o.v===2?{v:o.v}:null):/^dieta-\d{4}-\d{2}-\d{2}$/.test(id)?cleanDieta(o):id==='activa'?{r:int(o.r,1,899,0)}:/^rutina-\d+$/.test(id)?cleanRut(o):OKD.test(o.fin)?{fin:o.fin}:null;
   if(!OKD.test(o.d)||!Array.isArray(o.sets))return null;
   var s=o.sets.map(function(x){return {kg:+(x&&x.kg)||0,r:+(x&&x.r)||0};}).filter(function(x){return x.r>0;});
   if(!s.length)return null;
   var r={d:o.d,ex:String(o.ex),sets:s,nota:typeof o.nota==='string'?o.nota:''},u=int(o.run,1,1899,0),m=int(o.m,1,u>1000?199:NM,0),q=int(o.s,1,u>1000?99:NS,0);
   if(m&&q&&u){r.run=u;r.m=m;r.s=q;}return r;
+}
+function cleanDieta(o){
+  if((o.t!=='e'&&o.t!=='d')||!Array.isArray(o.m))return null;
+  return {p:int(o.p,1,99,1),t:o.t,m:o.m.slice(0,5).map(function(x){x=x||{};var r={v:x.v===1||x.v===2?x.v:0,o:(Array.isArray(x.o)?x.o:[]).slice(0,8).map(function(k){return int(k,0,9,0);})};if(x.t==='e'||x.t==='d')r.t=x.t;return r;})};
 }
 function cleanRut(o){
   if(!Array.isArray(o.dias))return null;var vis={};
@@ -355,7 +360,7 @@ function toCsv(){
   all('peso').forEach(function(p){r.push(['peso corporal',p.d,'','','',dec(p.kg),'','']);});
   all('series').forEach(function(s){s.sets.forEach(function(x,i){r.push(['serie',s.d,s.ex,nm[s.ex]||s.ex,i+1,dec(x.kg),x.r,i?'':s.nota,s.run||'',s.m||'',s.s||'']);});});
   if(goal())r.push(['objetivo','','','','',dec(goal()),'','']);
-  all('ajustes').forEach(function(x){var f=/^fin-(\d+)-(\d+)-(\d+)$/.exec(x.id);if(f)r.push(['sesión terminada',x.fin,'','','','','','',f[1],f[2],f[3]]);else if(/^comida-/.test(x.id))r.push(['comidas',x.id.slice(7),'','','','','',['no','a medias','sí'][x.v],'','','']);else if(/^rutina-/.test(x.id))r.push(['rutina','','',x.n,'','','',JSON.stringify(sinId(x)),1000+ +x.id.slice(7),'','']);else if(x.id==='activa'){if(x.r)r.push(['rutina en uso','','','','','','','',1000+x.r,'','']);}else if(x.id==='plan')r.push(['plan','','','','','','','',x.run,x.desde,'']);});
+  all('ajustes').forEach(function(x){var f=/^fin-(\d+)-(\d+)-(\d+)$/.exec(x.id);if(f)r.push(['sesión terminada',x.fin,'','','','','','',f[1],f[2],f[3]]);else if(/^comida-/.test(x.id))r.push(['comidas',x.id.slice(7),'','','','','',['no','a medias','sí'][x.v],'','','']);else if(/^dieta-/.test(x.id))r.push(['dieta',x.id.slice(6),'',x.m.filter(function(m){return m.v;}).length+' de 5 comidas','','','',JSON.stringify(sinId(x)),'','','']);else if(/^rutina-/.test(x.id))r.push(['rutina','','',x.n,'','','',JSON.stringify(sinId(x)),1000+ +x.id.slice(7),'','']);else if(x.id==='activa'){if(x.r)r.push(['rutina en uso','','','','','','','',1000+x.r,'','']);}else if(x.id==='plan')r.push(['plan','','','','','','','',x.run,x.desde,'']);});
   return '\ufeff'+r.map(function(l){return l.map(cell).join(';');}).join('\r\n')+'\r\n';
 }
 function parse(t){
@@ -375,6 +380,7 @@ function fromCsv(t){
     else if(l[0]==='objetivo'&&kg>=30&&kg<=250)o['ajustes/peso']={meta:kg};
     else if(l[0]==='sesión terminada'&&OKD.test(d)&&pm&&ps&&pr)o['ajustes/fin-'+pr+'-'+pm+'-'+ps]={fin:d};
     else if(l[0]==='comidas'&&OKD.test(d)&&['no','a medias','sí'].indexOf(l[7])>-1)o['ajustes/comida-'+d]={v:['no','a medias','sí'].indexOf(l[7])};
+    else if(l[0]==='dieta'&&OKD.test(d)){var dj=null;try{dj=cleanDieta(JSON.parse(l[7]));}catch(e){}if(dj)o['ajustes/dieta-'+d]=dj;}
     else if(l[0]==='rutina'&&pr>1000){var rj=null;try{rj=cleanRut(JSON.parse(l[7]));}catch(e){}if(rj)o['ajustes/rutina-'+(pr-1000)]=rj;}
     else if(l[0]==='rutina en uso'&&pr>1000)o['ajustes/activa']={r:pr-1000};
     else if(l[0]==='plan'&&pr&&pr<1000&&pm)o['ajustes/plan']={run:pr,desde:pm};
@@ -386,7 +392,7 @@ function dlMsg(t){$('#dl-msg').textContent=t;}
 function plural(n,a,b){return n+' '+(n===1?a:b);}
 function download(){
   saveNow();if(mode==='wait'||mode==='late'){dlMsg('Tus registros aún se están cargando. Prueba en unos segundos.');return;}
-  var ns=all('series').length,np=all('peso').length;if(!ns&&!np){dlMsg('Todavía no hay nada que descargar.');return;}
+  var ns=all('series').length,np=all('peso').length;if(!ns&&!np&&!all('ajustes').length){dlMsg('Todavía no hay nada que descargar.');return;}
   var name='aula-de-fuerza-'+today()+'.csv',csv=toCsv(),ok='Copia lista: '+plural(ns,'ejercicio registrado','ejercicios registrados')+' y '+plural(np,'pesaje','pesajes')+'.';
   if(window.claude&&window.claude.use){
     window.claude.use('downloads').then(function(d){if(!d)throw {code:'unavailable'};return d.save({filename:name,data:csv});}).then(function(){dlMsg(ok);}).catch(function(e){
@@ -411,6 +417,7 @@ function draw(soft){
   if(!api.tab)return;var t=api.tab();status();if(t!=='entreno')$('#efab').hidden=true;
   if(t==='inicio'){window.INICIO.draw();return;}
   if(t==='peso'){weight();return;}
+  if(t==='dieta'){window.DIETA.draw();return;}
   if(t==='rutinas'||t==='rutina'){window.RUTINAS.draw(soft);return;}
   if(t==='entreno'){if(!(soft&&$('#pl-home [data-plarm]')))home();return;}
   if(t!=='ejercicio'||ui.view==='home')return;

@@ -11,7 +11,7 @@ import sys
 WEB = pathlib.Path(__file__).resolve().parent.parent / "public"
 SALIDA = pathlib.Path(sys.argv[1])
 SALIDA.mkdir(parents=True, exist_ok=True)
-for f in ("ejercicios.js", "sim.js", "plan.js", "registro.js", "inicio.js", "rutinas.js"):
+for f in ("ejercicios.js", "sim.js", "plan.js", "registro.js", "inicio.js", "rutinas.js", "dieta.js"):
     shutil.copy(WEB / f, SALIDA / f)
 
 h = (WEB / "index.html").read_text(encoding="utf-8")
@@ -25,7 +25,7 @@ for patron in sobra:
     assert n, "No aparece en index.html: " + patron
 BUSCA = (
     "App de entrenamiento en español con rutinas propias, biblioteca de ejercicios con un muñeco animado que enseña palancas "
-    "y músculos, plan de 6 microciclos y descarga, registro de series, peso corporal y un inicio con los avances. "
+    "y músculos, plan de 6 microciclos y descarga, registro de series, dieta con macros por comida, peso corporal y un inicio con los avances. "
     "Parecida a un diario de gimnasio con simulador de biomecánica."
 )
 titulo = "<title>Aula de fuerza</title>\n"

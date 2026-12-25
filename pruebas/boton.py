@@ -20,7 +20,7 @@ with sync_playwright() as p:
     pg.screenshot(path=CAP / "ef1.png")
     ok("centrado", J("(r=>Math.abs((r.left+r.right)/2-innerWidth/2)<1)(document.querySelector('#efab .fab').getBoundingClientRect())"))
     ok("no bloquea los lados", J("!document.elementFromPoint(40,655).closest('#efab')"))
-    for t in ["inicio", "biblioteca", "peso"]:
+    for t in ["inicio", "biblioteca", "dieta", "peso"]:
         pg.tap("#t-" + t)
         pg.wait_for_timeout(80)
         ok("no sale en " + t, not pg.is_visible("#efab"))

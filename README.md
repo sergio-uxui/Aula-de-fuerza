@@ -1,6 +1,6 @@
 # Aula de fuerza
 
-Cuatro secciones: inicio con el resumen y los avances, biblioteca de ejercicios con palancas y músculos, entreno con el plan PPLB x2 o rutinas propias, con la animación y el registro en la misma pantalla, y peso corporal. Es una web estática: no hay que compilar nada.
+Cinco secciones: inicio con el resumen y los avances, biblioteca de ejercicios con palancas y músculos, entreno con el plan PPLB x2 o rutinas propias, con la animación y el registro en la misma pantalla, dieta con los macros de cada comida, y peso corporal. Es una web estática: no hay que compilar nada.
 
 ## Stack
 
@@ -52,6 +52,7 @@ Sin configurar o sin entrar, solo en el propio dispositivo (`localStorage`). La 
 | `public/registro.js` | Registro, gráficas y copias |
 | `public/inicio.js` | Resumen: semana, fuerza, marcas, peso y plan |
 | `public/rutinas.js` | Crear, editar y elegir rutinas |
+| `public/dieta.js` | Plan de comidas, macros y seguimiento |
 | `public/nube.js` | Sesión y sincronización con Supabase |
 | `public/config.js` | Dirección y clave pública de Supabase |
 | `public/sw.js` | Uso sin conexión |

@@ -116,29 +116,7 @@ with sync_playwright() as p:
     pg.screenshot(path=CAP / "i1.png", full_page=True)
     pg.locator(".in-det summary").tap()
     ok("detalle", pg.locator(".in-det li").count() == len(cmpm[M]))
-    # comidas
-    fri = now if now.weekday() == 4 else None
-    if pg.locator("[data-com]").count():
-        pg.locator('[data-com="2"]').tap()
-        pg.wait_for_timeout(100)
-        ok("apunta comida", f'"ajustes/comida-{iso(now)}":{{"v":2}}' in pg.evaluate("localStorage['aula-fuerza-pend-v1']"))
-        ok("detalle sigue abierto", pg.evaluate("document.querySelector('.in-det').open"))
-    data2 = json.loads(pg.evaluate("localStorage['aula-fuerza-pend-v1']"))
-    sun = now + D.timedelta(days=(6 - now.weekday()))
-    pg = page(iso(sun) + "T21:00:00+01:00", data2)
-    print("DOMINGO:", T(pg)[:420])
-    pg.screenshot(path=CAP / "i2.png", full_page=True)
-    pg.locator("[data-comd]").nth(1).tap()
-    pg.locator('[data-com="0"]').tap()
-    pg.locator('[data-com="1"]').tap()
-    print("  tras apuntar:", pg.inner_text(".in-com").replace("\n", " "))
-    d3 = json.loads(pg.evaluate("localStorage['aula-fuerza-pend-v1']"))
-    mon = sun + D.timedelta(days=1)
-    pg = page(iso(mon) + "T08:00:00+01:00", d3)
-    print("LUNES:", T(pg)[:330])
-    pg2 = page(iso(mon + D.timedelta(days=1)) + "T08:00:00+01:00", d3)
-    ok("martes sin comidas", pg2.locator(".in-com").count() == 0)
-    with_dl = pg.evaluate("1")
+    d3 = data
     # plan terminado, y extremos
     dfin = dict(d3)
     [dfin.__setitem__(f"ajustes/fin-1-{m}-{s}", {"fin": "2027-04-10"}) for m in range(1, 8) for s in range(1, 9)]

@@ -84,6 +84,7 @@ body.focus .top,body.focus .nav{display:none}
     <button class="tab" role="tab" data-tab="inicio" id="t-inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z"/></svg><span>Inicio</span></button>
     <button class="tab" role="tab" data-tab="biblioteca" id="t-biblioteca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Biblioteca</span></button>
     <button class="tab" role="tab" data-tab="entreno" id="t-entreno"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 6.5v11M18 6.5v11M21 9v6M6 12h12"/></svg><span>Entreno</span></button>
+    <button class="tab" role="tab" data-tab="dieta" id="t-dieta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4 3v5a3 3 0 006 0V3M17 21v-7M17 14c-2.500 0-3.500-2.500-3.500-5.500S15 3 17 3z"/></svg><span>Dieta</span></button>
     <button class="tab" role="tab" data-tab="peso" id="t-peso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 15l3.5-4 3 2.5L20 7"/></svg><span>Peso</span></button>
   </nav>
 </div>
@@ -654,15 +655,6 @@ body:not(.t-det) .fabs:not(#efab):not(.mid),.t-det #efab,.fabs[hidden],.logging 
 .in-week .pl.hoy i{border-color:var(--text)}
 .in-week+.in-s{margin-top:16px}
 .in-week+.in-s:empty{display:none}
-.in-com{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
-.in-com button{min-height:64px;padding:8px 4px;border:1px solid var(--line);border-radius:var(--r2);background:none;color:var(--mute);font:500 14px/1.3 var(--f-body);cursor:pointer}
-.in-com button[aria-pressed="true"]{border-color:var(--text);color:var(--text)}
-.in-com button:disabled{opacity:.5;cursor:default}
-.in-com b{display:block;margin-top:4px;font-weight:600;font-size:13px}
-.in-com .v2{color:var(--ok)}.in-com .v1{color:var(--warn)}.in-com .v0{color:var(--text)}
-.in-q{margin:20px 0 0;font-size:16px;line-height:1.4}
-.in-resp{display:flex;gap:8px;margin-top:12px}
-.in-resp .chip{flex:1;justify-content:center;padding:0 8px}
 .in-duo>div{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .in-duo div p{margin:0}
 .in-duo div b{display:block;font:800 38px/1 var(--f-display);font-variant-numeric:tabular-nums}
@@ -758,6 +750,74 @@ body:not(.t-det) .fabs:not(#efab):not(.mid),.t-det #efab,.fabs[hidden],.logging 
   <div class="rt-end"><button class="addset" id="rt-addd">Añadir día</button><button class="link" id="rt-del">Eliminar rutina</button></div>
   <div class="fabs mid" id="rt-fab"></div>
 </section>
+<style>
+/* Dieta. Los colores de los macros se distinguen también con daltonismo y siempre llevan su nombre al lado */
+:root{--m-p:#3987e5;--m-h:#c98500;--m-g:#d55181}
+:root[data-modo="claro"]{--m-p:#2a78d6;--m-h:#b87900;--m-g:#d55181}
+#di-home{max-width:620px;margin:0 auto}
+.di-sem{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.di-sem p{margin:0;font-size:15px;color:var(--mute)}
+.di-fl{display:grid;place-items:center;width:44px;height:44px;border:0;background:none;color:var(--text);cursor:pointer}
+.di-fl:disabled{opacity:.3;cursor:default}
+.di-fl svg,.di-ch{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.di-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:4px}
+.di-dias button{min-height:70px;padding:6px 0;border:1px solid transparent;border-radius:var(--r2);background:none;color:var(--mute);font:500 13px/1.3 var(--f-body);cursor:pointer}
+.di-dias button[aria-pressed="true"]{border-color:var(--edge);background:var(--panel)}
+.di-dias b{display:block;margin-top:2px;font-weight:600;font-size:17px;color:var(--text);font-variant-numeric:tabular-nums}
+.di-dias .hoy span{color:var(--text);font-weight:600}
+.di-dias u{display:block;width:26px;height:5px;margin:6px auto 0;border-radius:9px;background:var(--track);overflow:hidden}
+.di-dias u i{display:block;height:100%;background:var(--ok)}
+.di-h{margin:24px 0 0;font:800 26px/1 var(--f-display);text-transform:uppercase}
+.di-seg{display:flex;gap:3px;margin:12px 0;padding:3px;border-radius:var(--r2);background:var(--panel2)}
+.di-seg button{flex:1;min-height:44px;border:1px solid transparent;border-radius:8px;background:none;color:var(--mute);font:600 15px/1 var(--f-body);cursor:pointer}
+.di-seg button[aria-pressed="true"]{border-color:var(--edge);background:var(--panel);color:var(--text)}
+.di-res{padding:20px}
+.di-big{margin:0;font-size:15px;color:var(--mute)}
+.di-big b{margin-right:4px;font:800 46px/.9 var(--f-display);color:var(--text);font-variant-numeric:tabular-nums}
+.di-tot{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.di-tot span{display:block;font-size:13px;color:var(--mute)}
+.di-tot b{font-weight:600;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.di-tot b i{font:400 13px/1 var(--f-body);color:var(--mute)}
+.di-bar{height:7px;margin-top:6px;border-radius:9px;background:var(--track);overflow:hidden}
+.di-bar i{display:block;height:100%;border-radius:9px}
+.di-list{margin:12px 0;padding:4px 16px;list-style:none}
+.di-list li+li{border-top:1px solid var(--line)}
+.di-row{position:relative;display:flex;align-items:center;gap:12px;padding:12px 0}
+.di-ck{flex:0 0 auto;display:grid;place-items:center;width:44px;height:44px;padding:0;border:2px solid var(--dot);border-radius:50%;background:none;color:var(--ok-ink);cursor:pointer}
+.di-ck svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.di-ck[aria-pressed="true"]{border-color:var(--ok);background:var(--ok)}
+.di-ck[aria-pressed="true"] svg{opacity:1}
+.di-ck:disabled{opacity:.4;cursor:default}
+.di-ab{flex:1;min-width:0;min-height:48px;padding:0 26px 0 0;border:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.di-ch{position:absolute;right:-4px;top:50%;margin-top:-11px;color:var(--mute);pointer-events:none}
+.di-ab[aria-expanded="true"]+.di-ch{transform:rotate(180deg)}
+.di-n{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.di-n b{font-weight:600;font-size:17px}
+.di-n span{font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.di-mac{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:13px;line-height:1.5;color:var(--mute)}
+.di-lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.di-lg::before{content:"";flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--c)}
+.di-det{padding:0 0 12px}
+.di-det .in-s{margin:4px 0 8px}
+.di-det ul{margin:0 0 6px;padding:0;list-style:none}
+.di-det li{padding:11px 0;border-top:1px solid var(--line);line-height:1.4}
+.di-op{display:flex;flex-wrap:wrap;gap:8px}
+.di-op span{flex:0 0 100%;font-size:14px;color:var(--mute)}
+.di-op button{min-height:44px;padding:8px 13px;border:1px solid var(--edge);border-radius:var(--r2);background:none;color:var(--text);font:500 15px/1.3 var(--f-body);text-align:left;cursor:pointer}
+.di-op button[aria-pressed="true"]{border-color:var(--text);background:var(--panel2);box-shadow:inset 0 0 0 1px var(--text);font-weight:600}
+.di-t{margin:0;font:800 26px/1 var(--f-display);text-transform:uppercase}
+.di-tab{width:100%;margin-top:12px;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.di-tab td,.di-tab th{padding:10px 0;text-align:right;font-weight:400}
+.di-tab tbody tr{border-top:1px solid var(--line)}
+.di-tab tbody th{text-align:left;color:var(--mute)}
+.di-tab thead th{font-size:13px;color:var(--mute)}
+.di-tab td b{font-weight:600}
+</style>
+<section id="v-dieta" data-view="dieta" aria-labelledby="t-dieta" hidden>
+  <div class="sechead"><h2 class="sec">Dieta</h2><button class="menubtn" data-menu="1" aria-haspopup="dialog" aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+  <p class="rg-status" role="status"></p>
+  <div id="di-home"></div>
+</section>
 <section id="v-peso" data-view="peso" aria-labelledby="t-peso" hidden>
   <div class="sechead"><h2 class="sec">Peso corporal</h2><button class="menubtn" data-menu="1" aria-haspopup="dialog" aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
   <p class="rg-status" role="status"></p>
@@ -844,6 +904,7 @@ body:not(.t-det) .fabs:not(#efab):not(.mid),.t-det #efab,.fabs[hidden],.logging 
 <script src="registro.js"></script>
 <script src="inicio.js"></script>
 <script src="rutinas.js"></script>
+<script src="dieta.js"></script>
 <script>
 (function(){
 'use strict';
@@ -1040,7 +1101,7 @@ S[0].items.push(['Maeo et al. 2021: curl femoral sentado y tumbado','Med Sci Spo
 
 /* ---------- ESTADO ---------- */
 var KEY='aula-fuerza-v1';
-var TABS=['rutinas','rutina','inicio','biblioteca','entreno','peso','ejercicio','test'], OLD={aprender:'d-fichas',calculos:'d-calc',fuentes:'d-fuentes',mapa:'',ejercicios:'',registro:''};
+var TABS=['rutinas','rutina','inicio','biblioteca','entreno','dieta','peso','ejercicio','test'], OLD={aprender:'d-fichas',calculos:'d-calc',fuentes:'d-fuentes',mapa:'',ejercicios:'',registro:''};
 var state={tab:'inicio',lday:'all',area:'ess',parea:'all',day:'pierna',ex:'sentadilla',vr:{},muscle:'',known:{},read:{},missed:[],best:0};
 try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv){state.known=sv.known||{};state.read=sv.read||{};state.missed=sv.missed||[];state.best=sv.best||0;if(sv.ex){state.ex=sv.ex;state.day=sv.day;state.vr=sv.vr||{};}}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({known:state.known,read:state.read,missed:state.missed,best:state.best,ex:state.ex,day:state.day,vr:state.vr}));}catch(e){}}
@@ -1407,6 +1468,7 @@ var scr={},from='';
 function parent(){return REG.mode()?(from==='inicio'?'inicio':'entreno'):'biblioteca';}
 function showTab(t){
   if(TABS.indexOf(t)<0){if(OLD[t])$('#'+OLD[t]).open=true;t=t==='registro'?'entreno':t in OLD?'biblioteca':'inicio';}
+  if(t==='dieta'&&state.tab!==t)DIETA.open();
   if(state.tab!==t){scr[state.tab]=window.scrollY;unswipe();}
   if(t!=='ejercicio')REG.leave();
   if(state.tab==='rutina'&&t!=='rutina')RUTINAS.leave();if(t!=='rutina'&&t!=='rutinas')subN=0;

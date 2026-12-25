@@ -18,6 +18,10 @@ Qué se decidió y por qué, para no deshacerlo sin querer. Lo más reciente va 
 14. **Dentro de un ejercicio no hay barra de secciones.** Se sale con la flecha o deslizando. El espacio es para el muñeco y las series.
 15. **El muñeco es una estimación** con proporciones medias. Sirve para ver dónde cuesta más, no para comparar ejercicios entre sí. La app lo dice en "Músculos que trabajan".
 16. **El repositorio es el original** (desde diciembre de 2026). La versión de Claude se genera con `herramientas/version_claude.py`.
+17. **La dieta se marca, no se pesa.** Se elige entre las opciones del plan, sin buscador de alimentos: apuntar tiene que costar un toque.
+18. **Los macros son una estimación nuestra.** El plan original no los trae. Salen de etiquetas de producto y tablas de composición, y la app avisa de un margen del 10 %. Las legumbres son cocidas y 6–8 claras se cuentan como 7.
+19. **Cada día guarda la versión del plan y cada comida su tipo de día.** Al cambiar la dieta se añade otra versión en `PLANES`, sin tocar la anterior: así los días pasados no cambian de macros.
+20. **La sección Dieta sustituye a la tarjeta "Comidas del finde" de Inicio.** Lo apuntado allí (`ajustes/comida-<fecha>`) se conserva, sale en su día y va en la copia.
 
 ## Tropiezos que ya costaron tiempo
 

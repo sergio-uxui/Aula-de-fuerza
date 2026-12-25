@@ -29,7 +29,7 @@ with sync_playwright() as p:
         # imita iPhone: el campo de fecha no baja de su ancho propio. Una vez ensanchó toda la página
         pg.add_style_tag(content="#rg-date,#pw-date{min-width:130px!important}")
         cabe = lambda: pg.evaluate("document.documentElement.scrollWidth<=innerWidth")
-        for t in ("inicio", "biblioteca", "entreno", "peso"):
+        for t in ("inicio", "biblioteca", "entreno", "dieta", "peso"):
             pg.click("#t-" + t)
             pg.wait_for_timeout(80)
             ok(f"{ancho} {t}", cabe())

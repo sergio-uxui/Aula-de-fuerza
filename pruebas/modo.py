@@ -18,12 +18,12 @@ with sync_playwright() as p:
     pg.wait_for_timeout(300)
     J = pg.evaluate
     J(
-        """()=>{const o={'ajustes/peso':{meta:80},'ajustes/comida-2026-12-25':{v:1}};for(let i=0;i<9;i++){const d=new Date(Date.now()-i*3*864e5).toISOString().slice(0,10);o['peso/'+d]={d,kg:84-(8-i)*.3}}for(const m of [1,2])for(let s=1;s<=m*-6+14;s++)PLAN[s-1].ex.forEach(e=>{const d=new Date(Date.now()-(m==1?20:3)*864e5).toISOString().slice(0,10);o[`series/p1-${m}-${s}_${e.id}`]={d,ex:e.id,sets:Array(5).fill({kg:40+m,r:10}),nota:m==1?'Nota de prueba':'',run:1,m,s}});localStorage['aula-fuerza-pend-v1']=JSON.stringify(o)}"""
+        """()=>{const o={'ajustes/peso':{meta:80},'ajustes/comida-2026-12-25':{v:1}};{const h=new Date(),z=n=>('0'+n).slice(-2);o['ajustes/dieta-'+h.getFullYear()+'-'+z(h.getMonth()+1)+'-'+z(h.getDate())]={p:1,t:'e',m:[{v:1,o:[1,0,0],t:'e'},{v:2,o:[],t:'e'},{v:0,o:[]},{v:0,o:[]},{v:0,o:[]}]}};for(let i=0;i<9;i++){const d=new Date(Date.now()-i*3*864e5).toISOString().slice(0,10);o['peso/'+d]={d,kg:84-(8-i)*.3}}for(const m of [1,2])for(let s=1;s<=m*-6+14;s++)PLAN[s-1].ex.forEach(e=>{const d=new Date(Date.now()-(m==1?20:3)*864e5).toISOString().slice(0,10);o[`series/p1-${m}-${s}_${e.id}`]={d,ex:e.id,sets:Array(5).fill({kg:40+m,r:10}),nota:m==1?'Nota de prueba':'',run:1,m,s}});localStorage['aula-fuerza-pend-v1']=JSON.stringify(o)}"""
     )
     pg.reload()
     pg.wait_for_timeout(300)
     ok("empieza en oscuro", J("getComputedStyle(document.body).backgroundColor") == "rgb(14, 16, 20)")
-    for t in ["inicio", "biblioteca", "entreno", "peso"]:
+    for t in ["inicio", "biblioteca", "entreno", "dieta", "peso"]:
         pg.tap("#t-" + t)
         ok("menú en " + t, pg.locator(f"#v-{t} .menubtn").is_visible())
     pg.locator("#v-peso .menubtn").tap()
@@ -47,13 +47,13 @@ with sync_playwright() as p:
 
     def rec(tag):
         R = {}
-        for t in ["inicio", "biblioteca", "entreno", "peso"]:
+        for t in ["inicio", "biblioteca", "entreno", "dieta", "peso"]:
             J(f"document.querySelector('#t-{t}').click();scrollTo(0,0)")
             pg.wait_for_timeout(250)
             J("document.querySelectorAll('[data-view]:not([hidden]) details').forEach(d=>d.open=true)")
             pg.wait_for_timeout(250)
             R[t] = J(CON)
-            pg.screenshot(path=CAP / f"m_{tag}_{t}.png", full_page=t in ("inicio", "peso"))
+            pg.screenshot(path=CAP / f"m_{tag}_{t}.png", full_page=t in ("inicio", "dieta", "peso"))
         J("document.querySelector('#t-entreno').click();document.querySelector('.pl-list [data-pls=\"3\"]').click()")
         pg.wait_for_timeout(300)
         J("document.querySelectorAll('.fila').forEach(d=>d.open=true);document.querySelector('.mbar').click()")
