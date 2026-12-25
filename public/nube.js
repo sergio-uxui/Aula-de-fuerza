@@ -85,7 +85,7 @@ function login(e){
   }).catch(function(){say('No hay conexión con la nube. Prueba en un momento.');b.disabled=false;});
 }
 function logout(){
-  if(window.REG&&REG.pending()){say('Aún hay cambios sin subir. Espera a que ponga "Todo guardado" y vuelve a pulsar.');return;}
+  if(window.REG&&REG.pending()){say('Aún hay cambios sin subir. Espera unos segundos y vuelve a pulsar.');return;}
   var s=get(KS);(s?call('/auth/v1/logout?scope=local',{m:'POST',token:s.access}).catch(function(){}):Promise.resolve()).then(function(){put(KS,null);put(KC,null);location.reload();});
 }
 function mount(){

@@ -87,6 +87,8 @@ def login(pg, pw="bien"):
 
 LS = lambda pg: json.loads(pg.evaluate("localStorage['aula-fuerza-pend-v1']||'{}'"))
 st = lambda pg: pg.evaluate("document.querySelector('#v-entreno .rg-status').textContent")
+nube = lambda pg: pg.is_visible("#v-peso .rg-ico")
+aviso = lambda pg: pg.evaluate("document.querySelector('#v-peso .rg-status').offsetWidth>1")
 with sync_playwright() as p:
     b = p.chromium.launch()
     ca, A = dev(b)
@@ -109,6 +111,7 @@ with sync_playwright() as p:
     A.goto(U + "#peso")
     A.wait_for_timeout(600)
     ok("sin entrar guarda local", "tu cuenta" in st(A), st(A))
+    ok("sin entrar se ve el aviso, no la nube", not nube(A) and aviso(A))
     menu(A)
     A.locator("#nube").screenshot(path=CAP / "nb1.png")
     login(A, "mal")
@@ -119,6 +122,14 @@ with sync_playwright() as p:
     ok("manda la nube en el choque", DB["peso/2026-12-20"]["kg"] == 82.9)
     ok("copia de lo local", "83" in A.evaluate("localStorage['aula-fuerza-pend-v1-antes-nube']"))
     ok("estado", st(A) == "Todo guardado")
+    menu(A, False)
+    A.wait_for_timeout(700)
+    ok("guardado: solo la nube", nube(A) and not aviso(A) and not A.locator("#v-peso .rg-ico.sube").count())
+    J = "(r=>[r.width,r.height])(document.querySelector('#v-peso .rg-ico').getBoundingClientRect())"
+    ok("la nube es pequeña", max(A.evaluate(J)) <= 24, A.evaluate(J))
+    for modo in ("oscuro", "claro"):
+        A.evaluate(f"document.documentElement.dataset.modo='{modo}'")
+        A.screenshot(path=CAP / f"nb_ico_{modo}.png")
     menu(A)
     A.locator("#nube").screenshot(path=CAP / "nb2.png")
     ok("contraseña no guardada", "bien" not in A.evaluate("JSON.stringify(localStorage)"))
@@ -156,6 +167,7 @@ with sync_playwright() as p:
     A.tap("#pw-form .btn")
     A.wait_for_timeout(500)
     ok("sin red se apunta", len(LS(A)) == 1)
+    ok("sin red vuelve el aviso", not nube(A) and aviso(A) and "Sin conexión" in st(A))
     menu(A)
     A.tap("#nb-out")
     A.wait_for_timeout(300)

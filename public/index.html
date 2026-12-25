@@ -518,7 +518,15 @@ body:not(.t-det) .fabs:not(#efab):not(.mid),.t-det #efab,.fabs[hidden],.logging 
 <!-- REGISTRO -->
 <style>
 .rg-status{margin:0 0 14px;font-size:13px;color:var(--mute)}
-.rg-status.ok::before{content:"✓ ";color:var(--ok)}
+/* guardado: si todo va bien basta una nube junto al menú; el texto solo sale cuando hay algo que saber */
+.rg-ico{display:grid;place-items:center;margin-left:auto;color:var(--mute)}
+.rg-ico[hidden]{display:none}
+.rg-ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rg-ico path{transition:opacity .2s}
+.rg-ico .no,.rg-ico.sube .si{opacity:0}
+.rg-ico.sube .no{opacity:1}
+.rg-ico.sube path{transition-delay:.4s} /* si guarda en menos, la nube no parpadea */
+.sechead:has(+.rg-status.sr){margin-bottom:18px}
 .rg-status.warn{color:var(--warn)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 20px}
 .seg .chip{justify-content:center;min-height:48px;border-radius:var(--r2);font-weight:600}
@@ -669,12 +677,12 @@ body:not(.t-det) .fabs:not(#efab):not(.mid),.t-det #efab,.fabs[hidden],.logging 
 .in-det .up{color:var(--ok)}.in-det .dn{color:var(--bad)}
 </style>
 <section id="v-inicio" data-view="inicio" aria-labelledby="t-inicio">
-  <div class="sechead"><h2 class="sec">Inicio</h2><button class="menubtn" data-menu="1" aria-haspopup="dialog" aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+  <div class="sechead"><h2 class="sec">Inicio</h2><span class="rg-ico" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M7 18.500a4.500 4.500 0 01-.6-8.960 6 6 0 0111.500 1.100A4 4 0 0117.500 18.500z"/><path class="si" d="M9.300 13.800l2 2 3.600-3.700"/><path class="no" d="M12 16.300v-4.600M10 13.500l2-2 2 2"/></svg></span><button class="menubtn" data-menu="1" aria-haspopup="dialog" aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
   <p class="rg-status" role="status"></p>
   <div id="in-home"></div>
 </section>
 <section id="v-entreno" data-view="entreno" aria-labelledby="t-entreno" hidden>
-  <div class="sechead"><h2 class="sec">Entreno</h2><button class="menubtn" data-menu="1" aria-haspopup="dialog" aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+  <div class="sechead"><h2 class="sec">Entreno</h2><span class="rg-ico" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M7 18.500a4.500 4.500 0 01-.6-8.960 6 6 0 0111.500 1.100A4 4 0 0117.500 18.500z"/><path class="si" d="M9.300 13.800l2 2 3.600-3.700"/><path class="no" d="M12 16.300v-4.600M10 13.500l2-2 2 2"/></svg></span><button class="menubtn" data-menu="1" aria-haspopup="dialog" aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
   <p class="rg-status" role="status"></p>
   <div id="pl-home"></div>
 </section>
@@ -814,12 +822,12 @@ body:not(.t-det) .fabs:not(#efab):not(.mid),.t-det #efab,.fabs[hidden],.logging 
 .di-tab td b{font-weight:600}
 </style>
 <section id="v-dieta" data-view="dieta" aria-labelledby="t-dieta" hidden>
-  <div class="sechead"><h2 class="sec">Dieta</h2><button class="menubtn" data-menu="1" aria-haspopup="dialog" aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+  <div class="sechead"><h2 class="sec">Dieta</h2><span class="rg-ico" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M7 18.500a4.500 4.500 0 01-.6-8.960 6 6 0 0111.500 1.100A4 4 0 0117.500 18.500z"/><path class="si" d="M9.300 13.800l2 2 3.600-3.700"/><path class="no" d="M12 16.300v-4.600M10 13.500l2-2 2 2"/></svg></span><button class="menubtn" data-menu="1" aria-haspopup="dialog" aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
   <p class="rg-status" role="status"></p>
   <div id="di-home"></div>
 </section>
 <section id="v-peso" data-view="peso" aria-labelledby="t-peso" hidden>
-  <div class="sechead"><h2 class="sec">Peso corporal</h2><button class="menubtn" data-menu="1" aria-haspopup="dialog" aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+  <div class="sechead"><h2 class="sec">Peso corporal</h2><span class="rg-ico" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M7 18.500a4.500 4.500 0 01-.6-8.960 6 6 0 0111.500 1.100A4 4 0 0117.500 18.500z"/><path class="si" d="M9.300 13.800l2 2 3.600-3.700"/><path class="no" d="M12 16.300v-4.600M10 13.500l2-2 2 2"/></svg></span><button class="menubtn" data-menu="1" aria-haspopup="dialog" aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
   <p class="rg-status" role="status"></p>
   <div id="rg-pw">
     <form class="pw-form" id="pw-form" novalidate>

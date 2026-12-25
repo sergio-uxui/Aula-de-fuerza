@@ -84,7 +84,9 @@ function status(){
     auth:'La sesión ha caducado. Entra otra vez en el menú, en Tu cuenta.',
     local:window.AULA_NUBE?'Guardado solo en este dispositivo. Entra en tu cuenta desde el menú para sincronizar.':'Guardado solo en este dispositivo. Descarga una copia de vez en cuando.',ro:'Solo el dueño de la app puede guardar registros en ella.',
     full:'No queda espacio para guardar más registros.',late:'Está tardando en cargar. Puedes anotar: se enviará cuando responda.'}[mode];
-  $$('.rg-status').forEach(function(el){el.textContent=t;el.className='rg-status'+(mode==='ok'?' ok':mode==='wait'||mode==='local'?'':' warn');});
+  var quiet=mode==='ok'||mode==='wait';
+  $$('.rg-status').forEach(function(el){el.textContent=t;el.className='rg-status'+(quiet?' sr':mode==='local'?'':' warn');});
+  $$('.rg-ico').forEach(function(el){el.hidden=!quiet;el.title=t;el.classList.toggle('sube',mode==='wait'||n>0);});
 }
 function expired(){mode='auth';status();if(window.AULA_NUBE)window.AULA_NUBE.expired();}
 /* primera vez en este dispositivo: se sube lo que tuviera apuntado; si la nube ya tiene otro valor, manda la nube (y queda copia de lo local) */
