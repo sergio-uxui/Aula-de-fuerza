@@ -414,13 +414,6 @@ window.REG={
   sheetEnd:function(){var x=ses(ui.c);return x.fin?'':finBtn(x,PLAN[ui.c.s-1].n);},
   /* otro ejercicio con el registro abierto; false si no es de este entreno */
   go:function(id){if(ui.view==='ses'&&!planEx(ui.c,id))return false;if(ui.view==='libre')return false;toEx(id);return true;},
-  free:function(id){openFree(id);},
-  /* desde la biblioteca: abre el entreno del plan que toca con ese ejercicio; si no está en el plan, se apunta aparte */
-  open:function(id){
-    var c=cur(),g=planCfg(),m=c?c.m:NM,S=[],L=all('series');
-    PLAN.forEach(function(p,i){if(p.ex.some(function(e){return e.id===id;}))S.push({run:g.run,m:m,s:i+1});});
-    if(!S.length){openFree(id);return;}
-    openSes(S.filter(function(x){return !ses(x,L).done;})[0]||S[0],id);
-  }
+  free:function(id){openFree(id);}
 };
 })();
