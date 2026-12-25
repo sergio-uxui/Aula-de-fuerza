@@ -37,7 +37,7 @@ Cinco secciones: inicio con el resumen y los avances, biblioteca de ejercicios c
 
 ## Dónde se guardan los datos
 
-En Supabase, si `public/config.js` tiene la dirección y la clave pública del proyecto y has iniciado sesión. Con Supabase configurado, sin sesión solo se ve la pantalla de entrada. La tabla y sus permisos están en `supabase/esquema.sql`. Sin conexión se guarda en el dispositivo y se envía después.
+En Supabase, si `public/config.js` tiene la dirección y la clave pública del proyecto y has iniciado sesión. Con Supabase configurado, sin sesión solo se ve la pantalla de entrada. La tabla y sus permisos están en `supabase/esquema.sql`. Para restaurar la cuenta de demostración, `supabase/demo.sql`. Sin conexión se guarda en el dispositivo y se envía después.
 
 Sin configurar, no hay cuentas y se guarda solo en el propio dispositivo (`localStorage`). La clave pública puede estar en el repositorio; la secreta (`sb_secret_…`) y las copias en CSV, no.
 

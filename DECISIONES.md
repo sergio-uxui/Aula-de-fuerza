@@ -27,6 +27,7 @@ Qué se decidió y por qué, para no deshacerlo sin querer. Lo más reciente va 
 23. **"Todo guardado" es un icono, no un texto.** Una nube junto al menú. El texto solo aparece cuando hay algo que saber: sin conexión, sesión caducada o datos solo en este dispositivo.
 24. **Sin sesión solo se ve la pantalla de entrada.** Antes se podía usar la web sin cuenta y era fácil no saber si algo se estaba sincronizando. Lo que hubiera apuntado sin cuenta se conserva y se sube al entrar.
 25. **Una sesión caducada no echa a nadie.** Puede pasar a mitad de un entreno y sin cobertura. Se avisa, se sigue apuntando en el dispositivo y se vuelve a entrar desde el menú.
+26. **La cuenta de demostración es una cuenta normal, no un administrador.** Se comparte con amigos para que prueben la app y no ve los datos de nadie más. `supabase/demo.sql` la devuelve a su estado inicial con datos inventados. La contraseña no se guarda en el repositorio.
 
 ## Tropiezos que ya costaron tiempo
 
