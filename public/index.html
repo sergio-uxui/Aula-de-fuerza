@@ -17,14 +17,26 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>/* antes de pintar, para que no parpadee */try{if(localStorage.getItem('aula-fuerza-modo')==='claro')document.documentElement.setAttribute('data-modo','claro');}catch(e){}</script>
 <style>
 /* Layout: atlas de láminas sobre fondo oscuro. El acento rojo se reserva a la acción principal y al progreso; cada área tiene su color fijo. */
 :root{
   --bg:#0e1014; --panel:#161920; --panel2:#1d212b; --line:#2b303b; --text:#ebe7de; --mute:#9ba1ae;
   --acc:#ff5a38; --acc-ink:#1a0c08; --ok:#5fd3a4; --warn:#f0c24b; --bad:#ff8585; --r1:14px; --r2:10px;
   --c-ent:#ff8a6b; --c-nut:#5fd3a4; --c-ana:#7fb2ff; --c-bio:#d59bff;
+  --acc-t:#ff5a38; --ok-ink:#0b2119; --ok-bg:rgba(95,211,164,.12); --bad-bg:rgba(255,133,133,.12); --track:#3a4254; --dot:#7d879a; --edge:#465064;
+  --skin:#242a36; --mus:#303848; --mus-e:#4d5870; --cold:#3b475c; --ph:#7f8797; --raw:#8d97a8; --sh:rgba(0,0,0,.5);
   --f-display:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;
   --f-body:'Instrument Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; color-scheme:dark;
+}
+/* modo claro: se elige en Menú > Ajustes. El muñeco tiene su propia paleta en sim.js */
+:root[data-modo="claro"]{
+  --bg:#f1f2f5; --panel:#ffffff; --panel2:#e8eaef; --line:#d3d7df; --text:#15181e; --mute:#555c6a;
+  --ok:#0c7650; --warn:#855d00; --bad:#c0302f;
+  --c-ent:#bb3a1a; --c-nut:#0c7650; --c-ana:#2360c4; --c-bio:#8237bd;
+  --acc-t:#bf3a18; --ok-ink:#ffffff; --ok-bg:rgba(12,118,80,.1); --bad-bg:rgba(192,48,47,.09); --track:#cdd2db; --dot:#8b93a2; --edge:#b4bbc7;
+  --skin:#dde1e8; --mus:#c5ccd8; --mus-e:#9aa4b5; --cold:#b9c2d0; --ph:#6b7280; --raw:#8b93a2; --sh:rgba(24,30,44,.22);
+  color-scheme:light;
 }
 *{box-sizing:border-box}
 html{background:var(--bg)}
@@ -91,6 +103,23 @@ body.focus .foot{display:none}
 .link{min-height:44px;padding:0;border:0;background:none;color:var(--mute);font:500 14px/1 var(--f-body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .link:hover{color:var(--text)}
 h2.sec.small{font-size:30px}
+.sechead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 6px}
+.sechead h2.sec{margin:0}
+.menubtn,.mclose{flex:0 0 48px;display:grid;place-items:center;height:48px;margin:-6px -12px -6px 0;padding:0;border:0;border-radius:50%;background:none;color:var(--text);cursor:pointer}
+.menubtn svg,.mclose svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.menu{width:min(340px,88vw);height:100dvh;max-width:none;max-height:none;margin:0 0 0 auto;padding:calc(16px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));border:0;border-left:1px solid var(--line);background:var(--panel);color:var(--text);overflow-y:auto}
+.menu[open]{animation:panel .2s ease-out}
+@keyframes panel{from{transform:translateX(100%)}}
+.menu::backdrop{background:rgba(0,0,0,.55)}
+.mtop{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.mtop h2{margin:0;font:800 30px/1 var(--f-display);text-transform:uppercase}
+.menu h3{margin:0 0 4px;font:600 14px/1.3 var(--f-body);color:var(--mute)}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:60px;padding:0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--text);font:600 17px/1.3 var(--f-body);text-align:left;cursor:pointer}
+.sw{flex:0 0 52px;height:32px;border-radius:16px;background:var(--dot);transition:background .16s}
+.sw::before{content:"";display:block;width:26px;height:26px;margin:3px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .16s}
+[aria-checked="true"] .sw{background:var(--acc)}
+[aria-checked="true"] .sw::before{transform:translateX(20px)}
+@media (forced-colors:active){.sw{border:1px solid}.sw::before{background:ButtonText}}
 h2.sec{margin:0 0 6px;font:800 clamp(34px,6vw,48px)/.95 var(--f-display);text-transform:uppercase}
 .sub{margin:0 0 20px;max-width:60ch;color:var(--mute)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
@@ -165,7 +194,7 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
   .stage{display:block}
   .watch{display:contents}
   .player{top:env(safe-area-inset-top);margin:0 -16px;border-width:0 0 1px;border-radius:0}
-  .stuck .player{box-shadow:0 -60px 0 var(--panel),0 10px 24px rgba(0,0,0,.45)}
+  .stuck .player{box-shadow:0 -60px 0 var(--panel),0 10px 24px var(--sh)}
   .stuck .onair{opacity:1}
   .info{margin-top:12px}
   .logging #cv{height:clamp(136px,22svh,260px)}
@@ -192,9 +221,9 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
 .curve .h{stroke:var(--text);stroke-width:1.5;vector-effect:non-scaling-stroke}
 /* el centro del mando recorre de 11 px a 100% - 11 px: la línea, los puntos y la curva usan esos mismos márgenes */
 .rail{position:relative;height:32px}
-.rail .line{position:absolute;left:11px;right:11px;top:13px;height:6px;border-radius:3px;background:#3a4254;overflow:hidden}
+.rail .line{position:absolute;left:11px;right:11px;top:13px;height:6px;border-radius:3px;background:var(--track);overflow:hidden}
 .rail .line b{display:block;height:100%;background:var(--acc);transform:scaleX(0);transform-origin:0 50%}
-.rail .pt{position:absolute;left:calc(11px + (100% - 22px)*var(--x));top:16px;width:14px;height:14px;margin:-7px 0 0 -7px;border:3px solid var(--panel);border-radius:50%;background:#7d879a}
+.rail .pt{position:absolute;left:calc(11px + (100% - 22px)*var(--x));top:16px;width:14px;height:14px;margin:-7px 0 0 -7px;border:3px solid var(--panel);border-radius:50%;background:var(--dot)}
 .rail .pt.on{background:var(--text)}
 #rep{-webkit-appearance:none;appearance:none;position:absolute;inset:0;display:block;width:100%;height:32px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
 #rep::-webkit-slider-runnable-track{height:32px;background:none}
@@ -213,18 +242,18 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
 .lev i{display:inline-block;width:14px;height:3px;margin-right:6px;border-radius:2px;vertical-align:3px}
 .levbtn{flex:0 0 auto;margin-left:auto;min-height:44px;padding:0;border:0;background:none;color:var(--mute);font:500 13px/1 var(--f-body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .mbar{display:grid;grid-template-columns:minmax(0,1fr) 42%;gap:16px;align-items:center;width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--text);font:500 16px/1.25 var(--f-body);text-align:left;cursor:pointer}
-.mbar[aria-pressed="true"]{color:var(--acc)}
+.mbar[aria-pressed="true"]{color:var(--acc-t)}
 .mbar .t{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}
 .mbar .t i{display:block;height:100%;width:100%;border-radius:inherit;background:var(--acc);transform-origin:0 50%}
 .uses{margin:12px 0 0;font-size:14px;line-height:1.5;color:var(--mute)}
 .uses button{min-height:40px;margin:8px 8px 0 0;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);font:500 14px/1 var(--f-body);cursor:pointer}
 .fig svg{display:block;width:100%;max-width:300px;height:auto;margin:0 auto}
 .fig{margin:32px 0 0}
-.skin{fill:#242a36;stroke:#465064;stroke-width:1.2}
-.limb-o{stroke:#465064;fill:none;stroke-linecap:round}
-.limb-i{stroke:#242a36;fill:none;stroke-linecap:round}
+.skin{fill:var(--skin);stroke:var(--edge);stroke-width:1.2}
+.limb-o{stroke:var(--edge);fill:none;stroke-linecap:round}
+.limb-i{stroke:var(--skin);fill:none;stroke-linecap:round}
 .lbl{fill:var(--mute);font:600 10px var(--f-body);letter-spacing:.14em;text-anchor:middle}
-.mus{fill:#303848;stroke:#4d5870;stroke-width:.8;cursor:pointer}
+.mus{fill:var(--mus);stroke:var(--mus-e);stroke-width:.8;cursor:pointer}
 .mus.on{stroke:var(--acc)}
 .mus.sel{stroke:var(--text);stroke-width:1.8}
 .cues{margin:0;padding:6px 20px;list-style:none}
@@ -308,7 +337,7 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
 .ecard small{display:block;margin-top:3px;font-size:13px;color:var(--mute)}
 </style>
 <section id="v-biblioteca" data-view="biblioteca" aria-labelledby="t-biblioteca" hidden>
-  <h2 class="sec">Biblioteca</h2>
+  <div class="sechead"><h2 class="sec">Biblioteca</h2><button class="menubtn" data-menu="1" aria-haspopup="dialog" aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
   <input type="search" id="lib-q" placeholder="Busca un ejercicio o un músculo" aria-label="Buscar ejercicio o músculo" autocomplete="off">
   <div class="scroller" id="lib-days" role="group" aria-label="Día"></div>
   <div class="lib" id="lib"></div>
@@ -382,7 +411,7 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
 .srcgroup ul{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
 .srcgroup li{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
 .srcgroup a{color:var(--text);text-decoration-color:var(--mute);text-underline-offset:3px}
-.srcgroup a:hover{color:var(--acc)}
+.srcgroup a:hover{color:var(--acc-t)}
 .srcgroup .au{color:var(--mute);font-size:14px}
 .free{margin-left:8px;padding:1px 7px;border:1px solid var(--ok);border-radius:5px;font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--ok)}
 </style>
@@ -406,6 +435,8 @@ body:not(.t-det) .fabs:not(#efab),.t-det #efab,.fabs[hidden],.logging #fabs,body
   .nonav #efab{transform:translateY(60px)}
 }
 #nextbox{display:contents}
+/* en claro, un campo gris parece desactivado: blanco y con borde */
+:root[data-modo="claro"] :is(.rg-body,#v-peso,#nube) input:not([type=checkbox]),:root[data-modo="claro"] #lib-q{background:#fff;border-color:#8b93a2}
 /* centrado; la caja ocupa todo el ancho, así que solo el botón recibe toques */
 #efab{left:0;right:0;justify-content:center;pointer-events:none}
 #efab .fab{padding:0 24px;pointer-events:auto}
@@ -418,7 +449,7 @@ body:not(.t-det) .fabs:not(#efab),.t-det #efab,.fabs[hidden],.logging #fabs,body
   .nonav #lfabs .fab.nx span{max-width:0;opacity:0}
   .nonav #lfabs .fab.nx svg{margin:0}
 }
-.fab{display:flex;align-items:center;justify-content:center;height:56px;min-width:56px;padding:0 20px 0 16px;border:1px solid #465064;border-radius:28px;background:var(--panel2);color:var(--text);font:600 15px/1 var(--f-body);cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.5);transition:padding .18s}
+.fab{display:flex;align-items:center;justify-content:center;height:56px;min-width:56px;padding:0 20px 0 16px;border:1px solid var(--edge);border-radius:28px;background:var(--panel2);color:var(--text);font:600 15px/1 var(--f-body);cursor:pointer;box-shadow:0 6px 20px var(--sh);transition:padding .18s}
 .fab.pri{border-color:var(--acc);background:var(--acc);color:var(--acc-ink)}
 .fab:active{transform:scale(.96)}
 .fab svg{flex:0 0 24px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -448,6 +479,12 @@ body:not(.t-det) .fabs:not(#efab),.t-det #efab,.fabs[hidden],.logging #fabs,body
 .pick[aria-pressed="true"]{background:var(--panel2)}
 .pick[aria-pressed="true"]::after{content:"✓";font-weight:700;color:var(--acc)}
 </style>
+<!-- MENÚ -->
+<dialog class="menu" id="menu" aria-labelledby="menu-t">
+  <div class="mtop"><h2 id="menu-t">Ajustes</h2><button class="mclose" id="mclose" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <h3>Aspecto</h3>
+  <button class="mrow" id="modo" role="switch" aria-checked="true"><span>Modo oscuro</span><i class="sw"></i></button>
+</dialog>
 <div class="fabs" id="lfabs">
   <button class="fab" id="listbtn" style="padding:0 15px" aria-haspopup="dialog" aria-label="Ver todos los ejercicios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></button>
   <div id="nextbox"></div>
@@ -523,6 +560,7 @@ body:not(.t-det) .fabs:not(#efab),.t-det #efab,.fabs[hidden],.logging #fabs,body
 .nb-form label{display:grid;gap:8px;font-size:14px;color:var(--mute)}
 #nb-msg:empty{display:none}
 #nb-msg{margin-top:12px}
+#v-peso .rg-data .rg-acts{gap:12px}
 .rg-data h3{margin:0 0 6px;font:800 24px/1 var(--f-display);text-transform:uppercase}
 .rg-data p{margin:0;max-width:60ch;font-size:14px;color:var(--mute)}
 #dl-msg{margin-top:12px;color:var(--text)}
@@ -530,7 +568,7 @@ body:not(.t-det) .fabs:not(#efab),.t-det #efab,.fabs[hidden],.logging #fabs,body
 .pw-form #pw-kg,.pw-form #pw-date{-webkit-appearance:none;appearance:none;display:flex;align-items:center;height:52px;min-height:52px;max-width:100%;margin:0}
 #v-peso #pw-date{font-size:16px}
 #pw-date::-webkit-date-and-time-value{margin:0;text-align:left}
-.rg-body input::placeholder,#v-peso input::placeholder{color:#6f7788;font-weight:500}
+.rg-body input::placeholder,#v-peso input::placeholder{color:var(--ph);font-weight:500}
 .rg-x{min-height:44px;border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer}
 .rg-acts{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:12px}
 .addset{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 12px 0 0;border:0;background:none;color:var(--text);font:600 15px/1 var(--f-body);cursor:pointer}
@@ -548,7 +586,7 @@ body:not(.t-det) .fabs:not(#efab),.t-det #efab,.fabs[hidden],.logging #fabs,body
 .plot .ax{fill:var(--mute);font:500 12px var(--f-body);font-variant-numeric:tabular-nums}
 .plot .ln{fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .plot .pt{fill:var(--acc);stroke:var(--panel);stroke-width:2}
-.plot .raw{fill:#8d97a8;stroke:var(--panel);stroke-width:2}
+.plot .raw{fill:var(--raw);stroke:var(--panel);stroke-width:2}
 .plot .goal{stroke:var(--mute);stroke-width:1;stroke-dasharray:4 4}
 .plot .cross{stroke:var(--text);stroke-width:1;opacity:.6;pointer-events:none}
 .tip{position:absolute;top:-6px;max-width:220px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:12px;line-height:1.4;color:var(--mute);pointer-events:none}
@@ -594,7 +632,7 @@ body:not(.t-det) .fabs:not(#efab),.t-det #efab,.fabs[hidden],.logging #fabs,body
 .in-week i:empty::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--line)}
 .in-week .pl i{border:2px solid var(--line)}
 .in-week .pl i::before{display:none}
-.in-week .ok i{background:var(--ok);color:#0b2119}
+.in-week .ok i{background:var(--ok);color:var(--ok-ink)}
 .in-week .hoy span{color:var(--text);font-weight:600}
 .in-week .pl.hoy i{border-color:var(--text)}
 .in-week+.in-s{margin-top:16px}
@@ -622,17 +660,17 @@ body:not(.t-det) .fabs:not(#efab),.t-det #efab,.fabs[hidden],.logging #fabs,body
 .in-det .up{color:var(--ok)}.in-det .dn{color:var(--bad)}
 </style>
 <section id="v-inicio" data-view="inicio" aria-labelledby="t-inicio">
-  <h2 class="sec">Inicio</h2>
+  <div class="sechead"><h2 class="sec">Inicio</h2><button class="menubtn" data-menu="1" aria-haspopup="dialog" aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
   <p class="rg-status" role="status"></p>
   <div id="in-home"></div>
 </section>
 <section id="v-entreno" data-view="entreno" aria-labelledby="t-entreno" hidden>
-  <h2 class="sec">Entreno</h2>
+  <div class="sechead"><h2 class="sec">Entreno</h2><button class="menubtn" data-menu="1" aria-haspopup="dialog" aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
   <p class="rg-status" role="status"></p>
   <div id="pl-home"></div>
 </section>
 <section id="v-peso" data-view="peso" aria-labelledby="t-peso" hidden>
-  <h2 class="sec">Peso corporal</h2>
+  <div class="sechead"><h2 class="sec">Peso corporal</h2><button class="menubtn" data-menu="1" aria-haspopup="dialog" aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
   <p class="rg-status" role="status"></p>
   <div id="rg-pw">
     <form class="pw-form" id="pw-form" novalidate>
@@ -643,7 +681,7 @@ body:not(.t-det) .fabs:not(#efab),.t-det #efab,.fabs[hidden],.logging #fabs,body
     </form>
     <div id="pw-stats"></div>
     <div class="chips" role="group" aria-label="Periodo"><button class="chip" data-rgrange="30">1 mes</button><button class="chip" data-rgrange="90">3 meses</button><button class="chip" data-rgrange="all">Todo</button></div>
-    <p class="pw-leg" id="pw-leg"><span><i style="width:9px;height:9px;border-radius:50%;background:#8d97a8"></i>Cada pesaje</span><span><i style="width:16px;height:2px;background:var(--acc)"></i>Tendencia (media de 3)</span></p>
+    <p class="pw-leg" id="pw-leg"><span><i style="width:9px;height:9px;border-radius:50%;background:var(--raw)"></i>Cada pesaje</span><span><i style="width:16px;height:2px;background:var(--acc)"></i>Tendencia (media de 3)</span></p>
     <div class="plot" id="pw-plot"></div>
     <label class="pw-goal" for="pw-goal">Objetivo (kg, opcional)<input id="pw-goal" inputmode="decimal" autocomplete="off"></label>
     <div id="pw-table"></div>
@@ -681,13 +719,13 @@ body:not(.t-det) .fabs:not(#efab),.t-det #efab,.fabs[hidden],.logging #fabs,body
 .opt:hover:not(:disabled){border-color:var(--mute)}
 .opt:active:not(:disabled){transform:scale(.99)}
 .opt .l{flex:0 0 auto;font:800 18px/1.3 var(--f-display);color:var(--mute)}
-.opt.ok{border-color:var(--ok);background:rgba(95,211,164,.12)}
-.opt.bad{border-color:var(--bad);background:rgba(255,133,133,.12)}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)}
 .opt:disabled{cursor:default}
 .fb{margin:16px 0 0;padding:14px 16px;border-radius:var(--r2);background:var(--panel2);font-size:15px}
 .fb b{display:block;margin-bottom:6px;font:800 22px/1 var(--f-display);text-transform:uppercase}
 .fb.ok b{color:var(--ok)}.fb.bad b{color:var(--bad)}
-.actionbar{position:sticky;bottom:0;margin:16px -20px -20px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,rgba(22,25,32,0),var(--panel) 30%)}
+.actionbar{position:sticky;bottom:0;margin:16px -20px -20px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--panel) 30%)}
 .keys{margin:12px 0 0;font-size:12px;color:var(--mute);text-align:center}
 @media (hover:none){.keys{display:none}}
 .card{display:block;width:100%;min-height:220px;padding:24px;border:1px solid var(--line);border-radius:var(--r1);background:var(--panel2);color:var(--text);text-align:left;cursor:pointer}
@@ -1036,6 +1074,18 @@ function renderSheet(){
   $('#sheet-end').innerHTML=s?REG.sheetEnd():'';
   $('#exers').scrollTop=0;if(!s)centre($('#days'));
 }
+/* menú y modo claro u oscuro. La preferencia se guarda en este dispositivo */
+var CM='aula-fuerza-modo';
+function modo(claro,save){
+  var R=document.documentElement;if(claro)R.setAttribute('data-modo','claro');else R.removeAttribute('data-modo');
+  $('#modo').setAttribute('aria-checked',!claro);SIM.modo(claro);
+  $$('meta[name="theme-color"]').forEach(function(m){m.content=claro?'#f1f2f5':'#0e1014';});
+  if(save){try{localStorage.setItem(CM,claro?'claro':'oscuro');}catch(e){}renderEx();paint(true);if(state.tab==='biblioteca')thumbs();}
+}
+function openMenu(){var d=$('#menu');if(!d.open)d.showModal();document.documentElement.style.overflow='hidden';}
+$('#menu').addEventListener('close',function(){document.documentElement.style.overflow='';});
+$('#menu').addEventListener('click',function(e){if(e.target===this||e.target.closest('#mclose'))this.close();else if(e.target.closest('#modo'))modo($('#modo').getAttribute('aria-checked')==='true',true);});
+modo(document.documentElement.getAttribute('data-modo')==='claro');
 function openSheet(mode){sheetMode=mode||'lib';sheetDay=curEx().d;var d=$('#sheet');if(!d.open)d.showModal();document.documentElement.style.overflow='hidden';renderSheet();var c=$('#exers [aria-pressed="true"]');if(c){c.focus({preventScroll:true});c.scrollIntoView({block:'nearest'});}}
 function closeSheet(){var d=$('#sheet');if(d.open)d.close();}
 $('#sheet').addEventListener('close',function(){document.documentElement.style.overflow='';});
@@ -1102,7 +1152,7 @@ function paint(force){
     $$('#bodysvg .mus').forEach(function(s){
       var m=s.getAttribute('data-m'),on=m in D.mus,q=D.mus[m]||0;
       s.setAttribute('class','mus'+(on?' on':'')+(m===state.muscle?' sel':''));
-      s.style.fill=on?'color-mix(in srgb,#ff5a38 '+Math.round(q*100)+'%,#3b475c)':'';
+      s.style.fill=on?'color-mix(in srgb,#ff5a38 '+Math.round(q*100)+'%,var(--cold))':'';
     });
   }
 }
@@ -1344,6 +1394,7 @@ document.addEventListener('click',function(e){
   var t=e.target.closest('button');if(!t)return;
   if(t.classList.contains('tab')){goTab(t.getAttribute('data-tab'));return;}
   if(t.hasAttribute('data-goto')){goTab(t.getAttribute('data-goto'));return;}
+  if(t.hasAttribute('data-menu')){openMenu();return;}
   if(t.id==='backbtn'){goBack();return;}
   if(t.id==='listbtn'){openSheet(REG.mode()==='ses'?'ses':'libre');return;}
   if(t.hasAttribute('data-lib')){pickEx(t.getAttribute('data-lib'));openDetail();return;}

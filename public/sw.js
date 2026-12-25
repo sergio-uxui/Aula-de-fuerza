@@ -1,5 +1,5 @@
 /* Red primero y copia guardada si no hay conexión: así cada despliegue se ve al momento. */
-var C='aula-v21',F=['/','/ejercicios.js','/sim.js','/plan.js','/registro.js','/inicio.js','/config.js','/nube.js','/app.js','/manifest.webmanifest','/icon-192.png'];
+var C='aula-v22',F=['/','/ejercicios.js','/sim.js','/plan.js','/registro.js','/inicio.js','/config.js','/nube.js','/app.js','/manifest.webmanifest','/icon-192.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(F);}).then(function(){return self.skipWaiting();}));});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C;}).map(function(x){return caches.delete(x);}));}).then(function(){return self.clients.claim();}));});
 self.addEventListener('fetch',function(e){
