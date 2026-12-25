@@ -3,6 +3,7 @@
 from comun import *
 import json, subprocess, time, urllib.parse
 from playwright.sync_api import sync_playwright
+from navegador import CONTRASTE
 
 errs = []
 DB = {}
@@ -77,8 +78,13 @@ def menu(pg, on=True):
         pg.wait_for_timeout(300)
 
 
+dentro_de_acceso = lambda pg: pg.is_visible("#acceso")
+
+
 def login(pg, pw="bien"):
-    menu(pg)
+    if not dentro_de_acceso(pg):
+        menu(pg)
+        pg.tap("#nb-in")
     pg.fill("#nb-mail", "s@x.es")
     pg.fill("#nb-pass", pw)
     pg.tap("#nb-form [type=submit]")
@@ -110,15 +116,24 @@ with sync_playwright() as p:
     DB["peso/2026-12-20"] = {"d": "2026-12-20", "kg": 82.9}
     A.goto(U + "#peso")
     A.wait_for_timeout(600)
-    ok("sin entrar guarda local", "tu cuenta" in st(A), st(A))
-    ok("sin entrar se ve el aviso, no la nube", not nube(A) and aviso(A))
-    menu(A)
-    A.locator("#nube").screenshot(path=CAP / "nb1.png")
+    ok("sin sesión solo se ve la entrada", dentro_de_acceso(A) and not A.is_visible("#v-peso") and not A.is_visible("#nav"))
+    ok("avisa de lo que hay sin subir", "3 cambios" in A.inner_text(".ac-pend"), A.inner_text(".ac-pend"))
+    ok("abrir la entrada no pierde nada", LS(A) == loc)
+    for modo in ("oscuro", "claro"):
+        A.evaluate(f"document.documentElement.dataset.modo='{modo}'")
+        A.screenshot(path=CAP / f"nb_entrada_{modo}.png")
+        ok(f"contraste de la entrada ({modo})", not A.evaluate(CONTRASTE), A.evaluate(CONTRASTE))
+    A.evaluate("delete document.documentElement.dataset.modo")
+    A.fill("#nb-pass", "x")
+    A.tap("#nb-ver")
+    ok("se puede ver la contraseña", A.get_attribute("#nb-pass", "type") == "text")
+    A.tap("#nb-ver")
     login(A, "mal")
-    ok("contraseña mala", True, A.evaluate("document.querySelector('#nb-msg').textContent"))
+    ok("contraseña mala", "no son correctos" in A.inner_text("#nb-msg") and dentro_de_acceso(A))
     login(A)
     A.wait_for_timeout(800)
-    ok("sube lo local", set(DB) == set(loc) and not LS(A), A.evaluate("document.querySelector('#nb-msg').textContent"))
+    ok("sube lo local", set(DB) == set(loc) and not LS(A) and not dentro_de_acceso(A))
+    ok("cuenta lo que ha subido", A.is_visible("#menu") and "2 registros" in A.inner_text("#nb-aviso"), A.inner_text("#nb-aviso"))
     ok("manda la nube en el choque", DB["peso/2026-12-20"]["kg"] == 82.9)
     ok("copia de lo local", "83" in A.evaluate("localStorage['aula-fuerza-pend-v1-antes-nube']"))
     ok("estado", st(A) == "Todo guardado")
@@ -137,7 +152,7 @@ with sync_playwright() as p:
     B.goto(U + "#peso")
     B.wait_for_timeout(400)
     login(B)
-    ok("segundo dispositivo lo ve", "82,4" in B.inner_text("#pw-table"), B.evaluate("document.querySelector('#nb-msg').textContent"))
+    ok("segundo dispositivo lo ve", "82,4" in B.inner_text("#pw-table") and not B.is_visible("#menu"))
     menu(B, False)
     B.fill("#pw-kg", "81,9")
     B.tap("#pw-form .btn")
@@ -171,7 +186,7 @@ with sync_playwright() as p:
     menu(A)
     A.tap("#nb-out")
     A.wait_for_timeout(300)
-    ok("no deja salir con pendientes", A.locator("#nb-out").count() == 1, A.evaluate("document.querySelector('#nb-msg').textContent"))
+    ok("no deja salir con pendientes", A.locator("#nb-out").count() == 1 and "sin subir" in A.inner_text("#nb-aviso"))
     S["down"] = False
     A.evaluate("window.dispatchEvent(new Event('online'))")
     A.wait_for_timeout(1200)
@@ -192,7 +207,14 @@ with sync_playwright() as p:
     A.fill("#pw-kg", "81,5")
     A.tap("#pw-form .btn")
     A.wait_for_timeout(700)
-    ok("sesión caducada: avisa y conserva", len(LS(A)) == 1 and A.locator("#nb-form").count() == 1, st(A))
+    ok("sesión caducada: avisa y conserva", len(LS(A)) == 1 and "caducado" in st(A), st(A))
+    ok("sesión caducada: no echa", A.is_visible("#v-peso") and not dentro_de_acceso(A))
+    menu(A)
+    A.tap("#nb-in")
+    ok("se vuelve a entrar desde el menú", dentro_de_acceso(A) and A.input_value("#nb-mail") == "s@x.es")
+    A.screenshot(path=CAP / "nb_caducada.png")
+    A.tap("#nb-no")
+    ok("se puede dejar para luego", A.is_visible("#v-peso") and not dentro_de_acceso(A))
     login(A)
     A.wait_for_timeout(500)
     ok("al entrar otra vez sube", DB.get("peso/2026-12-21", {}).get("kg") == 81.5)
@@ -201,16 +223,29 @@ with sync_playwright() as p:
     A.reload()
     A.wait_for_timeout(1200)
     ok("más de 1000 filas", A.evaluate("Object.keys(JSON.parse(localStorage['aula-fuerza-nube-v1']).rows).length") == len(DB))
+    otra = ca.new_page()
+    otra.goto(U)
+    otra.wait_for_timeout(600)
+    ok("con sesión se ve la app", otra.is_visible("#v-inicio") and not dentro_de_acceso(otra))
     menu(A)
     A.tap("#nb-out")
     A.wait_for_timeout(800)
-    ok("cerrar sesión limpia", A.locator("#nb-form").count() == 1 and "82,4" not in A.inner_text("#pw-table"))
+    ok("cerrar sesión lleva a la entrada", dentro_de_acceso(A) and not A.is_visible("#v-peso") and not A.is_visible("#menu"))
+    ok("cerrar sesión limpia", "82,4" not in A.evaluate("document.querySelector('#pw-table').textContent+JSON.stringify(localStorage)"))
+    ok("y cierra las otras pestañas", dentro_de_acceso(otra))
+    A.go_back()
+    A.wait_for_timeout(600)
+    ok("volver atrás no enseña la app", not A.is_visible("#v-inicio") and not A.is_visible("#v-peso"), A.url)
+    A.goto(U)
+    A.wait_for_timeout(400)
+    login(A)
+    ok("al entrar se empieza en Inicio", A.is_visible("#v-inicio") and not A.is_visible("#menu"))
     ok("cuenta fuera de Peso", A.locator("#v-peso #nube").count() == 0 and A.locator("#menu #nube").count() == 1)
     # sin configurar: igual que hoy
     c, D = dev(b)
     D.route("**/config.js", lambda r: r.fulfill(body="window.AULA_SUPABASE={url:'',key:''};", content_type="text/javascript"))
     D.goto(U + "#peso")
     D.wait_for_timeout(400)
-    ok("sin configurar no cambia nada", D.locator("#nube").count() == 0, st(D))
+    ok("sin configurar no cambia nada", D.locator("#nube").count() == 0 and D.is_visible("#v-peso"), st(D))
     b.close()
 ok("sin errores de JavaScript", not errs and not S["bad"], (errs, S["bad"]))

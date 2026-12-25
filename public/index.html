@@ -18,6 +18,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script>/* antes de pintar, para que no parpadee */try{if(localStorage.getItem('aula-fuerza-modo')==='claro')document.documentElement.setAttribute('data-modo','claro');}catch(e){}</script>
+<script src="/config.js"></script>
+<script>/* sin sesión solo se ve la pantalla de entrada (nube.js); se decide aquí para que la app no asome */try{if((window.AULA_SUPABASE||{}).url&&!localStorage.getItem('aula-fuerza-sesion-v1'))document.documentElement.classList.add('fuera');}catch(e){}</script>
 <style>
 /* Layout: atlas de láminas sobre fondo oscuro. El acento rojo se reserva a la acción principal y al progreso; cada área tiene su color fijo. */
 :root{
@@ -437,7 +439,7 @@ body:not(.t-det) .fabs:not(#efab):not(.mid),.t-det #efab,.fabs[hidden],.logging 
 }
 #nextbox{display:contents}
 /* en claro, un campo gris parece desactivado: blanco y con borde */
-:root[data-modo="claro"] :is(.rg-body,#v-peso,#nube) input:not([type=checkbox]),:root[data-modo="claro"] #lib-q{background:#fff;border-color:#8b93a2}
+:root[data-modo="claro"] :is(.rg-body,#v-peso,#acceso) input:not([type=checkbox]),:root[data-modo="claro"] #lib-q{background:#fff;border-color:#8b93a2}
 /* centrado; la caja ocupa todo el ancho, así que solo el botón recibe toques */
 #efab{left:0;right:0;justify-content:center;pointer-events:none}
 #efab .fab{padding:0 24px;pointer-events:auto}
@@ -579,12 +581,28 @@ body:not(.t-det) .fabs:not(#efab):not(.mid),.t-det #efab,.fabs[hidden],.logging 
 .rg-row>span{font:800 20px/1 var(--f-display);color:var(--mute);text-align:center}
 .rg-body input:not([type=date]):not([type=checkbox]),#v-peso input:not([type=date]),#pw-date{width:100%;min-width:0;min-height:50px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel2);color:var(--text);font:600 18px/1 var(--f-body);font-variant-numeric:tabular-nums}
 .rg-data{margin-top:36px;padding-top:20px;border-top:1px solid var(--line)}
-.nb-form{display:grid;gap:14px;max-width:420px;margin-top:16px}
-.nb-form label{display:grid;gap:8px;font-size:14px;color:var(--mute)}
+/* pantalla de entrada */
+#acceso{display:none}
+.fuera body>:not(#acceso){display:none!important}
+.fuera #acceso{display:grid;align-content:center;justify-items:center;min-height:100dvh;padding:calc(32px + env(safe-area-inset-top)) 24px calc(32px + env(safe-area-inset-bottom))}
+.ac{width:100%;max-width:380px}
+.ac>img{display:block;width:72px;height:72px;border:1px solid var(--line);border-radius:18px}
+.ac h2{margin:24px 0 0;font:800 52px/.9 var(--f-display);text-transform:uppercase}
+.ac p{margin:14px 0 0;color:var(--mute);font-size:16px;line-height:1.5}
+.ac .ac-pend{padding:12px 14px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel);color:var(--text);font-size:15px}
+.ac .ac-pie{font-size:14px}
+.nb-form{display:grid;gap:18px;margin-top:28px}
+.nb-form label{display:grid;gap:8px;font-size:15px;color:var(--mute)}
+.nb-form .btn{min-height:54px;margin-top:6px}
+.ac-pw{position:relative;display:block}
+#acceso .ac-pw input{padding-right:92px}
+.ac-pw button{position:absolute;right:2px;top:2px;min-width:80px;height:46px;border:0;background:none;color:var(--text);font:600 14px/1 var(--f-body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#acceso #nb-msg{margin:0;color:var(--text);font-size:15px}
+.ac .link{display:block;margin:14px auto 0}
 #nb-msg:empty{display:none}
 #nb-msg{margin-top:12px}
 .rg-data .rg-acts{gap:12px}
-#nube input{width:100%;min-width:0;min-height:50px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel2);color:var(--text);font:500 16px/1 var(--f-body)}
+#acceso input{width:100%;min-width:0;min-height:50px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel2);color:var(--text);font:500 16px/1 var(--f-body)}
 .menu .rg-data{border-top:0;padding-top:0}
 .menu .rg-data h3{color:var(--text)}
 .rg-data h3{margin:0 0 6px;font:800 24px/1 var(--f-display);text-transform:uppercase}
@@ -907,7 +925,6 @@ body:not(.t-det) .fabs:not(#efab):not(.mid),.t-det #efab,.fabs[hidden],.logging 
 <script src="ejercicios.js"></script>
 <script src="sim.js"></script>
 <script src="plan.js"></script>
-<script src="/config.js"></script>
 <script src="/nube.js"></script>
 <script src="registro.js"></script>
 <script src="inicio.js"></script>

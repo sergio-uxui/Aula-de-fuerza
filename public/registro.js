@@ -82,7 +82,7 @@ function status(){
   var n=Object.keys(pend).length;
   var t={wait:'Cargando tus registros…',ok:n?'Guardando…':'Todo guardado',retry:'Sin conexión con la nube. Queda guardado en este dispositivo y se enviará solo.',
     auth:'La sesión ha caducado. Entra otra vez en el menú, en Tu cuenta.',
-    local:window.AULA_NUBE?'Guardado solo en este dispositivo. Entra en tu cuenta desde el menú para sincronizar.':'Guardado solo en este dispositivo. Descarga una copia de vez en cuando.',ro:'Solo el dueño de la app puede guardar registros en ella.',
+    local:'Guardado solo en este dispositivo. Descarga una copia de vez en cuando.',ro:'Solo el dueño de la app puede guardar registros en ella.',
     full:'No queda espacio para guardar más registros.',late:'Está tardando en cargar. Puedes anotar: se enviará cuando responda.'}[mode];
   var quiet=mode==='ok'||mode==='wait';
   $$('.rg-status').forEach(function(el){el.textContent=t;el.className='rg-status'+(quiet?' sr':mode==='local'?'':' warn');});

@@ -43,4 +43,5 @@ Las palabras del proyecto, con un solo significado cada una. Se usan igual en la
 
 - **Pendiente.** Cambio guardado en el dispositivo que aún no ha llegado a la nube.
 - **Nube.** Supabase en la versión web; la base de datos de Claude en la versión de Claude. **No comparten datos.**
+- **Sesión abierta, cerrada o caducada.** Abierta: se ve la app. Cerrada: solo la pantalla de entrada. Caducada: se ve la app, pero no sincroniza hasta volver a entrar.
 - **Copia.** El archivo CSV que se descarga desde el menú.

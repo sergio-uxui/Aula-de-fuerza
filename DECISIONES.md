@@ -25,6 +25,8 @@ Qué se decidió y por qué, para no deshacerlo sin querer. Lo más reciente va 
 21. **El plan 2 da unas 2.240 kcal todos los días** (desde el 25 de diciembre de 2026; el 1 daba 1.681 y 1.523). Gasto estimado de 2.700–2.900 kcal con Mifflin-St Jeor por 1,5–1,6, y un recorte cercano al 20 %, para perder 0,4–0,6 kg por semana con unos 2 g/kg de proteína. Es una estimación: se revisa con la tendencia de peso a las 3 semanas.
 22. **El fin de semana no lleva más comida.** Se pensó en añadirla, pero en las personas que mantienen el peso perdido comer igual toda la semana se asocia a mejores resultados (Gorin, 2004; Jorge, 2019). Lo que sí va en sábado o domingo es la comida libre.
 23. **"Todo guardado" es un icono, no un texto.** Una nube junto al menú. El texto solo aparece cuando hay algo que saber: sin conexión, sesión caducada o datos solo en este dispositivo.
+24. **Sin sesión solo se ve la pantalla de entrada.** Antes se podía usar la web sin cuenta y era fácil no saber si algo se estaba sincronizando. Lo que hubiera apuntado sin cuenta se conserva y se sube al entrar.
+25. **Una sesión caducada no echa a nadie.** Puede pasar a mitad de un entreno y sin cobertura. Se avisa, se sigue apuntando en el dispositivo y se vuelve a entrar desde el menú.
 
 ## Tropiezos que ya costaron tiempo
 
