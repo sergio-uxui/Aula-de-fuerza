@@ -499,7 +499,10 @@ body:not(.t-det) .fabs,.logging #fabs,body:not(.logging) #lfabs{display:none}
 .rg-data h3{margin:0 0 6px;font:800 24px/1 var(--f-display);text-transform:uppercase}
 .rg-data p{margin:0;max-width:60ch;font-size:14px;color:var(--mute)}
 #dl-msg{margin-top:12px;color:var(--text)}
-#v-peso #pw-date{font-size:15px;padding:0 8px}
+/* iPhone dibuja el campo de fecha con su propio estilo y altura: se le quita para igualarlo al del peso */
+.pw-form #pw-kg,.pw-form #pw-date{-webkit-appearance:none;appearance:none;display:flex;align-items:center;height:52px;min-height:52px;max-width:100%;margin:0}
+#v-peso #pw-date{font-size:16px}
+#pw-date::-webkit-date-and-time-value{margin:0;text-align:left}
 .rg-body input::placeholder,#v-peso input::placeholder{color:#6f7788;font-weight:500}
 .rg-x{min-height:44px;border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer}
 .rg-acts{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:12px}
@@ -530,7 +533,7 @@ body:not(.t-det) .fabs,.logging #fabs,body:not(.logging) #lfabs{display:none}
 .rg-hist td,#pw-table td{padding:10px 12px 10px 0;border-top:1px solid var(--line);vertical-align:middle}
 .rg-hist small{color:var(--mute)}
 #pw-table td:last-child{padding-right:0;text-align:right}
-.pw-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;padding:16px;border:1px solid var(--line);border-radius:var(--r1);background:var(--panel)}
+.pw-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end;padding:16px;border:1px solid var(--line);border-radius:var(--r1);background:var(--panel)}
 .pw-form label,.pw-goal{display:grid;gap:6px;font-size:13px;color:var(--mute)}
 .pw-form .btn,.pw-form p{grid-column:1/-1}
 .pw-form p{margin:0;font-size:14px;color:var(--mute)}
