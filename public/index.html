@@ -181,17 +181,30 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
 .vars:empty{display:none}
 .vars .chip{padding:0 14px}
 #bars{margin:-4px 0 0}
-.ctl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin:0 16px;padding:8px 0 10px;border-top:1px solid var(--line)}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin:0 16px;padding:8px 0 2px;border-top:1px solid var(--line)}
 .play{display:grid;place-items:center;width:52px;height:52px;border:0;border-radius:50%;background:var(--acc);color:var(--acc-ink);cursor:pointer}
 .play:active{transform:scale(.96)}
 .play svg{width:26px;height:26px;fill:currentColor}
 .track{min-width:0}
-.curve{display:block;width:calc(100% - 24px);height:26px;margin:0 12px -8px;overflow:visible}
+.curve{display:block;width:calc(100% - 22px);height:26px;margin:0 11px -6px;overflow:visible}
 .curve .a{fill:var(--acc);fill-opacity:.16}
 .curve .l{fill:none;stroke:var(--acc);stroke-width:2;vector-effect:non-scaling-stroke}
 .curve .h{stroke:var(--text);stroke-width:1.5;vector-effect:non-scaling-stroke}
-#rep{display:block;width:100%;height:32px;margin:0;accent-color:var(--acc);cursor:pointer;touch-action:pan-y}
-.ends{display:flex;justify-content:space-between;gap:10px;margin-top:-4px;font-size:12px;line-height:1.3;color:var(--mute)}
+/* el centro del mando recorre de 11 px a 100% - 11 px: la línea, los puntos y la curva usan esos mismos márgenes */
+.rail{position:relative;height:32px}
+.rail .line{position:absolute;left:11px;right:11px;top:13px;height:6px;border-radius:3px;background:#3a4254;overflow:hidden}
+.rail .line b{display:block;height:100%;background:var(--acc);transform:scaleX(0);transform-origin:0 50%}
+.rail .pt{position:absolute;left:calc(11px + (100% - 22px)*var(--x));top:16px;width:14px;height:14px;margin:-7px 0 0 -7px;border:3px solid var(--panel);border-radius:50%;background:#7d879a}
+.rail .pt.on{background:var(--text)}
+#rep{-webkit-appearance:none;appearance:none;position:absolute;inset:0;display:block;width:100%;height:32px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
+#rep::-webkit-slider-runnable-track{height:32px;background:none}
+#rep::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:5px;border:0;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px var(--panel)}
+#rep::-moz-range-track{background:none}
+#rep::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px var(--panel)}
+.ends{display:grid;grid-template-columns:1fr 1fr 1fr;margin:-10px 0 0}
+.ends button{min-height:36px;padding:0;border:0;background:none;color:var(--mute);font:500 13px/1.2 var(--f-body);text-align:center;cursor:pointer}
+.ends button:first-child{text-align:left}.ends button:last-child{text-align:right}
+.ends button[aria-current]{color:var(--text);font-weight:600}
 .now{padding:12px 16px 0}
 .now b{display:block;margin-bottom:6px;font:600 13px/1.2 var(--f-body);color:var(--mute)}
 .now p{margin:0;min-height:calc(2 * 1.4em);font-size:16px;line-height:1.4}
@@ -250,8 +263,9 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
           <button class="play" id="play" aria-label="Pausar"></button>
           <div class="track">
             <svg class="curve" id="curve" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg>
-            <input type="range" id="rep" min="0" max="1000" value="0" aria-label="Posición de la repetición">
-            <div class="ends"><span id="end0"></span><span id="end1"></span></div>
+            <div class="rail"><i class="line"><b id="fill"></b></i><i class="pt" style="--x:0"></i><i class="pt" style="--x:.5"></i><i class="pt" style="--x:1"></i>
+              <input type="range" id="rep" min="0" max="1000" value="0" aria-label="Posición de la repetición"></div>
+            <div class="ends" id="ends" role="group" aria-label="Puntos del recorrido"><button data-pt="0"></button><button data-pt=".5">A mitad</button><button data-pt="1"></button></div>
           </div>
         </div>
       </div>
@@ -1039,7 +1053,7 @@ function renderEx(){
   $('#vars').innerHTML=(ex.vars||[]).map(function(x){return '<button class="chip" data-var="'+x[0]+'" aria-pressed="'+(x[0]===v)+'">'+x[1]+'</button>';}).join('');
   $('#cues').innerHTML=ex.cues.map(function(c){return '<li>'+c+'</li>';}).join('')+'<li class="bad"><b>Evita:</b> '+ex.bad.charAt(0).toLowerCase()+ex.bad.slice(1)+'</li>';
   $('#evid').innerHTML=ex.ev.map(function(k){return '<a href="'+EVID[k][1]+'" target="_blank" rel="noopener noreferrer">'+EVID[k][0]+'</a>';}).join('');
-  $('#end0').textContent=ex.st===0?'Estirado':'Contraído';$('#end1').textContent=ex.st===0?'Contraído':'Estirado';
+  $('#ends').firstChild.textContent=ex.st===0?'Estirado':'Contraído';$('#ends').lastChild.textContent=ex.st===0?'Contraído':'Estirado';
   $('#cv').setAttribute('aria-label','Muñeco haciendo '+ex.n+'. Músculos: '+ex.mu.map(function(m){return m[0];}).join(', ')+'.');
   $('#levbtn').textContent=sim.lev?'Ocultar palancas':'Mostrar palancas';
   $('#bars').innerHTML=ex.mu.map(function(m){return '<button class="mbar" data-mus="'+m[0]+'" aria-pressed="'+(m[0]===state.muscle)+'"><span>'+m[0]+'</span><span class="t"><i></i></span></button>';}).join('');
@@ -1071,8 +1085,10 @@ function paint(force){
   ex.mu.forEach(function(m,i){sim.bars[i].style.transform='scaleX('+D.mus[m[0]].toFixed(3)+')';});
   var h=$('#head');if(h){h.setAttribute('x1',sim.t*100);h.setAttribute('x2',sim.t*100);}
   var r=$('#rep');if(document.activeElement!==r||sim.play)r.value=Math.round(sim.t*1000);
+  $('#fill').style.transform='scaleX('+sim.t.toFixed(4)+')';
   var zone=sim.t<.28?0:(sim.t>.72?2:1),ph=phaseName(ex),key=ph+zone;
-  if(force||key!==sim.key){sim.key=key;$('#phase').textContent=ph;$('#point').textContent=ex.pts[zone];r.setAttribute('aria-valuetext',ph);}
+  if(force||key!==sim.key){sim.key=key;$('#phase').textContent=ph;$('#point').textContent=ex.pts[zone];r.setAttribute('aria-valuetext',ph);
+    $$('.rail .pt').forEach(function(p,i){p.classList.toggle('on',i===zone);});$$('#ends button').forEach(function(b,i){if(i===zone)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});}
   if(force||(sim.tick++%4===0)){
     $('#lev').innerHTML=sim.lev?ex.j.map(function(j){return '<span><i style="background:'+SIM.C[j]+'"></i>'+SIM.JN[j].charAt(0).toUpperCase()+SIM.JN[j].slice(1)+': '+Math.round(D.arms[j])+' cm</span>';}).join(''):'';
     $$('#bodysvg .mus').forEach(function(s){
@@ -1337,6 +1353,7 @@ document.addEventListener('click',function(e){
   }
   if(t.hasAttribute('data-var')){state.vr[state.ex]=t.getAttribute('data-var');save();renderEx();return;}
   if(t.hasAttribute('data-mus')){selMus(t.getAttribute('data-mus'));return;}
+  if(t.hasAttribute('data-pt')){toPoint(+t.getAttribute('data-pt'));return;}
   if(t.id==='play'){setPlay(!sim.play);if(!sim.play)paint(true);return;}
   if(t.id==='levbtn'){sim.lev=!sim.lev;t.textContent=sim.lev?'Ocultar palancas':'Mostrar palancas';paint(true);return;}
   if(t.hasAttribute('data-parea')){state.parea=t.getAttribute('data-parea');renderGame();return;}
@@ -1371,7 +1388,14 @@ document.addEventListener('keydown',function(e){
 ['t-carga','t-a','t-b'].forEach(function(id){$('#'+id).addEventListener('input',calcTorque);});
 $('#s-carga').addEventListener('input',calcNext);
 function selMus(m){state.muscle=m===state.muscle?'':m;$$('#bars .mbar').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-mus')===state.muscle);});renderUses();paint(true);}
-$('#rep').addEventListener('input',function(){if(sim.play)setPlay(false);sim.t=this.value/1000;sim.u=undefined;sim.wait=0;paint();sim.tick=0;});
+/* ir a un punto del recorrido: el muñeco se mueve hasta allí y se para */
+var hop=0;
+function toPoint(x){
+  if(sim.play)setPlay(false);cancelAnimationFrame(hop);sim.u=undefined;sim.wait=0;var a=sim.t,t0=0,ms=rm?0:Math.abs(x-a)*500;
+  function step(now){t0=t0||now;var k=ms?Math.min(1,(now-t0)/ms):1;sim.t=a+(x-a)*k*(2-k);paint(k===1);if(k<1&&!sim.play)hop=requestAnimationFrame(step);}
+  hop=requestAnimationFrame(step);
+}
+$('#rep').addEventListener('input',function(){cancelAnimationFrame(hop);if(sim.play)setPlay(false);sim.t=this.value/1000;sim.u=undefined;sim.wait=0;paint();sim.tick=0;});
 /* al fijarse el reproductor, el nombre del ejercicio aparece sobre la imagen */
 var stk=false;
 function stick(){var p=$('#player'),on=state.tab==='ejercicio'&&innerWidth<=820&&$('.stage').getBoundingClientRect().top<p.getBoundingClientRect().top-1;if(on!==stk){stk=on;document.body.classList.toggle('stuck',on);}$('#fabs').classList.toggle('mini',window.scrollY>60||innerHeight<620);}
