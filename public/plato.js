@@ -128,7 +128,14 @@ function anadir(){
   var b=busca(t).slice(0,20);
   return b.length?lista(b):'<p class="in-s">No está en la lista. Puedes crearlo con los datos de su etiqueta.</p><button class="btn ghost block" data-plcrear="'+esc(t)+'" style="margin-top:12px">Crear «'+esc(t)+'»</button>';
 }
-function plato(){return E.l.length?'<ul class="pl-ul">'+E.l.map(function(x,k){return fila(x,k);}).join('')+'</ul>':'<p class="in-s">El plato está vacío.</p>';}
+/* si el alimento es una de las opciones del plan, se puede cambiar por otra ahí mismo */
+function opcion(k){
+  var r=null;(E.o.grupos||[]).forEach(function(G){G.forEach(function(o,j){if(!r&&o[0].a===E.l[k].a&&o.every(function(z){return E.l.some(function(x){return x.a===z.a;});}))r={G:G,j:j};});});return r;
+}
+function elige(k){
+  var r=opcion(k);return r?'<select data-plw="'+k+'" aria-label="Opciones del plan">'+r.G.map(function(o,j){return '<option value="'+j+'"'+(j===r.j?' selected':'')+'>'+o.map(function(z){return info(z).n;}).join(' y ')+'</option>';}).join('')+'</select>':'';
+}
+function plato(){return E.l.length?'<ul class="pl-ul">'+E.l.map(function(x,k){return fila(x,k,elige(k));}).join('')+'</ul>':'<p class="in-s">El plato está vacío.</p>';}
 function total(){
   var t=macros(E.l),k=kcal(t),d=E.o.plan?k-kcal(E.o.plan):0;
   return '<div class="pl-tot"><b>'+f(k)+' kcal</b><span>'+(E.o.plan&&E.l.length?(Math.abs(d)<10?'Como el plan':f(Math.abs(d))+(d>0?' más':' menos')+' que el plan'):E.l.length+(E.l.length===1?' alimento':' alimentos'))+'</span></div>'+chips(t);
@@ -182,6 +189,11 @@ function monta(){
   });
   ed.addEventListener('change',function(e){
     var t=e.target;if(t.id==='pl-g'){E.g=t.checked;pon('#pl-pie',pie());var n=ed.querySelector('#pl-nom');if(n)n.focus();}
+    else if(t.hasAttribute('data-plw')){
+      var k=+t.getAttribute('data-plw'),r=opcion(k),va=r.G[r.j],y=copia(r.G[+t.value]);toca();
+      E.l=E.l.slice(0,k).concat(y,E.l.slice(k)).filter(function(x){return y.indexOf(x)>-1||!va.some(function(z){return z.a===x.a;});});pinta();
+      var s=ed.querySelector('[data-plw="'+k+'"]');if(s)s.focus({preventScroll:true});
+    }
     else if(t.hasAttribute('data-pls')){E.p.l[+t.getAttribute('data-pls')].i=+t.value;pinta();}
   });
   ed.addEventListener('submit',function(e){

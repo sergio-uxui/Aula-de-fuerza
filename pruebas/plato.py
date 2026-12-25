@@ -67,6 +67,12 @@ with sync_playwright() as p:
     mal = {q: J("q=>(PLATO.busca(q)[0]||{}).a", q) for q in BUSCA}
     ok("el buscador acierta a la primera", mal == BUSCA, {k: v for k, v in mal.items() if v != BUSCA[k]})
 
+    # abrir una comida: una línea por alimento, sin nada que elegir
+    li = pg.inner_text("#di-det ul").replace("\t", " ").split("\n")
+    li = [x for x in li if x.strip()]
+    ok("la comida se lee en una lista limpia", li[:4] == ["Clara de huevo", "230 g", "Pan integral de molde", "55 g"] and pg.locator("#di-det ul button").count() == 0, li)
+    ok("una línea por alimento", J("[...document.querySelectorAll('#di-det li')].every(e=>e.offsetHeight<56)"))
+
     # partir del plan
     base = n(pg.inner_text('[data-dia="0"] .di-n span'))
     pg.tap('[data-die="0"]')
@@ -83,6 +89,28 @@ with sync_playwright() as p:
     ok("no sale sin avisar", pg.is_visible("#plato") and "sin guardar" in pg.inner_text(".pl-av"))
     pg.tap("[data-plx]")
     ok("a la segunda sale sin guardar", not pg.is_visible("#plato") and "l" not in hoy()["m"][0])
+
+    # opciones del plan dentro del editor, también si una son dos alimentos
+    pg.tap('[data-dit="e"]')
+    pg.tap('[data-dia="3"]')
+    ok("la creatina se ve", "Creatina" in pg.inner_text("#di-det"))
+    pg.tap('[data-dik="0"]')
+    pg.tap('[data-dia="0"]')
+    pg.tap('[data-die="0"]')
+    pg.select_option('[data-plw="0"]', index=1)
+    ok("cambia una opción por dos alimentos", [pg.input_value(f'[data-plg="{k}"]') for k in range(4)] == ["300", "15", "60", "180"])
+    foto("opciones")
+    pg.select_option('[data-plw="0"]', index=0)
+    ok("y al revés", pg.locator(".pl-r").count() == 3 and "Como el plan" in pg.inner_text("#pl-pie"))
+    pg.select_option('[data-plw="2"]', index=1)
+    pg.tap("[data-plok]")
+    ok("cambiar de opción sigue el plan", hoy()["m"][0]["o"] == [0, 0, 1] and "l" not in hoy()["m"][0], hoy()["m"][0])
+    pg.tap('[data-die="0"]')
+    ok("recuerda la opción", pg.input_value('[data-plw="2"]') == "1")
+    pg.tap("[data-plx]")
+    pg.tap('[data-dik="0"]')
+    pg.tap('[data-dit="d"]')
+    pg.tap('[data-dik="0"]')
 
     # escribir varios
     pg.tap('[data-dia="2"]')

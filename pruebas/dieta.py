@@ -83,8 +83,10 @@ with sync_playwright() as p:
     ok("suma al marcar", big().startswith(str(kc(mac(E[0])))), big())
     ok("se abre la siguiente", pg.get_attribute('[data-dia="1"]', "aria-expanded") == "true")
     pg.tap('[data-dia="2"]')
-    pg.tap('[data-dio="2,2,2"]')  # patata
-    pg.tap('[data-dik="2"]')
+    pg.tap('[data-die="2"]')
+    pg.select_option('[data-plw="2"]', label="Patata")
+    pg.tap("[data-plok]")
+    ok("elegir otra opción es seguir el plan", "Distinta" not in pg.inner_text('[data-dia="2"]') and datos()["ajustes/dieta-2026-12-25"]["m"][2]["o"] == [0, 0, 2, 0])
     patata = [(200, VERD), (180, POLLO), (350, (2, 16, 0.1)), (9.2, ACEITE)]
     ok("cuenta la opción elegida", big().startswith(mil(kc(tot([E[0], patata])))), big())
     foto("1")

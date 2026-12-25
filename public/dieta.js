@@ -12,7 +12,7 @@ function F(id){var a=window.ALIMENTOS[id];return [a[1],a[2],a[3]];}
 /* cada alimento: [texto, id, gramos, id, gramos…]. Un grupo a elegir: [título, alimento, alimento…]; la primera opción es la de referencia */
 function carne(g){return ['Proteína',[g+' g de pollo','pollo',g],[g+' g de pavo','pavo',g],[g+' g de pescado blanco','blanco',g]];}
 function emb(g){return ['Embutido',[g+' g de jamón serrano','jamon',g],[g+' g de lomo','lomo',g]];}
-var pan=['2 rebanadas de pan integral','pan',55],aceite=['5 ml de aceite','aceite',4.6],arroz=['40 g de arroz (en seco)','arroz',40],patata=['200 g de patata','patata',200],creatina=['8 g de creatina'];
+var pan=['2 rebanadas de pan integral','pan',55],aceite=['5 ml de aceite','aceite',4.6],arroz=['40 g de arroz (en seco)','arroz',40],patata=['200 g de patata','patata',200],creatina=['8 g de creatina','creatina',8];
 var PLANES={1:{
   e:[
     [['Base',['300 ml de leche proteica','leche',300],['300 ml de bebida de almendras y 15 g de proteína','almendra',300,'polvo',15]],['Cereales',['40 g de copos de maíz','maiz',40],['40 g de avena crunchy','crunchy',40]],['Fruta',['1 manzana','manzana',180],['2 rodajas de piña','pina',160]]],
@@ -61,7 +61,12 @@ function dia(d,D){var x=(D||docs())[d],r={p:vigente(d),t:x?x.t:tipo(d),hay:!!x,x
 /* macros de lo que se ha comido o se va a comer en esa comida */
 function suyos(y,i){return y.l?window.PLATO.macros(y.l):macros(y.p,y.t,i,y.o);}
 /* la comida del plan, con las opciones elegidas, como lista editable */
-function deplan(y,i){var l=[];plan(y.p)[y.t][i].forEach(function(a,g){var q=grupo(a)?a[1+(y.o[g]||0)]||a[1]:a;for(var k=1;k<q.length;k+=2)l.push({a:q[k],g:q[k+1]});});return l;}
+function lis(q){var l=[];for(var k=1;k<q.length;k+=2)l.push({a:q[k],g:q[k+1]});return l;}
+/* grupos a elegir de esa comida: [[lista de la opción 1, lista de la opción 2…], …] */
+function grupos(y,i){return plan(y.p)[y.t][i].map(function(a){return grupo(a)?a.slice(1).map(lis):null;});}
+/* qué opción de cada grupo hay en una lista; así, cambiar pollo por pavo sigue siendo seguir el plan */
+function elegidas(y,i,l){return grupos(y,i).map(function(G){var k=G?G.findIndex(function(o){return o.every(function(z){return l.some(function(x){return x.a===z.a;});});}):0;return Math.max(0,k);});}
+function deplan(y,i){var l=[];plan(y.p)[y.t][i].forEach(function(a,g){var q=grupo(a)?a[1+(y.o[g]||0)]||a[1]:a;l=l.concat(lis(q));});return l;}
 function cuenta(x){
   var h=[0,0,0],T=[0,0,0],n=0,l=false;x.m.forEach(function(y,i){if(y.v)n++;if(y.v===2&&!y.l){l=true;return;}T=sum([T,macros(y.p,y.t,i)]);if(y.v)h=sum([h,suyos(y,i)]);});
   if(x.x.length)h=sum([h,window.PLATO.macros(x.x)]);
@@ -87,11 +92,11 @@ function resumen(c){
 }
 function detalle(x,i,d,fut,D){
   var y=x.m[i],o=otraLibre(d,i,D);
-  return '<div class="di-det" id="di-det">'+(y.t!==x.t?'<p class="in-s">Apuntada como día '+(y.t==='e'?'de entreno':'sin entreno')+'.</p>':'')+(y.v===2&&!y.l?'':'<ul>'+(y.l?y.l.map(linea).join(''):plan(y.p)[y.t][i].map(function(a,g){return '<li>'+(grupo(a)?'<div class="di-op" role="group" aria-label="'+a[0]+', elige una"><span>'+a[0]+', elige una</span>'+a.slice(1).map(function(q,k){return '<button data-dio="'+i+','+g+','+k+'" aria-pressed="'+((y.o[g]||0)===k)+'">'+q[0]+'</button>';}).join('')+'</div>':a[0])+'</li>';}).join(''))+'</ul>')+'<div class="di-ac">'+
-    (fut?'':y.v===2&&!y.l?'<button class="link" data-die="'+i+'">Calcular lo que he comido (opcional)</button>':y.l?'<button class="link" data-die="'+i+'">Editar</button><button class="link" data-dir="'+i+'">'+(y.v===2?'No calcular':'Volver al plan')+'</button>':'<button class="link" data-die="'+i+'">He comido otra cosa</button>')+
+  return '<div class="di-det" id="di-det">'+(y.t!==x.t?'<p class="in-s">Apuntada como día '+(y.t==='e'?'de entreno':'sin entreno')+'.</p>':'')+(y.v===2&&!y.l?'':'<ul>'+(y.l||deplan(y,i)).map(linea).join('')+'</ul>')+'<div class="di-ac">'+
+    (y.v===2&&!y.l?'<button class="link" data-die="'+i+'">Calcular lo que he comido (opcional)</button>':y.l?'<button class="link" data-die="'+i+'">Editar</button><button class="link" data-dir="'+i+'">'+(y.v===2?'No calcular':'Volver al plan')+'</button>':'<button class="link" data-die="'+i+'">Editar</button>')+
     (fut?'':y.v===2?'<button class="link" data-dil="'+i+'">Quitar comida libre</button>':!finde(d)&&x.p>1?'':o?'<p class="in-s">La comida libre de esta semana ya está usada '+(o===d?'en otra comida de este día':'el '+DN[wd(o)])+'.</p>':'<button class="link" data-dil="'+i+'">Usar aquí la comida libre de la semana</button>')+'</div></div>';
 }
-function linea(x){var m=window.PLATO.medida(x);return '<li class="di-li"><span>'+K.esc(window.PLATO.info(x).n)+(m?' <small>'+m+'</small>':'')+'</span><span>'+K.nf(x.g,1)+' g</span></li>';}
+function linea(x){return '<li class="di-li"><span>'+K.esc(window.PLATO.info(x).n)+'</span><span>'+K.nf(x.g,x.g<1?1:0)+' g</span></li>';}
 function algomas(x,fut){
   if(fut&&!x.x.length)return '';
   return '<div class="ficha di-res di-mas"><div class="di-n"><h3 class="di-t">Algo más</h3>'+(x.x.length?'<span>'+f(kcal(window.PLATO.macros(x.x)))+' kcal</span>':'')+'</div>'+(x.x.length?chips(window.PLATO.macros(x.x))+'<ul>'+x.x.map(linea).join('')+'</ul>':'<p class="in-s">Picoteo, bebidas o cualquier cosa fuera de las cinco comidas.</p>')+(fut?'':'<button class="btn ghost block" data-die="x">'+(x.x.length?'Editar o añadir':'Añadir algo más')+'</button>')+'</div>';
@@ -115,17 +120,17 @@ function draw(){
     '<ul class="ficha di-list">'+N.map(function(n,i){var y=x.m[i],q=suyos(y,i),a=ab===i,sin=y.v===2&&!y.l;return '<li><div class="di-row"><button class="di-ck" data-dik="'+i+'" aria-pressed="'+!!y.v+'" aria-label="'+n+', hecha"'+(fut?' disabled':'')+'>'+tick()+'</button><button class="di-ab" data-dia="'+i+'" aria-expanded="'+a+'"'+(a?' aria-controls="di-det"':'')+'><span class="di-n"><b>'+n+'</b><span>'+(sin?'Libre':f(kcal(q))+' kcal')+'</span></span>'+(sin?'<span class="di-mac">Comida libre, sin calcular</span>':chips(q))+(y.l?'<span class="di-otra">'+(y.v===2?'Comida libre, calculada':'Distinta del plan')+'</span>':'')+'</button><svg class="di-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>'+(a?detalle(x,i,d,fut,D):'')+'</li>';}).join('')+'</ul>'+
     algomas(x,fut)+'<div class="ficha di-res"><h3 class="di-t">Tu dieta entera</h3>'+tabla()+'</div>';
   if(box._h===h)return;box._h=h;
-  var fo=document.activeElement,key='';if(fo&&box.contains(fo))['data-diw','data-did','data-dit','data-dik','data-dia','data-dio','data-dil','data-die','data-dir'].forEach(function(a){if(fo.hasAttribute(a))key='['+a+'="'+fo.getAttribute(a)+'"]';});
+  var fo=document.activeElement,key='';if(fo&&box.contains(fo))['data-diw','data-did','data-dit','data-dik','data-dia','data-dil','data-die','data-dir'].forEach(function(a){if(fo.hasAttribute(a))key='['+a+'="'+fo.getAttribute(a)+'"]';});
   box.innerHTML=h;if(key){var q=box.querySelector(key);if(q)q.focus({preventScroll:true});}
 }
 function edita(d,q){
-  var x=dia(d),i=+q,y=q==='x'?null:x.m[i],pl=y&&deplan(y,i),libre=y&&y.v===2;
+  var x=dia(d),i=+q,y=q==='x'?null:x.m[i],fut=d>K.today(),pl=y&&deplan(y,i),libre=y&&y.v===2;
   window.PLATO.abre({
-    t:y?N[i]:'Algo más',l:y?y.l||(libre?[]:pl):x.x,plan:y&&!libre?window.PLATO.macros(pl):null,vacio:!y,max:y?12:20,
-    nota:y&&!y.l&&!libre?'Partes de lo que pone el plan. Cambia solo lo que haya sido distinto.':'',
+    t:y?N[i]:'Algo más',l:y?y.l||(libre?[]:pl):x.x,grupos:y?grupos(y,i).filter(Boolean):[],plan:y&&!libre?macros(y.p,y.t,i):null,vacio:!y,max:y?12:20,
+    nota:y&&!y.l&&!libre?'Esto es lo que pone el plan. Cambia solo lo que haya sido distinto.':'',
     ok:function(l){
       x=dia(d); /* pudo llegar algo de otro dispositivo mientras se editaba */
-      if(q==='x')x.x=l;else{y=x.m[i];y.l=y.v!==2&&JSON.stringify(l)===JSON.stringify(pl)?null:l;if(!y.v)y.v=1;}
+      if(q==='x')x.x=l;else{y=x.m[i];var o=elegidas(y,i,l),ig=y.v!==2&&JSON.stringify(l)===JSON.stringify(deplan({p:y.p,t:y.t,o:o},i));y.l=ig?null:l;if(ig)y.o=o;if(!y.v&&!fut)y.v=1;}
       guarda(d,x);draw();var b=document.querySelector('#di-home [data-die="'+q+'"]');if(b)b.focus({preventScroll:true});
     }
   });
@@ -140,7 +145,6 @@ document.addEventListener('click',function(e){
     if(v('data-dit')===x.t)return;x.t=v('data-dit');
     x.m.forEach(function(m){if(!m.v&&m.t!==x.t){m.t=x.t;m.o=[];}});guarda(d,x);
   }
-  else if(v('data-dio')){q=v('data-dio').split(',');y=x.m[q[0]];for(var g=0;g<=+q[1];g++)y.o[g]=y.o[g]||0;y.o[q[1]]=+q[2];guarda(d,x);}
   else if(v('data-dir')){y=x.m[+v('data-dir')];y.l=null;guarda(d,x);}
   else if(v('data-die')){edita(d,v('data-die'));return;}
   else{
