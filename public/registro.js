@@ -4,6 +4,7 @@
      series/<fecha>_<ej>     {d, ex, sets:[{kg,r}], nota}
      series/p<plan>-<micro>-<sesión>_<ej>  {d, ex, sets, nota, run, m, s}  (lo apuntado dentro del plan)
      ajustes/peso            {meta}
+     ajustes/comida-<fecha>  {v: 2 sí, 1 a medias, 0 no}  (plan de comidas del fin de semana)
      ajustes/plan            {run, desde}      ajustes/fin-<plan>-<micro>-<sesión> {fin}
    Lo que aún no se ha podido enviar queda en localStorage y se reintenta. */
 (function(){
@@ -36,7 +37,7 @@ var OKD=/^\d{4}-\d{2}-\d{2}$/;
 function clean(col,id,o){
   if(!o||typeof o!=='object')return null;
   if(col==='peso')return OKD.test(o.d)&&+o.kg>0?{d:o.d,kg:+o.kg}:null;
-  if(col==='ajustes')return id==='peso'?{meta:+o.meta>0?+o.meta:0}:id==='plan'?{run:int(o.run,1,999,1),desde:int(o.desde,1,NM,1)}:OKD.test(o.fin)?{fin:o.fin}:null;
+  if(col==='ajustes')return id==='peso'?{meta:+o.meta>0?+o.meta:0}:id==='plan'?{run:int(o.run,1,999,1),desde:int(o.desde,1,NM,1)}:/^comida-\d{4}-\d{2}-\d{2}$/.test(id)?(o.v===0||o.v===1||o.v===2?{v:o.v}:null):OKD.test(o.fin)?{fin:o.fin}:null;
   if(!OKD.test(o.d)||!Array.isArray(o.sets))return null;
   var s=o.sets.map(function(x){return {kg:+(x&&x.kg)||0,r:+(x&&x.r)||0};}).filter(function(x){return x.r>0;});
   if(!s.length)return null;
@@ -319,7 +320,7 @@ function toCsv(){
   all('peso').forEach(function(p){r.push(['peso corporal',p.d,'','','',dec(p.kg),'','']);});
   all('series').forEach(function(s){s.sets.forEach(function(x,i){r.push(['serie',s.d,s.ex,nm[s.ex]||s.ex,i+1,dec(x.kg),x.r,i?'':s.nota,s.run||'',s.m||'',s.s||'']);});});
   if(goal())r.push(['objetivo','','','','',dec(goal()),'','']);
-  all('ajustes').forEach(function(x){var f=/^fin-(\d+)-(\d+)-(\d+)$/.exec(x.id);if(f)r.push(['sesión terminada',x.fin,'','','','','','',f[1],f[2],f[3]]);else if(x.id==='plan')r.push(['plan','','','','','','','',x.run,x.desde,'']);});
+  all('ajustes').forEach(function(x){var f=/^fin-(\d+)-(\d+)-(\d+)$/.exec(x.id);if(f)r.push(['sesión terminada',x.fin,'','','','','','',f[1],f[2],f[3]]);else if(/^comida-/.test(x.id))r.push(['comidas',x.id.slice(7),'','','','','',['no','a medias','sí'][x.v],'','','']);else if(x.id==='plan')r.push(['plan','','','','','','','',x.run,x.desde,'']);});
   return '\ufeff'+r.map(function(l){return l.map(cell).join(';');}).join('\r\n')+'\r\n';
 }
 function parse(t){
@@ -338,6 +339,7 @@ function fromCsv(t){
     if(l[0]==='peso corporal'&&OKD.test(d)&&kg>=30&&kg<=250){o['peso/'+d]={d:d,kg:kg};n.peso++;}
     else if(l[0]==='objetivo'&&kg>=30&&kg<=250)o['ajustes/peso']={meta:kg};
     else if(l[0]==='sesión terminada'&&OKD.test(d)&&pm&&ps&&pr)o['ajustes/fin-'+pr+'-'+pm+'-'+ps]={fin:d};
+    else if(l[0]==='comidas'&&OKD.test(d)&&['no','a medias','sí'].indexOf(l[7])>-1)o['ajustes/comida-'+d]={v:['no','a medias','sí'].indexOf(l[7])};
     else if(l[0]==='plan'&&pr&&pm)o['ajustes/plan']={run:pr,desde:pm};
     else if(l[0]==='serie'&&OKD.test(d)&&ids[l[2]]&&num(l[6]||'')>0){var k='series/'+(ip?'p'+pr+'-'+pm+'-'+ps:d)+'_'+l[2];if(!o[k]){o[k]={d:d,ex:l[2],sets:[],nota:''};if(ip){o[k].run=pr;o[k].m=pm;o[k].s=ps;}n.series++;}o[k].sets.push({kg:kg||0,r:Math.round(num(l[6]))});if(l[7])o[k].nota=l[7].replace(/^'(?=[=+\-@\t])/,'').slice(0,200);}
   });
@@ -370,6 +372,7 @@ function upload(file){
 /* ---- pintar y eventos ---- */
 function draw(soft){
   if(!api.tab)return;var t=api.tab();status();
+  if(t==='inicio'){window.INICIO.draw();return;}
   if(t==='peso'){weight();return;}
   if(t==='entreno'){if(!(soft&&$('#pl-home [data-plarm]')))home();return;}
   if(t!=='ejercicio'||ui.view==='home')return;
@@ -435,6 +438,8 @@ window.REG={
   sheetEnd:function(){var x=ses(ui.c);return x.fin?'':finBtn(x,PLAN[ui.c.s-1].n);},
   /* otro ejercicio con el registro abierto; false si no es de este entreno */
   go:function(id){if(ui.view==='ses'&&!planEx(ui.c,id))return false;if(ui.view==='libre')return false;toEx(id);return true;},
-  free:function(id){openFree(id);}
+  free:function(id){openFree(id);},start:function(c){openSes(c);},
+  /* lo que necesita la pantalla de inicio */
+  kit:{all:all,ses:ses,cur:cur,plan:planCfg,micro:microDone,goal:goal,put:put,nf:nf,ago:ago,dt:dt,plus:plus,days:days,today:today,ex:exName,PLAN:PLAN,MICROS:MICROS}
 };
 })();

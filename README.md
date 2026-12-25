@@ -1,6 +1,6 @@
 # Aula de fuerza
 
-Tres secciones: biblioteca de ejercicios con palancas y músculos, entreno por microciclos con la animación y el registro en la misma pantalla, y peso corporal. Es una web estática: no hay que compilar nada.
+Cuatro secciones: inicio con el resumen y los avances, biblioteca de ejercicios con palancas y músculos, entreno por microciclos con la animación y el registro en la misma pantalla, y peso corporal. Es una web estática: no hay que compilar nada.
 
 ## Desplegar en Vercel
 
@@ -28,6 +28,7 @@ Sin configurar o sin entrar, solo en el propio dispositivo (`localStorage`). La 
 | `public/sim.js` | Motor de la animación y cálculo de palancas |
 | `public/plan.js` | Plan de 6 microciclos y descarga, sacado del Excel |
 | `public/registro.js` | Registro, gráficas y copias |
+| `public/inicio.js` | Resumen: semana, fuerza, marcas, peso y plan |
 | `public/nube.js` | Sesión y sincronización con Supabase |
 | `public/config.js` | Dirección y clave pública de Supabase |
 | `public/sw.js` | Uso sin conexión |
