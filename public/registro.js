@@ -58,29 +58,40 @@ function flush(){
     busy=false;var p=k.split('/');if(JSON.stringify(pend[k])===sent){delete pend[k];if(v)base[p[0]][p[1]]=v;else delete base[p[0]][p[1]];keep();}
     if(mode==='retry')mode='ok';status();flush();
   }).catch(function(e){
-    busy=false;var c=e&&e.code;
+    busy=false;var c=e&&e.code;if(c==='auth'){expired();return;}
     if(c==='invalid_argument')mode='ro';else if(c==='quota_exceeded')mode='full';else{mode='retry';setTimeout(flush,15000+Math.random()*4000);}
     status();
   });
 }
 function status(){
   var n=Object.keys(pend).length;
-  var t={wait:'Cargando tus registros…',ok:n?'Guardando…':'Todo guardado',retry:'Sin conexión. Queda guardado en este dispositivo y se enviará solo.',
-    local:'Guardado solo en este dispositivo. Descarga una copia de vez en cuando.',ro:'Solo el dueño de la app puede guardar registros en ella.',
+  var t={wait:'Cargando tus registros…',ok:n?'Guardando…':'Todo guardado',retry:'Sin conexión con la nube. Queda guardado en este dispositivo y se enviará solo.',
+    auth:'La sesión ha caducado. Entra otra vez en Peso > Tu cuenta.',
+    local:window.AULA_NUBE?'Guardado solo en este dispositivo. Entra en Peso > Tu cuenta para sincronizar.':'Guardado solo en este dispositivo. Descarga una copia de vez en cuando.',ro:'Solo el dueño de la app puede guardar registros en ella.',
     full:'No queda espacio para guardar más registros.',late:'Está tardando en cargar. Puedes anotar: se enviará cuando responda.'}[mode];
   $$('.rg-status').forEach(function(el){el.textContent=t;el.className='rg-status'+(mode==='ok'?' ok':mode==='wait'||mode==='local'?'':' warn');});
 }
+function expired(){mode='auth';status();if(window.AULA_NUBE)window.AULA_NUBE.expired();}
+/* primera vez en este dispositivo: se sube lo que tuviera apuntado; si la nube ya tiene otro valor, manda la nube (y queda copia de lo local) */
+function link(){
+  var n=0,clash=0;try{if(Object.keys(pend).length)localStorage.setItem(KEY+'-antes-nube',JSON.stringify(pend));}catch(e){}
+  Object.keys(pend).forEach(function(k){
+    var p=k.split('/'),r=base[p[0]]&&base[p[0]][p[1]],a=clean(p[0],p[1],pend[k]),b=clean(p[0],p[1],r);
+    if(!a){delete pend[k];return;}if(!b){n++;return;}
+    if(JSON.stringify(a)!==JSON.stringify(b))clash++;delete pend[k];});
+  keep();db.linked(n,clash);
+}
 function connect(){
   status();var timer=setTimeout(function(){if(mode==='wait'){mode='late';status();draw();}},10000);
-  var use=window.claude&&window.claude.use?window.claude.use('db'):Promise.resolve(null);
+  var use=window.AULA_NUBE?window.AULA_NUBE.use():window.claude&&window.claude.use?window.claude.use('db'):Promise.resolve(null);
   Promise.resolve(use).catch(function(){return null;}).then(function(x){
     db=x;if(!db){clearTimeout(timer);mode='local';status();draw();return;}
     COLS.forEach(function(c){
       db.collection(c).onSnapshot(function(s){
         var o={};s.docs.forEach(function(d){o[d.id]=d.data();});base[c]=o;
-        if(!s.metadata.fromCache){ready[c]=1;if(COLS.every(function(k){return ready[k];})){clearTimeout(timer);if(mode==='wait'||mode==='late')mode='ok';flush();}}
+        if(!s.metadata.fromCache){ready[c]=1;if(COLS.every(function(k){return ready[k];})){clearTimeout(timer);if(mode==='wait'||mode==='late'||mode==='retry')mode='ok';if(db.linking&&db.linking())link();flush();}}
         status();draw(true);
-      },function(){clearTimeout(timer);mode='retry';status();draw();});
+      },function(e){clearTimeout(timer);if(e&&e.code==='auth'){expired();return;}mode='retry';status();draw(true);});
     });
   });
   window.addEventListener('online',flush);
@@ -415,7 +426,7 @@ window.REG={
     var rz=0,w0=innerWidth;window.addEventListener('resize',function(){if(innerWidth===w0)return;w0=innerWidth;clearTimeout(rz);rz=setTimeout(function(){draw(true);},150);});
     connect();
   },
-  draw:draw,mode:function(){return ui.view==='home'?'':ui.view;},
+  draw:draw,pending:function(){saveNow();return Object.keys(pend).length;},mode:function(){return ui.view==='home'?'':ui.view;},
   /* al salir del ejercicio se cierra el entreno abierto; todo lo apuntado ya está guardado */
   leave:function(){if(ui.view==='home')return;saveNow();document.body.classList.remove('typing');ui.view='home';ui.c=null;ui.ex='';keep();},
   resume:function(){var l=last;if(!l||!exName(l.ex))return '';var c=l.c;if(l.view==='ses'&&c&&PLAN[c.s-1]&&planEx(c,l.ex)){ui.view='ses';ui.c={run:+c.run,m:+c.m,s:+c.s};ui.m=ui.c.m;}else if(l.view==='libre'&&OKD.test(l.date)){ui.view='libre';ui.date=l.date;}else return '';ui.ex=l.ex;return l.ex;},

@@ -15,7 +15,9 @@ Tres secciones: biblioteca de ejercicios con palancas y músculos, entreno por m
 
 ## Dónde se guardan los datos
 
-En esta versión, en el propio dispositivo (`localStorage`). No se sincronizan entre dispositivos ni con la versión de Claude, y en iPhone la app instalada y Safari guardan datos por separado. Usa siempre el icono y descarga una copia de vez en cuando desde Registro > Tus datos. No subas esas copias al repositorio.
+En Supabase, si `public/config.js` tiene la dirección y la clave pública del proyecto y has entrado en Peso > Tu cuenta. La tabla y sus permisos están en `supabase/esquema.sql`. Sin conexión se guarda en el dispositivo y se envía después.
+
+Sin configurar o sin entrar, solo en el propio dispositivo (`localStorage`). La clave pública puede estar en el repositorio; la secreta (`sb_secret_…`) y las copias en CSV, no.
 
 ## Archivos
 
@@ -26,6 +28,8 @@ En esta versión, en el propio dispositivo (`localStorage`). No se sincronizan e
 | `public/sim.js` | Motor de la animación y cálculo de palancas |
 | `public/plan.js` | Plan de 6 microciclos y descarga, sacado del Excel |
 | `public/registro.js` | Registro, gráficas y copias |
+| `public/nube.js` | Sesión y sincronización con Supabase |
+| `public/config.js` | Dirección y clave pública de Supabase |
 | `public/sw.js` | Uso sin conexión |
 
 ## Probar en local

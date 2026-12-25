@@ -496,6 +496,10 @@ body:not(.t-det) .fabs,.logging #fabs,body:not(.logging) #lfabs{display:none}
 .rg-row>span{font:800 20px/1 var(--f-display);color:var(--mute);text-align:center}
 .rg-body input:not([type=date]):not([type=checkbox]),#v-peso input:not([type=date]),#pw-date{width:100%;min-width:0;min-height:50px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel2);color:var(--text);font:600 18px/1 var(--f-body);font-variant-numeric:tabular-nums}
 .rg-data{margin-top:36px;padding-top:20px;border-top:1px solid var(--line)}
+.nb-form{display:grid;gap:14px;max-width:420px;margin-top:16px}
+.nb-form label{display:grid;gap:8px;font-size:14px;color:var(--mute)}
+#nb-msg:empty{display:none}
+#nb-msg{margin-top:12px}
 .rg-data h3{margin:0 0 6px;font:800 24px/1 var(--f-display);text-transform:uppercase}
 .rg-data p{margin:0;max-width:60ch;font-size:14px;color:var(--mute)}
 #dl-msg{margin-top:12px;color:var(--text)}
@@ -637,6 +641,8 @@ body:not(.t-det) .fabs,.logging #fabs,body:not(.logging) #lfabs{display:none}
 <script src="ejercicios.js"></script>
 <script src="sim.js"></script>
 <script src="plan.js"></script>
+<script src="/config.js"></script>
+<script src="/nube.js"></script>
 <script src="registro.js"></script>
 <script>
 (function(){
