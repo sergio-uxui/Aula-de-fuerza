@@ -55,6 +55,7 @@ Sin configurar, no hay cuentas y se guarda solo en el propio dispositivo (`local
 | `public/dieta.js` | Plan de comidas, macros y seguimiento |
 | `public/plato.js` | Editor del plato: buscar, escribir lo comido y crear alimentos |
 | `public/alimentos.js` | Lista de alimentos con sus macros |
+| `public/escaner.js` | Lector de códigos de barras y consulta a Open Food Facts |
 | `public/nube.js` | Sesión y sincronización con Supabase |
 | `public/config.js` | Dirección y clave pública de Supabase |
 | `public/sw.js` | Uso sin conexión |

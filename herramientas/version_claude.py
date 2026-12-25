@@ -18,7 +18,7 @@ h = (WEB / "index.html").read_text(encoding="utf-8")
 sobra = [
     r'<meta name="(?:description|robots|theme-color|mobile-web-app-capable|apple-mobile-web-app-[a-z-]+)"[^>]*>\n',
     r'<link rel="(?:manifest|icon|apple-touch-icon)"[^>]*>\n',
-    r'<script src="/(?:config|nube|app)\.js"></script>\n',
+    r'<script src="/(?:config|nube|escaner|app)\.js"></script>\n',
 ]
 for patron in sobra:
     h, n = re.subn(patron, "", h)

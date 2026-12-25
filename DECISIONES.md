@@ -32,6 +32,9 @@ Qué se decidió y por qué, para no deshacerlo sin querer. Lo más reciente va 
 28. **El texto libre se entiende sin IA.** Es gratis, funciona sin conexión y no manda a nadie lo que se come. Lo que no reconoce lo dice; nunca lo adivina en silencio. La foto con IA se descartó por imprecisa.
 29. **Lo apuntado no cambia.** Los alimentos propios se copian enteros en cada registro. En `alimentos.js` no se renombran ni se borran id, y los valores de los alimentos del plan no se tocan.
 30. **Fuentes de los alimentos.** BEDCA (hay que citarla, y se cita en la app), etiquetas y valores de referencia para platos y procesados. `pruebas/plato.py` compara las calorías con las de BEDCA.
+31. **Añadir un alimento es una hoja que sube sobre el plato, no otra pantalla.** Buscador arriba, listado debajo (recientes primero) y dos iconos: escanear y crear a mano. El buscador también entiende "2 huevos y 60 g de pan", aunque no se anuncia. No abre el teclado sola, para que se vea la lista.
+32. **Escanear es leer el código de barras, no la tabla nutricional.** Los datos vienen de Open Food Facts (licencia ODbL, se cita en la pantalla) y siempre se enseñan antes de guardar, porque los rellenan usuarios: si las calorías no cuadran con los macros, avisa. El producto queda guardado con su código y la segunda vez no hace falta conexión.
+33. **El lector de códigos es zxing-wasm 3.1.9, copiado en `public/vendor/zxing`.** Safari no trae uno. Se carga solo al abrir la cámara. No va en la versión de Claude.
 
 ## Tropiezos que ya costaron tiempo
 

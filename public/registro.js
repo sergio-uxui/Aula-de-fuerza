@@ -6,7 +6,7 @@
      ajustes/peso            {meta}
      ajustes/comida-<fecha>  {v: 2 sí, 1 a medias, 0 no}  (comidas del fin de semana hasta diciembre de 2026; ya no se escribe, solo se conserva)
      ajustes/dieta-<fecha>   {p, t, m:[{v, o, t}]}  (comidas del día; se explica en dieta.js)
-     ajustes/alimento-<n>    {n, q:[prot, hidr, grasa por 100 g], u}  (creados por el usuario)     ajustes/plato-<n> {n, l}  (Mis platos)
+     ajustes/alimento-<n>    {n, q:[prot, hidr, grasa por 100 g], u, c: código de barras}  (creados por el usuario)     ajustes/plato-<n> {n, l}  (Mis platos)
      ajustes/rutina-<n>      {n, dias:[{k, n, ex:[{id, s, r}]}], del}  (rutinas propias; sus entrenos llevan run = 1000 + n)
      ajustes/activa          {r}  (rutina en uso; 0 es el plan PPLB)
      ajustes/plan            {run, desde}      ajustes/fin-<plan>-<micro>-<sesión> {fin}
@@ -53,7 +53,7 @@ function cleanDieta(o){
   var d={p:int(o.p,1,99,1),t:o.t,m:o.m.slice(0,5).map(function(x){x=x||{};var r={v:x.v===1||x.v===2?x.v:0,o:(Array.isArray(x.o)?x.o:[]).slice(0,8).map(function(k){return int(k,0,9,0);})};if(x.t==='e'||x.t==='d')r.t=x.t;if(int(x.p,1,99,0))r.p=+x.p;var l=window.PLATO.limpia(x.l,12);if(l.length)r.l=l;return r;})};
   var x=window.PLATO.limpia(o.x,20);if(x.length)d.x=x;return d;
 }
-function cleanAlim(o){var q=window.PLATO.limpiaQ(o.q),r;if(!q||!o.n)return null;r={n:String(o.n).slice(0,40),q:q};if(+o.u>0)r.u=+o.u;return r;}
+function cleanAlim(o){var q=window.PLATO.limpiaQ(o.q),r;if(!q||!o.n)return null;r={n:String(o.n).slice(0,40),q:q};if(+o.u>0)r.u=+o.u;if(/^\d{8,14}$/.test(o.c))r.c=String(o.c);return r;}
 function cleanPlato(o){var l=window.PLATO.limpia(o.l,20);return l.length&&o.n?{n:String(o.n).slice(0,40),l:l}:null;}
 function cleanRut(o){
   if(!Array.isArray(o.dias))return null;var vis={};
