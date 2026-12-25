@@ -406,7 +406,9 @@ body:not(.t-det) .fabs:not(#efab),.t-det #efab,.fabs[hidden],.logging #fabs,body
   .nonav #efab{transform:translateY(60px)}
 }
 #nextbox{display:contents}
-#efab .fab{padding:0 24px}
+/* centrado; la caja ocupa todo el ancho, así que solo el botón recibe toques */
+#efab{left:0;right:0;justify-content:center;pointer-events:none}
+#efab .fab{padding:0 24px;pointer-events:auto}
 #pl-home{padding-bottom:16px}
 #lfabs .fab.pri{padding:0 20px}
 #lfabs .fab.pri svg{margin:0 -6px 0 6px;transition:margin .18s}
