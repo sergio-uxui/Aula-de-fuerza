@@ -127,17 +127,17 @@ h2.sec{margin:0 0 6px;font:800 clamp(34px,6vw,48px)/.95 var(--f-display);text-tr
 .onair{position:absolute;top:12px;left:16px;max-width:32%;margin:0;font:800 17px/1 var(--f-display);text-transform:uppercase;opacity:0;transition:opacity .15s;pointer-events:none}
 /* Bajo la animación todo va en tarjetas: los consejos a la vista y el resto en filas que se despliegan */
 .meta,.info{display:grid;gap:12px;min-width:0}
-.meta{padding:12px 0 0}
+.meta{padding:28px 0 0}
 body:not(.logging) .meta{padding-top:20px}
-.ficha,.evo{min-width:0;border:1px solid var(--line);border-radius:20px;background:var(--panel);overflow:hidden}
+.ficha{min-width:0;border:1px solid var(--line);border-radius:20px;background:var(--panel);overflow:hidden}
 .fila{border-bottom:1px solid var(--line)}
 .fila:last-child{border-bottom:0}
-.fila summary,.evo summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:0 20px;font:600 16px/1.3 var(--f-body);cursor:pointer;list-style:none}
-.fila summary::-webkit-details-marker,.evo summary::-webkit-details-marker{display:none}
-.fila summary::after,.evo summary::after{content:"";flex:0 0 9px;height:9px;margin:-5px 4px 0 0;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg)}
-.fila[open] summary::after,.evo[open] summary::after{margin-top:5px;border-color:var(--text);transform:rotate(225deg)}
-.fila summary:focus-visible,.evo summary:focus-visible{outline-offset:-3px;border-radius:20px}
-.fila summary:active,.evo summary:active{background:var(--panel2)}
+.fila summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:0 20px;font:600 16px/1.3 var(--f-body);cursor:pointer;list-style:none}
+.fila summary::-webkit-details-marker{display:none}
+.fila summary::after{content:"";flex:0 0 9px;height:9px;margin:-5px 4px 0 0;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.fila[open] summary::after{margin-top:5px;border-color:var(--text);transform:rotate(225deg)}
+.fila summary:focus-visible{outline-offset:-3px;border-radius:20px}
+.fila summary:active{background:var(--panel2)}
 .fila>:not(summary){padding:4px 20px 24px}
 .more-sec h4{margin:0 0 16px;font:800 22px/1.05 var(--f-display);text-transform:uppercase}
 .dhead{display:flex;align-items:center;gap:6px;min-height:56px;margin:-8px 0 12px -12px}
@@ -147,7 +147,7 @@ body:not(.logging) .meta{padding-top:20px}
 .dt b{display:block;font:800 24px/1 var(--f-display);text-transform:uppercase}
 .dt small{display:block;margin-top:5px;font-size:14px;line-height:1.3;color:var(--mute)}
 .dhead .rg-pick{flex:0 0 auto;min-height:40px;padding:0 14px;font-size:17px}
-body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) #specblk,.logging #planblk{display:none}
+body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) #specblk,body:not(.logging) #evo,.logging #planblk{display:none}
 .strip{display:flex;gap:6px;margin:0 0 16px;padding:0;list-style:none}
 .strip:empty{display:none}
 .strip li{flex:1 1 0;max-width:64px}
@@ -269,6 +269,7 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
         <details class="fila"><summary>Músculos que trabajan</summary><div><div id="bars"></div><div class="uses" id="uses"></div>
           <figure class="fig"><svg id="bodysvg" viewBox="0 0 400 418" role="img" aria-label="Figura humana de frente y de espalda"></svg></figure>
           <p class="model"><b>Cálculo.</b> Las barras son una estimación: salen de la palanca de cada articulación en un muñeco de proporciones medias, no de mediciones en tu cuerpo. Sirven para ver en qué punto cuesta más y cómo cambia al mover los pies o el tronco, no para comparar ejercicios entre sí. Los consejos sin enlace son técnica habitual de sala.</p></div></details>
+        <details class="fila" id="evo"><summary>Evolución e historial</summary><div class="rg-prog"><div class="chips" id="evo-met" role="group" aria-label="Qué medir"></div><div class="rg-scope"></div><div class="plot"></div><div class="rg-hist"></div></div></details>
         <details class="fila"><summary>Para saber más</summary><div class="evid" id="evid"></div></details>
       </div>
     </div>
@@ -471,7 +472,7 @@ body:not(.t-det) .fabs,.logging #fabs,body:not(.logging) #lfabs{display:none}
 .rg-head .var{font-weight:400;color:var(--mute)}
 .rg-head i.part{color:var(--mute);font-variant-numeric:tabular-nums}
 .rg-scope label{display:flex;align-items:center;gap:10px;min-height:44px;margin:-6px 0 8px;font-size:14px;color:var(--mute);cursor:pointer}
-.rg-body .rg-scope input{flex:0 0 20px;width:20px;min-height:20px;height:20px;padding:0;accent-color:var(--acc)}
+.rg-scope input{flex:0 0 20px;width:20px;min-height:20px;height:20px;padding:0;accent-color:var(--acc)}
 .rg-head,.rg-item{scroll-margin-top:72px}
 .rg-item{border:1px solid var(--line);border-radius:var(--r1);background:var(--panel);overflow:hidden}
 .rg-head{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;padding:12px 16px;border:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
@@ -480,7 +481,6 @@ body:not(.t-det) .fabs,.logging #fabs,body:not(.logging) #lfabs{display:none}
 .rg-head i{font-style:normal;font-size:13px;font-weight:600;color:var(--ok);white-space:nowrap}
 .rg-head[aria-expanded="true"]{border-bottom:1px solid var(--line)}
 .rg-body{padding:28px 0 0}
-.evo{margin-top:28px}
 #pl-end{margin-top:28px;display:grid;gap:8px}
 #pl-end:empty{display:none}
 #pl-end .link{justify-self:center}
@@ -513,7 +513,6 @@ body:not(.t-det) .fabs,.logging #fabs,body:not(.logging) #lfabs{display:none}
 .rg-tip{margin:12px 0 0;font-size:14px;line-height:1.5;color:var(--mute)}
 .rg-note{display:grid;gap:8px;margin-top:16px;font-size:14px;color:var(--mute)}
 .rg-body .rg-note input:not([type=date]):not([type=checkbox]){font-size:16px;font-weight:400}
-.rg-prog{padding:4px 20px 24px}
 .rg-prog .chips{gap:6px;margin-bottom:16px}
 .rg-prog .chip{padding:0 10px;font-size:14px}
 .plot{position:relative;min-height:60px}

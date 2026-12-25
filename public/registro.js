@@ -229,14 +229,14 @@ function editor(b,id){
    '<div class="rg-acts"><button class="addset" data-rgadd="1">Añadir serie</button><button class="addset" data-rgnota="1" aria-expanded="'+open+'" aria-controls="rg-more">'+(now&&now.nota?'Nota':'Añadir nota')+'</button></div>'+
    '<div class="rg-more" id="rg-more"'+(open?'':' hidden')+'><label class="rg-note">Nota<input data-f="nota" autocomplete="off" maxlength="200" placeholder="Opcional"></label>'+
    '<p class="rg-tip">'+(p?'Si solo escribes las repeticiones, se usa el peso en gris.':'Se guarda solo al escribir. En dominadas y fondos, deja el peso vacío o pon el lastre.')+'</p></div>'+
-   '<div id="pl-end"></div><details class="evo"'+(ui.evo?' open':'')+'><summary>Evolución e historial</summary><div class="rg-prog"><div class="chips">'+Object.keys(MET).map(function(k){return '<button class="chip" data-rgmet="'+k+'" aria-pressed="'+(k===ui.metric)+'">'+MET[k][0]+'</button>';}).join('')+'</div><div class="rg-scope"></div><div class="plot"></div><div class="rg-hist"></div></div></details>';
-  b.setAttribute('data-id',id);$('.evo',b).addEventListener('toggle',function(){ui.evo=this.open;keep();if(this.open)progress(b,id);});
+   '<div id="pl-end"></div>';
+  b.setAttribute('data-id',id);
   if(now&&now.nota)$('[data-f="nota"]',b).value=now.nota;
-  progress(b,id);
+  progress(id);
 }
 /* el mismo ejercicio puede ir en dos sesiones con cargas distintas (multipower y mancuernas): por defecto se compara cada una consigo misma */
-function progress(b,id){
-  if(!$('.evo',b).open)return;
+function progress(id){
+  var b=$('#evo');if(!b.open)return;
   var c=ctx(),h=hist(id),k=ui.metric,two=c&&PLAN.filter(function(p){return p.ex.some(function(e){return e.id===id;});}).length>1;
   $$('[data-rgmet]',b).forEach(function(x){x.setAttribute('aria-pressed',x.getAttribute('data-rgmet')===k);});
   $('.rg-scope',b).innerHTML=two?'<label><input type="checkbox" data-rgscope="1"'+(ui.scope==='all'?' checked':'')+'> Incluir las demás sesiones, no solo '+PLAN[c.s-1].n+'</label>':'';
@@ -258,7 +258,7 @@ function queueSave(b){
     if(!sets.length){if(old)put(path,null);}
     else{var o={d:old?old.d:d,ex:id,sets:sets,nota:nota};if(c){o.run=c.run;o.m=c.m;o.s=c.s;}if(JSON.stringify(o)!==JSON.stringify(old))put(path,o);}
     b._saved=JSON.stringify(clean('series','',raw(path)));
-    if(b.getAttribute('data-id')===id&&ui.view!=='home'&&docId(id)===key){heads();foot();progress(b,id);}
+    if(b.getAttribute('data-id')===id&&ui.view!=='home'&&docId(id)===key){heads();foot();progress(id);}
   };
   tm=setTimeout(saveNow,700);
 }
@@ -363,7 +363,7 @@ function draw(soft){
   if(t==='entreno'){if(!(soft&&$('#pl-home [data-plarm]')))home();return;}
   if(t!=='ejercicio'||ui.view==='home')return;
   var b=$('#logbox');
-  if(soft&&b.getAttribute('data-id')===ui.ex&&(b.contains(document.activeElement)||job||b._saved===JSON.stringify(nowOf(ui.ex)))){heads();foot();progress(b,ui.ex);}else work();
+  if(soft&&b.getAttribute('data-id')===ui.ex&&(b.contains(document.activeElement)||job||b._saved===JSON.stringify(nowOf(ui.ex)))){heads();foot();progress(ui.ex);}else work();
 }
 /* al cerrar el teclado vuelve el muñeco; si tapa la serie que se acaba de escribir, se recoloca */
 function untype(r){
@@ -391,7 +391,7 @@ function click(e){
   else if(a('data-rgx')){var row=t.closest('.rg-row');row.remove();$$('.rg-row',b).forEach(function(x,i){x.firstChild.textContent=i+1;});queueSave(b);}
   else if(a('data-rgnota')){var mo=$('#rg-more'),on=mo.hidden;mo.hidden=!on;t.setAttribute('aria-expanded',on);ui.nota=on?docId(ui.ex):'';}
   else if(a('data-rgcopy')){var p=refOf(ui.ex);$('.rg-rows',b).innerHTML=rowsHtml(ui.ex,p.sets,Math.max(p.sets.length,target(ui.ex).length));queueSave(b);}
-  else if(a('data-rgmet')){ui.metric=a('data-rgmet');keep();progress(b,ui.ex);}
+  else if(a('data-rgmet')){ui.metric=a('data-rgmet');keep();progress(ui.ex);}
   else if(a('data-rggo')){var g=hist(ui.ex).filter(function(x){return x.id===a('data-rggo');})[0];if(!g)return;if(g.m)openSes({run:g.run,m:g.m,s:g.s},g.ex);else openFree(g.ex,g.d);}
   else if(a('data-rgrange')){ui.range=a('data-rgrange');keep();weight();}
   else if(a('data-pwdel')){if(t.textContent==='Borrar'){t.textContent='¿Seguro? Borrar';t.style.color='var(--bad)';}else{put('peso/'+a('data-pwdel'),null);weight();}}
@@ -399,7 +399,11 @@ function click(e){
 window.REG={
   init:function(o){
     api=o;var v=$('#logbox'),ty=0;document.addEventListener('click',click);
-    v.addEventListener('input',function(e){if(e.target.hasAttribute('data-rgscope')){ui.scope=e.target.checked?'all':'ses';progress(v,ui.ex);return;}queueSave(v);});
+    v.addEventListener('input',function(){queueSave(v);});
+    /* evolución: una fila del desplegable; solo se dibuja cuando está abierta */
+    var ev=$('#evo');$('#evo-met').innerHTML=Object.keys(MET).map(function(k){return '<button class="chip" data-rgmet="'+k+'">'+MET[k][0]+'</button>';}).join('');ev.open=ui.evo;
+    ev.addEventListener('toggle',function(){ui.evo=ev.open;keep();if(ev.open&&ui.ex)progress(ui.ex);});
+    ev.addEventListener('input',function(e){if(e.target.hasAttribute('data-rgscope')){ui.scope=e.target.checked?'all':'ses';progress(ui.ex);}});
     /* un poco después: guardar repinta, y si la página se mueve durante el toque, el toque se pierde */
     v.addEventListener('focusout',function(e){if(job){clearTimeout(tm);tm=setTimeout(saveNow,300);}var r=e.target.closest('.rg-row');clearTimeout(ty);ty=setTimeout(function(){untype(r);},400);});
     v.addEventListener('focusin',function(e){if(e.target.matches('[data-f]')){clearTimeout(ty);document.body.classList.add('typing');}});
