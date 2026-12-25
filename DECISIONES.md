@@ -18,16 +18,20 @@ Qué se decidió y por qué, para no deshacerlo sin querer. Lo más reciente va 
 14. **Dentro de un ejercicio no hay barra de secciones.** Se sale con la flecha o deslizando. El espacio es para el muñeco y las series.
 15. **El muñeco es una estimación** con proporciones medias. Sirve para ver dónde cuesta más, no para comparar ejercicios entre sí. La app lo dice en "Músculos que trabajan".
 16. **El repositorio es el original** (desde diciembre de 2026). La versión de Claude se genera con `herramientas/version_claude.py`.
-17. **La dieta se marca, no se pesa.** Se elige entre las opciones del plan, sin buscador de alimentos: apuntar tiene que costar un toque.
+17. **La dieta se marca; pesar es opcional.** Seguir el plan cuesta un toque. Solo si se come otra cosa se edita el plato.
 18. **Los macros son una estimación nuestra.** El plan original no los trae. Salen de etiquetas de producto y tablas de composición, y la app avisa de un margen del 10 %. Las legumbres son cocidas y 6–8 claras se cuentan como 7.
 19. **Cada día guarda la versión del plan y cada comida su tipo de día.** Al cambiar la dieta se añade otra versión en `PLANES`, sin tocar la anterior: así los días pasados no cambian de macros.
 20. **La sección Dieta sustituye a la tarjeta "Comidas del finde" de Inicio.** Lo apuntado allí (`ajustes/comida-<fecha>`) se conserva, sale en su día y va en la copia.
 21. **El plan 2 da unas 2.240 kcal todos los días** (desde el 25 de diciembre de 2026; el 1 daba 1.681 y 1.523). Gasto estimado de 2.700–2.900 kcal con Mifflin-St Jeor por 1,5–1,6, y un recorte cercano al 20 %, para perder 0,4–0,6 kg por semana con unos 2 g/kg de proteína. Es una estimación: se revisa con la tendencia de peso a las 3 semanas.
 22. **El fin de semana no lleva más comida.** Se pensó en añadirla, pero en las personas que mantienen el peso perdido comer igual toda la semana se asocia a mejores resultados (Gorin, 2004; Jorge, 2019). Lo que sí va en sábado o domingo es la comida libre.
 23. **"Todo guardado" es un icono, no un texto.** Una nube junto al menú. El texto solo aparece cuando hay algo que saber: sin conexión, sesión caducada o datos solo en este dispositivo.
-24. **Sin sesión solo se ve la pantalla de entrada.** Antes se podía usar la web sin cuenta y era fácil no saber si algo se estaba sincronizando. Lo que hubiera apuntado sin cuenta se conserva y se sube al entrar.
+24. **Sin sesión solo hay dos pestañas: Entrar y Biblioteca.** La biblioteca de ejercicios, sus fuentes y el test son públicos; lo personal y las series del plan, no. Antes se podía usar la web sin cuenta y era fácil no saber si algo se estaba sincronizando. Lo que hubiera apuntado sin cuenta se conserva y se sube al entrar.
 25. **Una sesión caducada no echa a nadie.** Puede pasar a mitad de un entreno y sin cobertura. Se avisa, se sigue apuntando en el dispositivo y se vuelve a entrar desde el menú.
 26. **La cuenta de demostración es una cuenta normal, no un administrador.** Se comparte con amigos para que prueben la app y no ve los datos de nadie más. `supabase/demo.sql` la devuelve a su estado inicial con datos inventados. La contraseña no se guarda en el repositorio.
+27. **Editar el plato, no empezar de cero.** "He comido otra cosa" parte de lo que pone el plan, porque casi siempre cambia solo una parte. Dentro, un único campo sirve para buscar un alimento o escribir varios.
+28. **El texto libre se entiende sin IA.** Es gratis, funciona sin conexión y no manda a nadie lo que se come. Lo que no reconoce lo dice; nunca lo adivina en silencio. La foto con IA se descartó por imprecisa.
+29. **Lo apuntado no cambia.** Los alimentos propios se copian enteros en cada registro. En `alimentos.js` no se renombran ni se borran id, y los valores de los alimentos del plan no se tocan.
+30. **Fuentes de los alimentos.** BEDCA (hay que citarla, y se cita en la app), etiquetas y valores de referencia para platos y procesados. `pruebas/plato.py` compara las calorías con las de BEDCA.
 
 ## Tropiezos que ya costaron tiempo
 

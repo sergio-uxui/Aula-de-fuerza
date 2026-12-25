@@ -66,11 +66,10 @@ var db={
 function again(){if(!document.hidden&&subs.length&&get(KS)&&Date.now()-lastPull>20000)pull();}
 document.addEventListener('visibilitychange',again);window.addEventListener('online',function(){lastPull=0;again();});
 /* ---- pantallas: la de entrada, y Menú > Tu cuenta ---- */
-var box,acc,note='',cad=false;
+var box,acc,note='',cad=false,antes='';
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});}
 function say(t){note=t;var m=document.getElementById('nb-msg');if(m)m.textContent=t;}
-function fuera(on){document.documentElement.classList.toggle('fuera',on);if(on)window.scrollTo(0,0);}
-/* sin sesión tapa toda la app. Con la sesión caducada no echa a nadie: se abre desde el menú y se puede cerrar */
+/* la pestaña Entrar, que se ve sin sesión. Con la sesión caducada no echa a nadie: se abre desde el menú y se puede dejar */
 function entrada(){
   var s=get(KS),n=window.REG?REG.pending():0,menu=document.getElementById('menu');if(menu&&menu.open)menu.close();note='';
   acc.innerHTML='<div class="ac"><img src="/icon-192.png" alt=""><h2 id="ac-t">Aula de fuerza</h2><p>'+(cad?'Tu sesión ha caducado. Entra otra vez para seguir sincronizando.':'Entra para ver tus entrenos, tu dieta y tu peso.')+'</p>'+
@@ -79,11 +78,11 @@ function entrada(){
     '<label for="nb-pass">Contraseña<span class="ac-pw"><input id="nb-pass" name="password" type="password" autocomplete="current-password" required><button type="button" id="nb-ver" aria-label="Mostrar contraseña">Mostrar</button></span></label>'+
     '<p id="nb-msg" role="status"></p><button class="btn pri" type="submit">Entrar</button></form>'+
     (cad?'<button class="link" type="button" id="nb-no">Ahora no</button>':'<p class="ac-pie">Solo pueden entrar las cuentas ya creadas. El registro está cerrado.</p>')+'</div>';
-  fuera(true);
 }
+function ve(){entrada();antes=AULA_IR('entrar');}
 function draw(){
   if(!box)return;var s=get(KS);
-  box.innerHTML='<h3>Tu cuenta</h3>'+(!s?'':cad?'<p>La sesión ha caducado. Lo que apuntes mientras tanto se guarda en este dispositivo.</p><div class="rg-acts"><button class="btn pri" id="nb-in" type="button">Entrar otra vez</button></div>':
+  box.innerHTML='<h3>Tu cuenta</h3>'+(!s?'<p>Entra para apuntar tus entrenos, tu dieta y tu peso, y verlos en cualquier dispositivo.</p><div class="rg-acts"><button class="btn pri" id="nb-in" type="button">Entrar</button></div>':cad?'<p>La sesión ha caducado. Lo que apuntes mientras tanto se guarda en este dispositivo.</p><div class="rg-acts"><button class="btn pri" id="nb-in" type="button">Entrar otra vez</button></div>':
     '<p>Has entrado como '+esc(s.email)+'. Tus registros se guardan en la nube y los verás en cualquier dispositivo donde entres.</p><div class="rg-acts"><button class="btn ghost" id="nb-out" type="button">Cerrar sesión</button></div>')+'<p id="nb-aviso" role="status">'+esc(note)+'</p>';
 }
 function avisa(t){note=t;draw();}
@@ -93,7 +92,7 @@ function login(e){
     return r.json().catch(function(){return {};}).then(function(j){
       if(!r.ok){say(r.status===400?'El correo o la contraseña no son correctos.':r.status===429?'Demasiados intentos. Espera un minuto.':'La nube no responde bien ahora mismo. Prueba más tarde.');b.disabled=false;return;}
       var same=old&&!old.link&&k&&k.uid===j.user.id;if(!same)put(KC,null);
-      keepSes(j,{link:!same});location.reload();});
+      keepSes(j,{link:!same});history.replaceState(null,'',location.pathname+(cad&&antes&&antes!=='entrar'?'#'+antes:''));location.reload();}); /* si había caducado, se sigue donde se estaba */
   }).catch(function(){say('No hay conexión con la nube. Prueba en un momento.');b.disabled=false;});
 }
 function logout(){
@@ -102,17 +101,17 @@ function logout(){
 }
 function mount(){
   var d=document.getElementById('m-cuenta');if(!d)return;box=document.createElement('div');box.className='rg-data';box.id='nube';d.append(box);
-  acc=document.createElement('section');acc.id='acceso';acc.setAttribute('aria-labelledby','ac-t');document.body.append(acc);
-  box.addEventListener('click',function(e){if(e.target.id==='nb-out')logout();else if(e.target.id==='nb-in')entrada();});
+  acc=document.getElementById('acceso');
+  box.addEventListener('click',function(e){if(e.target.id==='nb-out')logout();else if(e.target.id==='nb-in')ve();});
   acc.addEventListener('submit',login);
   acc.addEventListener('click',function(e){
-    if(e.target.id==='nb-no')fuera(false);
+    if(e.target.id==='nb-no')AULA_IR(antes&&antes!=='entrar'?antes:'inicio');
     else if(e.target.id==='nb-ver'){var i=acc.querySelector('#nb-pass'),v=i.type==='password';i.type=v?'text':'password';e.target.textContent=v?'Ocultar':'Mostrar';e.target.setAttribute('aria-label',(v?'Ocultar':'Mostrar')+' contraseña');}
   });
   draw();if(!get(KS))entrada();
   /* entrar o salir en otra pestaña vale también para esta */
   window.addEventListener('storage',function(e){if(e.key===KS&&!e.oldValue!==!e.newValue)location.reload();});
 }
-window.AULA_NUBE={use:function(){return Promise.resolve(get(KS)?db:null);},expired:function(){cad=true;draw();}};
+window.AULA_NUBE={use:function(){return Promise.resolve(get(KS)?db:null);},expired:function(){cad=true;draw();},puede:function(){return cad;}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();

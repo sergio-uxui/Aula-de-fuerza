@@ -81,7 +81,7 @@ def menu(pg, on=True):
 dentro_de_acceso = lambda pg: pg.is_visible("#acceso")
 
 
-def login(pg, pw="bien"):
+def login(pg, pw="bien", ir=True):
     if not dentro_de_acceso(pg):
         menu(pg)
         pg.tap("#nb-in")
@@ -89,6 +89,9 @@ def login(pg, pw="bien"):
     pg.fill("#nb-pass", pw)
     pg.tap("#nb-form [type=submit]")
     pg.wait_for_timeout(1500)
+    if ir and not dentro_de_acceso(pg):
+        pg.evaluate("location.hash='peso'")
+        pg.wait_for_timeout(100)
 
 
 LS = lambda pg: json.loads(pg.evaluate("localStorage['aula-fuerza-pend-v1']||'{}'"))
@@ -116,14 +119,37 @@ with sync_playwright() as p:
     DB["peso/2026-12-20"] = {"d": "2026-12-20", "kg": 82.9}
     A.goto(U + "#peso")
     A.wait_for_timeout(600)
-    ok("sin sesión solo se ve la entrada", dentro_de_acceso(A) and not A.is_visible("#v-peso") and not A.is_visible("#nav"))
+    ok("sin sesión solo se ve la entrada", dentro_de_acceso(A) and not A.is_visible("#v-peso"))
+    pest = lambda g: g.evaluate("[...document.querySelectorAll('.tab')].filter(b=>b.offsetWidth).map(b=>b.innerText.trim())")
+    ok("sin sesión hay dos pestañas", [x.lower() for x in pest(A)] == ["entrar", "biblioteca"], pest(A))
     ok("avisa de lo que hay sin subir", "3 cambios" in A.inner_text(".ac-pend"), A.inner_text(".ac-pend"))
     ok("abrir la entrada no pierde nada", LS(A) == loc)
     for modo in ("oscuro", "claro"):
         A.evaluate(f"document.documentElement.dataset.modo='{modo}'")
+        A.wait_for_timeout(300)
         A.screenshot(path=CAP / f"nb_entrada_{modo}.png")
         ok(f"contraste de la entrada ({modo})", not A.evaluate(CONTRASTE), A.evaluate(CONTRASTE))
     A.evaluate("delete document.documentElement.dataset.modo")
+    # la biblioteca es pública; lo demás no se alcanza ni con la dirección
+    A.tap("#t-biblioteca")
+    ok("la biblioteca es pública", A.is_visible("#v-biblioteca") and not dentro_de_acceso(A) and A.locator("#lib [data-lib]").count() + A.locator("#lib button").count() > 20)
+    A.screenshot(path=CAP / "nb_biblioteca.png")
+    A.locator("#lib button").first.click()
+    A.wait_for_timeout(400)
+    ok("se abre un ejercicio, sin las series del plan", A.is_visible("#v-ejercicio") and not A.is_visible("#planblk") and not A.is_visible("#logbox"))
+    A.screenshot(path=CAP / "nb_ejercicio.png")
+    A.tap("#backbtn")
+    A.wait_for_timeout(500)
+    ok("se vuelve a la biblioteca", A.is_visible("#v-biblioteca"))
+    for x in ("inicio", "entreno", "dieta", "peso", "rutinas"):
+        A.evaluate("h=>{location.hash=h}", x)
+        A.wait_for_timeout(100)
+        ok(f"#{x} lleva a entrar", dentro_de_acceso(A) and not A.is_visible(f'[data-view="{x}"]'))
+    A.tap("#t-biblioteca")
+    A.locator("#v-biblioteca .menubtn").click()
+    ok("menú sin sesión", A.is_visible("#nb-in") and not A.is_visible("#dl-btn") and A.is_visible("#modo"))
+    A.tap("#nb-in")
+    ok("el menú lleva a entrar", dentro_de_acceso(A) and not A.is_visible("#menu"))
     A.fill("#nb-pass", "x")
     A.tap("#nb-ver")
     ok("se puede ver la contraseña", A.get_attribute("#nb-pass", "type") == "text")
@@ -132,6 +158,7 @@ with sync_playwright() as p:
     ok("contraseña mala", "no son correctos" in A.inner_text("#nb-msg") and dentro_de_acceso(A))
     login(A)
     A.wait_for_timeout(800)
+    ok("con sesión vuelven las cinco pestañas", len(pest(A)) == 5 and "entrar" not in " ".join(pest(A)).lower(), pest(A))
     ok("sube lo local", set(DB) == set(loc) and not LS(A) and not dentro_de_acceso(A))
     ok("cuenta lo que ha subido", A.is_visible("#menu") and "2 registros" in A.inner_text("#nb-aviso"), A.inner_text("#nb-aviso"))
     ok("manda la nube en el choque", DB["peso/2026-12-20"]["kg"] == 82.9)
@@ -238,7 +265,7 @@ with sync_playwright() as p:
     ok("volver atrás no enseña la app", not A.is_visible("#v-inicio") and not A.is_visible("#v-peso"), A.url)
     A.goto(U)
     A.wait_for_timeout(400)
-    login(A)
+    login(A, ir=False)
     ok("al entrar se empieza en Inicio", A.is_visible("#v-inicio") and not A.is_visible("#menu"))
     ok("cuenta fuera de Peso", A.locator("#v-peso #nube").count() == 0 and A.locator("#menu #nube").count() == 1)
     # sin configurar: igual que hoy

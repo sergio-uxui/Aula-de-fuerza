@@ -37,7 +37,7 @@ Cinco secciones: inicio con el resumen y los avances, biblioteca de ejercicios c
 
 ## Dónde se guardan los datos
 
-En Supabase, si `public/config.js` tiene la dirección y la clave pública del proyecto y has iniciado sesión. Con Supabase configurado, sin sesión solo se ve la pantalla de entrada. La tabla y sus permisos están en `supabase/esquema.sql`. Para restaurar la cuenta de demostración, `supabase/demo.sql`. Sin conexión se guarda en el dispositivo y se envía después.
+En Supabase, si `public/config.js` tiene la dirección y la clave pública del proyecto y has iniciado sesión. Con Supabase configurado, sin sesión solo se ven la pantalla de entrada y la biblioteca de ejercicios. La tabla y sus permisos están en `supabase/esquema.sql`. Para restaurar la cuenta de demostración, `supabase/demo.sql`. Sin conexión se guarda en el dispositivo y se envía después.
 
 Sin configurar, no hay cuentas y se guarda solo en el propio dispositivo (`localStorage`). La clave pública puede estar en el repositorio; la secreta (`sb_secret_…`) y las copias en CSV, no.
 
@@ -53,6 +53,8 @@ Sin configurar, no hay cuentas y se guarda solo en el propio dispositivo (`local
 | `public/inicio.js` | Resumen: semana, fuerza, marcas, peso y plan |
 | `public/rutinas.js` | Crear, editar y elegir rutinas |
 | `public/dieta.js` | Plan de comidas, macros y seguimiento |
+| `public/plato.js` | Editor del plato: buscar, escribir lo comido y crear alimentos |
+| `public/alimentos.js` | Lista de alimentos con sus macros |
 | `public/nube.js` | Sesión y sincronización con Supabase |
 | `public/config.js` | Dirección y clave pública de Supabase |
 | `public/sw.js` | Uso sin conexión |

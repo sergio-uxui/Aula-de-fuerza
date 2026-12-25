@@ -31,6 +31,8 @@ Las palabras del proyecto, con un solo significado cada una. Se usan igual en la
 - **Opción de referencia.** La primera de cada grupo a elegir. Con ellas se calcula el objetivo del día y el resumen de la dieta.
 - **Comida libre.** Una por semana, en sábado o domingo. Cuenta como hecha, pero no suma macros y se descuenta del objetivo de ese día.
 - **Plan 1 y plan 2.** Versiones de la dieta. Cada día usa la que estaba en vigor.
+- **Distinta del plan.** Comida en la que se ha editado el plato. **Algo más:** lo que se come fuera de las cinco comidas; suma, pero no cuenta como comida hecha.
+- **Mis platos.** Combinaciones guardadas para repetirlas de un toque.
 - **Macros.** Gramos de proteína, hidratos y grasa. Las kcal salen de ellos: 4, 4 y 9 por gramo.
 
 ## Ver un ejercicio
@@ -43,5 +45,5 @@ Las palabras del proyecto, con un solo significado cada una. Se usan igual en la
 
 - **Pendiente.** Cambio guardado en el dispositivo que aún no ha llegado a la nube.
 - **Nube.** Supabase en la versión web; la base de datos de Claude en la versión de Claude. **No comparten datos.**
-- **Sesión abierta, cerrada o caducada.** Abierta: se ve la app. Cerrada: solo la pantalla de entrada. Caducada: se ve la app, pero no sincroniza hasta volver a entrar.
+- **Sesión abierta, cerrada o caducada.** Abierta: se ve la app. Cerrada: solo las pestañas Entrar y Biblioteca. Caducada: se ve la app, pero no sincroniza hasta volver a entrar.
 - **Copia.** El archivo CSV que se descarga desde el menú.
