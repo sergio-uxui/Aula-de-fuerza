@@ -115,7 +115,7 @@ function anadir(){
   var t=E.q.trim();
   if(!t){
     var r=recientes(),m=docs('plato'),pr=propios();
-    return (r.length?'<h4 class="pl-h">Recientes</h4>'+lista(r):'')+(m.length?'<h4 class="pl-h">Mis platos</h4><ul class="pl-ul">'+m.map(function(p){return '<li class="pl-li"><button class="pl-f" data-plm="'+p.id+'"><span><b>'+esc(p.n)+'</b><small>'+p.l.length+(p.l.length===1?' alimento':' alimentos')+' · '+f(kcal(macros(p.l)))+' kcal</small></span><span class="pl-mas" aria-hidden="true">+</span></button><button class="link" data-plb="'+p.id+'">'+(E.seg===p.id?'¿Seguro? Borrar':'Borrar')+'</button></li>';}).join('')+'</ul>':'')+
+    return (r.length?'<h4 class="pl-h">Recientes</h4>'+lista(r):'')+(m.length?'<h4 class="pl-h">Mis platos</h4><ul class="pl-ul">'+m.map(function(p){return '<li class="pl-li"><button class="pl-f" data-pmio="'+p.id+'"><span><b>'+esc(p.n)+'</b><small>'+p.l.length+(p.l.length===1?' alimento':' alimentos')+' · '+f(kcal(macros(p.l)))+' kcal</small></span><span class="pl-mas" aria-hidden="true">+</span></button><button class="link" data-plb="'+p.id+'">'+(E.seg===p.id?'¿Seguro? Borrar':'Borrar')+'</button></li>';}).join('')+'</ul>':'')+
       (pr.length?'<h4 class="pl-h">Creados por ti</h4>'+lista(pr):'')+
       '<h4 class="pl-h">Todos los alimentos</h4>'+lista(Object.keys(A).map(function(id){return {a:id};}).sort(function(a,b){return A[a.a][0].localeCompare(A[b.a][0],'es');}))+
       '<p class="in-s">Valores aproximados por 100 g. Fuentes: AESAN/BEDCA, Base de Datos Española de Composición de Alimentos v1.0, etiquetas de producto y valores de referencia.</p>';
@@ -123,7 +123,7 @@ function anadir(){
   if(E.p){
     return (E.p.no.length?'<div class="pl-no">'+E.p.no.map(function(n){return '<p>No conozco <b>'+esc(n)+'</b>. <button class="link" data-plcrear="'+esc(n.replace(/^[\d·]+\s*(?:g|gr|gramos|ml)?\s*(?:de )?/,''))+'">Crearlo</button></p>';}).join('')+'</div>':'')+
       (E.p.l.length?'<h4 class="pl-h">Esto es lo que he entendido</h4><ul class="pl-ul">'+E.p.l.map(function(o,k){
-        var s=o.c.length>1?'<select data-pls="'+k+'" aria-label="Alimento">'+o.c.map(function(c,j){return '<option value="'+j+'"'+(j===o.i?' selected':'')+'>'+esc(info(c).n)+'</option>';}).join('')+'</select>':'';return fila(item(o.c[o.i],o.g),k,s);}).join('')+'</ul>':'');
+        var s=o.c.length>1?'<select data-palt="'+k+'" aria-label="Alimento">'+o.c.map(function(c,j){return '<option value="'+j+'"'+(j===o.i?' selected':'')+'>'+esc(info(c).n)+'</option>';}).join('')+'</select>':'';return fila(item(o.c[o.i],o.g),k,s);}).join('')+'</ul>':'');
   }
   var b=busca(t).slice(0,20);
   return b.length?lista(b):'<p class="in-s">No está en la lista. '+(window.ESCANER?'Escanea su código de barras o créalo':'Puedes crearlo')+' con los datos de su etiqueta.</p><button class="btn ghost block" data-plcrear="'+esc(t)+'" style="margin-top:12px">Crear «'+esc(t)+'»</button>';
@@ -216,7 +216,7 @@ function arrastre(){
   function fin(){if(y===null)return;y=null;mo.style.transform='';if(d>90){E.v='mas';vuelve();}}
   mo.addEventListener('touchend',fin);mo.addEventListener('touchcancel',function(){d=0;fin();});
 }
-function caja(id,t){var d=document.createElement('dialog');d.className='sheet pl';d.id=id;d.setAttribute('aria-labelledby',t);document.body.append(d);escucha(d);return d;}
+function caja(id,t){var d=document.createElement('dialog');d.className='sheet hoja';d.id=id;d.setAttribute('aria-labelledby',t);document.body.append(d);escucha(d);return d;}
 function monta(){
   ed=caja('plato','pl-tit');mo=caja('anadir','mo-tit');arrastre();
   if(window.visualViewport){visualViewport.addEventListener('resize',alto);visualViewport.addEventListener('scroll',alto);}
@@ -244,7 +244,7 @@ function escucha(ed){
       E.l=E.l.slice(0,k).concat(y,E.l.slice(k)).filter(function(x){return y.indexOf(x)>-1||!va.some(function(z){return z.a===x.a;});});pinta();
       var s=ed.querySelector('[data-plw="'+k+'"]');if(s)s.focus({preventScroll:true});
     }
-    else if(t.hasAttribute('data-pls')){E.p.l[+t.getAttribute('data-pls')].i=+t.value;pinta();}
+    else if(t.hasAttribute('data-palt')){E.p.l[+t.getAttribute('data-palt')].i=+t.value;pinta();}
   });
   ed.addEventListener('submit',function(e){
     e.preventDefault();
@@ -269,7 +269,7 @@ function escucha(ed){
       var id=a('data-plf'),o=id.charAt(0)==='a'?{a:id.slice(2)}:propios().concat(recientes()).filter(function(y){return y.n===id.slice(2);})[0];
       if(o)mete(item(o,+a('data-g')));pinta();
     }
-    else if(h('data-plm')){x=docs('plato').filter(function(y){return y.id===a('data-plm');})[0];if(x)copia(x.l).forEach(mete);E.v='plato';marco();}
+    else if(h('data-pmio')){x=docs('plato').filter(function(y){return y.id===a('data-pmio');})[0];if(x)copia(x.l).forEach(mete);E.v='plato';marco();}
     else if(h('data-plb')){if(E.seg!==a('data-plb')){E.seg=a('data-plb');pinta();}else{E.seg='';K.put('ajustes/'+a('data-plb'),null);pinta();}}
     else if(h('data-plad')){var fuera=E.p.no;E.p.l.forEach(function(y){if(y.g>0)mete(item(y.c[y.i],y.g));});E.q='';E.p=null;E.v='plato';E.av=fuera.length?'No he añadido: '+esc(fuera.join(', '))+'.':'';marco();E.av='';}
     else if(h('data-plcrear')){E.c={n:a('data-plcrear')||(E.q&&!E.p&&!busca(E.q).length?E.q.trim():''),q:['','',''],u:''};E.c.n=E.c.n.charAt(0).toUpperCase()+E.c.n.slice(1);E.v='crear';marco();}

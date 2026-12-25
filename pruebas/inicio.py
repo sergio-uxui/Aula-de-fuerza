@@ -30,6 +30,9 @@ with sync_playwright() as p:
         pg.evaluate("o=>localStorage['aula-fuerza-pend-v1']=JSON.stringify(o)", data)
         pg.reload()
         pg.wait_for_timeout(300)
+        # un choque de nombres en el CSS estiró una vez "Tu semana" a toda la pantalla
+        alt = pg.evaluate("[...document.querySelectorAll('#in-home>*')].map(e=>[e.innerText.slice(0,18),e.offsetHeight]).filter(x=>x[1]>300)")
+        ok(f"ningún bloque es demasiado alto ({w} px)", not alt, alt)
         return pg
 
     T = lambda pg: pg.inner_text("#in-home").replace("\n", " ")

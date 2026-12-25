@@ -40,5 +40,6 @@ Qué se decidió y por qué, para no deshacerlo sin querer. Lo más reciente va 
 
 - **iPhone aleja toda la página si algo se sale por la derecha.** Pasó con el campo de fecha, que tiene un ancho mínimo propio. Lo vigila `pruebas/ancho.py`.
 - **Guardar justo al salir de un campo repinta la pantalla y se pierde el toque.** Por eso se espera 300 ms.
+- **Nombres de clase cortos que ya existían.** El editor del plato usó `.pl` y estiró los días de "Tu semana" en Inicio a la altura de la pantalla. Antes de estrenar una clase o un atributo `data-`, buscar si ya se usa. `pruebas/inicio.py` mide la altura de cada bloque.
 - **Las claves de `localStorage` no se renombran.** Son `aula-fuerza-v1`, `aula-fuerza-pend-v1`, `aula-fuerza-pend-v1-ui`, `aula-fuerza-nube-v1`, `aula-fuerza-sesion-v1` y `aula-fuerza-modo`. Cambiarlas dejaría sin datos a quien ya usa la app.
 - **Si cambia algo de `public/`, hay que subir el número `aula-vN` de `sw.js`.** Si se añade un archivo, también va en su lista.
