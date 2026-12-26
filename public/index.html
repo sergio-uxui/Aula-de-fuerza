@@ -221,7 +221,7 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
 .spec>b,.lead b,.plan b{display:block;font:600 18px/1.35 var(--f-body);color:var(--text)}
 .spec p,.lead p{margin:6px 0 0;font-size:15px;line-height:1.5;color:var(--mute)}
 .spec u{display:inline-block;margin-left:10px;padding:3px 8px;border:1px solid var(--mute);border-radius:6px;font-size:12px;font-weight:600;line-height:1.2;text-decoration:none;vertical-align:2px}
-.info button{scroll-margin-top:60svh}
+.info button{scroll-margin-top:44svh}
 @media (max-width:820px){
   .stage{display:block}
   .watch{display:contents}
@@ -230,12 +230,32 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
   .stuck .onair{opacity:1}
   .info{margin-top:12px}
   .logging #cv{height:clamp(136px,22svh,260px)}
+  /* al bajar, el reproductor se encoge: el muñeco manda y lo demás va más pequeño. --k va de 0 (entero) a 1 (encogido); ver encoge() */
+  #v-ejercicio{overflow-anchor:none}
+  .encoge .player{--v:calc(1 - var(--k))}
+  .encoge .player>*{position:absolute;overflow:hidden}
+  .encoge .player :is(.screen,.ctl){overflow:visible}
+  .encoge .player>.screen{z-index:1}
+  .encoge #cv,.logging.encoge #cv{height:100%}
+  .encoge .now{opacity:calc(1 - 2.2*var(--k))}
+  .encoge .ctl{margin:0;padding:calc(8px*var(--v)) 0 calc(2px*var(--v));gap:calc(12px + 4px*var(--v));border-top-color:color-mix(in srgb,var(--line) calc(100%*var(--v)),transparent)}
+  .encoge .play{position:relative;width:calc(38px + 14px*var(--v));height:calc(38px + 14px*var(--v))}
+  .encoge .play::after{content:"";position:absolute;inset:-5px} /* se ve pequeño, pero se toca igual de fácil */
+  .encoge .play svg{width:calc(20px + 6px*var(--v));height:calc(20px + 6px*var(--v))}
+  .encoge .curve{height:calc(26px*var(--v));margin-bottom:calc(-6px*var(--v));opacity:var(--v)}
+  .encoge .ends{height:calc(36px*var(--v));margin-top:calc(-10px*var(--v));opacity:calc(1 - 2*var(--k));overflow:hidden}
+  .encogido :is(.now,.ends){visibility:hidden}
+  .encoge :is(.mini-t,.mini-f){display:-webkit-box;opacity:calc((var(--k) - .55)*2.4)}
   /* con el teclado abierto casi no queda pantalla: el muñeco se aparta mientras se escribe */
   .typing .player{position:relative;top:0}
 }
 .exname{margin:0;font:800 clamp(34px,5vw,42px)/.95 var(--f-display);text-transform:uppercase}
 .plan{display:grid;gap:16px;margin:0;padding:0;list-style:none}
 .plan span{display:block;margin-bottom:4px;font-size:14px;color:var(--mute)}
+/* fase y consejo en pequeño, para cuando el reproductor está encogido */
+.mini-t,.mini-f{display:none;position:absolute;left:16px;margin:0;pointer-events:none;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.mini-t{right:16px;bottom:52px;font-size:14px;line-height:1.4}
+.mini-f{max-width:32%;margin-top:4px;color:var(--mute);font:600 12px/1.3 var(--f-body)}
 #cv{display:block;width:100%;height:clamp(170px,31svh,300px);touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #cv:active{cursor:grabbing}
 #cv:focus-visible{outline-offset:-3px}
@@ -326,7 +346,8 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
   <div class="stage">
     <div class="watch">
       <div class="player" id="player">
-        <div class="screen"><canvas id="cv" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="359" aria-label="Simulación del ejercicio"></canvas><button class="giro" id="giro" aria-label="Cambiar de vista"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="13" rx="9" ry="3.600"/><path d="M12 3.500v6.500"/><path d="M14.500 14.200l-2.300 2.400 2.300 2.400"/></svg><b id="giro-t"></b></button><p class="giro-ay" id="giro-ay" hidden>Arrastra para girar</p><p class="onair" aria-hidden="true"><b id="airname"></b></p></div>
+        <div class="screen"><canvas id="cv" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="359" aria-label="Simulación del ejercicio"></canvas><button class="giro" id="giro" aria-label="Cambiar de vista"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="13" rx="9" ry="3.600"/><path d="M12 3.500v6.500"/><path d="M14.500 14.200l-2.300 2.400 2.300 2.400"/></svg><b id="giro-t"></b></button><p class="giro-ay" id="giro-ay" hidden>Arrastra para girar</p><p class="mini-f" id="mini-f" aria-hidden="true"></p><p class="onair" aria-hidden="true"><b id="airname"></b></p></div>
+        <p class="mini-t" id="mini-t" aria-hidden="true"></p>
         <div class="now"><b id="phase"></b><p id="point"></p><div class="levrow"><div class="lev" id="lev"></div><button class="levbtn" id="levbtn">Ocultar palancas</button></div></div>
         <div class="ctl">
           <button class="play" id="play" aria-label="Pausar"></button>
@@ -1450,7 +1471,7 @@ function renderEx(){
   var flat=Math.max.apply(0,pts)-Math.min.apply(0,pts)<.08,near=pk/40,len=ex.st===0?1-near:near;
   $('#curvecap').innerHTML='<b>'+(flat?'Casi igual en todo el recorrido':ex.fin&&Math.abs(near-.5)>.16?ex.fin[near<.5?0:1]:len>.66?'Con el músculo estirado':len<.34?'Con el músculo contraído':'A mitad del recorrido')+'</b><p>Es el esfuerzo del '+lead.toLowerCase()+', la curva que ves sobre la barra de la animación.</p>';
   if(cam.ex!==ex.id){cam.ex=ex.id;frenar();cam.g=0;} /* cada ejercicio se abre desde donde mejor se ve */
-  sim.key='';rotulo();paint(true);
+  sim.key='';rotulo();paint(true);entero();encoge();
 }
 function renderUses(){
   var m=state.muscle,ex=curEx(),u=$('#uses');
@@ -1472,7 +1493,7 @@ function paint(force){
   var r=$('#rep');if(document.activeElement!==r||sim.play)r.value=Math.round(sim.t*1000);
   $('#fill').style.transform='scaleX('+sim.t.toFixed(4)+')';
   var zone=sim.t<.28?0:(sim.t>.72?2:1),ph=phaseName(ex),key=ph+zone;
-  if(force||key!==sim.key){sim.key=key;$('#phase').textContent=ph;$('#point').textContent=ex.pts[zone];r.setAttribute('aria-valuetext',ph);
+  if(force||key!==sim.key){sim.key=key;$('#phase').textContent=ph;$('#point').textContent=$('#mini-t').textContent=ex.pts[zone];$('#mini-f').textContent=ph.split(' · ')[0];r.setAttribute('aria-valuetext',ph);
     $$('.rail .pt').forEach(function(p,i){p.classList.toggle('on',i===zone);});$$('#ends button').forEach(function(b,i){if(i===zone)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});}
   if(force||(sim.tick++%4===0)){
     $('#lev').innerHTML=sim.lev?ex.j.map(function(j){return '<span><i style="background:'+SIM.C[j]+'"></i>'+SIM.JN[j].charAt(0).toUpperCase()+SIM.JN[j].slice(1)+': '+Math.round(D.arms[j])+' cm</span>';}).join(''):'';
@@ -1703,7 +1724,7 @@ function showTab(t){
   document.body.classList.toggle('t-det',t==='ejercicio');document.body.classList.toggle('t-sub',t==='rutina'||t==='rutinas');marks();
   if(t!=='test'&&game.view!=='home'){game.view='home';quiz=null;deck=null;}
   renderGame();closeSheet();ny=null;bar(false);
-  if(t==='ejercicio'){place();wake();}
+  if(t==='ejercicio'){place();entero();wake();}
   if(t==='biblioteca'&&libK!==libClave())renderLib(); /* si nada ha cambiado no se redibujan los muñecos: volver arranca sin tirón */
   REG.draw();stick();
 }
@@ -1849,6 +1870,25 @@ $('#rep').addEventListener('input',function(){cancelAnimationFrame(hop);if(sim.p
 var stk=false;
 function stick(){var p=$('#player'),on=state.tab==='ejercicio'&&innerWidth<=820&&$('.stage').getBoundingClientRect().top<p.getBoundingClientRect().top-1;if(on!==stk){stk=on;document.body.classList.toggle('stuck',on);}$('#fabs').classList.toggle('mini',window.scrollY>60||innerHeight<620);}
 window.addEventListener('scroll',stick,{passive:true});
+/* ---- el reproductor se encoge al bajar ----
+   Cede exactamente lo que se desplaza y devuelve ese hueco como margen: el contenido sube pegado a él y la página no cambia de alto. */
+var EN={k:0,m:null};
+function entero(){EN.k=0;EN.m=null;document.body.classList.remove('encoge','encogido');var P=$('#player');[P,$('.screen',P),$('.now',P),$('.ctl',P)].forEach(function(e){['left','top','width','height','marginBottom'].forEach(function(p){e.style[p]='';});});}
+function encoge(){
+  if(state.tab!=='ejercicio'||MOV.dedo.hay())return;
+  var P=$('#player'),S=$('.screen',P),N=$('.now',P),C=$('.ctl',P),B=document.body;
+  if(innerWidth>820||B.classList.contains('typing')){if(EN.k)entero();return;}
+  var y=-$('.stage').getBoundingClientRect().top;if(y<=0){if(EN.k){entero();if(!sim.play)paint();}return;}
+  if(!EN.m){var W=P.clientWidth,h=S.offsetHeight,n=N.offsetHeight,c=C.offsetHeight,a=Math.min(h,Math.round(Math.max(136,Math.min(200,innerHeight*.22))));if(!h)return;
+    EN.m={de:h+n+c,a:a+98,r:[[S,[0,0,W,h],[0,0,W,a]],[N,[0,h,W,n],[0,a,W,46]],[C,[16,h+n,W-32,c],[16,a+50,W-32,44]]]};}
+  var m=EN.m,k=Math.min(1,y/(m.de-m.a));if(k===EN.k)return;EN.k=k;
+  B.classList.add('encoge');B.classList.toggle('encogido',k>.5);P.style.setProperty('--k',k.toFixed(4));
+  m.r.forEach(function(e){['left','top','width','height'].forEach(function(p,i){e[0].style[p]=(e[1][i]+(e[2][i]-e[1][i])*k).toFixed(2)+'px';});});
+  var o=$('.onair',P);$('#mini-f').style.top=o.offsetTop+o.offsetHeight+'px';
+  var h2=m.de-(m.de-m.a)*k;P.style.height=h2.toFixed(2)+'px';P.style.marginBottom=(m.de-h2).toFixed(2)+'px';
+  if(!sim.play)paint();
+}
+window.addEventListener('scroll',encoge,{passive:true});
 /* la barra de secciones se esconde al bajar y vuelve al subir; el rebote del final de página en iPhone no cuenta */
 var ny=null;
 function bar(hide){document.body.classList.toggle('nonav',hide);}
@@ -1860,7 +1900,7 @@ window.addEventListener('scroll',function(){
 },{passive:true});
 $('#nav').addEventListener('focusin',function(){bar(false);});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)wake();});
-var lw=innerWidth;window.addEventListener('resize',function(){paint(true);stick();if(innerWidth!==lw){ny=null;bar(false);if(state.tab==='biblioteca')thumbs();}lw=innerWidth;});
+var lw=innerWidth;window.addEventListener('resize',function(){if(state.tab==='ejercicio'){entero();encoge();}paint(true);stick();if(innerWidth!==lw){ny=null;bar(false);if(state.tab==='biblioteca')thumbs();}lw=innerWidth;});
 $('#lib-q').addEventListener('input',renderLib);
 /* con la tecla Buscar se cierra el teclado y se ven los resultados */
 $('#lib-q').addEventListener('keydown',function(e){if(e.key==='Enter')this.blur();});

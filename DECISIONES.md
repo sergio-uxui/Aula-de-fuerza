@@ -45,12 +45,14 @@ Qué se decidió y por qué, para no deshacerlo sin querer. Lo más reciente va 
 41. **El buscador de la Biblioteca dice qué ha encontrado y por qué.** Distingue "trabajan el glúteo" de "llevan «remo» en el nombre", porque no es lo mismo: *Jalón al pecho* no trabaja el pecho. Entiende plurales y nombres de gimnasio (pecho, espalda, gemelos…), y pone en cada tarjeta el músculo buscado el primero.
 42. **El grupo Core tiene seis ejercicios, uno por cada cosa que hace el core.** Doblar el tronco (encogimiento en polea, rodillas colgado, inverso inclinado), impedir que se arquee (rueda), que se incline (plancha lateral) y que gire (Pallof). Se eligieron por actividad medida (Escamilla 2006 y 2016) y por ser fáciles de progresar. No están en ninguna rutina. El press Pallof apenas tiene estudios, y su ficha lo dice. La plancha frontal quedó fuera: activa menos la parte alta del recto que un encogimiento y es difícil de progresar con peso.
 43. **La columna del muñeco se dobla por un punto, `co`.** Solo en las posturas que lo dan; en las demás el tronco sigue recto y nada cambió. La plancha lateral se monta de pie y luego se tumba. Los pesos de músculo del core son estimaciones, como en el resto.
+44. **Al bajar en un ejercicio, el reproductor se encoge.** Pasa del 48 % al 33 % de la pantalla. El muñeco conserva su tamaño al apuntar series; se reducen el consejo, el play y la barra, y se ocultan la curva y los centímetros de palanca, que vuelven al subir. Sigue al dedo, sin saltos. Se descartaron los controles sobre la imagen (24 %) y las dos columnas (18 %).
 
 ## Tropiezos que ya costaron tiempo
 
 - **iPhone aleja toda la página si algo se sale por la derecha.** Pasó con el campo de fecha, que tiene un ancho mínimo propio. Lo vigila `pruebas/ancho.py`.
 - **Guardar justo al salir de un campo repinta la pantalla y se pierde el toque.** Por eso se espera 300 ms.
 - **Nombres de clase cortos que ya existían.** El editor del plato usó `.pl` y estiró los días de "Tu semana" en Inicio a la altura de la pantalla. Antes de estrenar una clase o un atributo `data-`, buscar si ya se usa. `pruebas/inicio.py` mide la altura de cada bloque.
+- **Si algo pegado arriba cambia de alto al desplazar, el navegador recoloca la página y deshace el cambio.** Por eso `#v-ejercicio` lleva `overflow-anchor:none` y el hueco se devuelve como margen.
 - **Las pruebas no tienen tarjeta gráfica.** El 3D va lento ahí y altera los gestos. `comun.py` sirve la app con el muñeco plano; `giro.py` prueba el 3D de verdad.
 - **Lo que va fijo a la ventana se descoloca dentro de una pantalla que se mueve.** Un `transform` cambia de quién depende `position:fixed`. Los botones flotantes de dentro se esconden mientras dura y aparecen al acabar.
 - **Al volver atrás, el navegador mueve la página antes que la app.** Por eso `scrollRestoration` está en manual y la altura la guarda `scr`.
