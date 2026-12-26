@@ -28,6 +28,12 @@ with sync_playwright() as p:
     vis = pg.evaluate("[...document.querySelectorAll('.fila summary')].filter(x=>x.offsetHeight).map(x=>x.textContent)")
     ok("sin lo de la rutina", vis == ["Dónde cuesta más", "Músculos que trabajan", "Para saber más"], vis)
     pg.locator(".fila summary", has_text="Músculos que trabajan").click()
+    # las barras dicen cuánto es lo que enseñan
+    r = pg.evaluate("""()=>{const mal=[],set=v=>{const r=document.querySelector('#rep');r.value=v;r.dispatchEvent(new Event('input',{bubbles:true}));};let topes=0;
+      for(let v=0;v<=1000;v+=25){set(v);document.querySelectorAll('.mbar').forEach(b=>{const n=parseInt(b.querySelector('.mb-v').textContent),x=new DOMMatrix(getComputedStyle(b.querySelector('i')).transform).a*100;
+        if(!(n>=0&&n<=100)||n%5||Math.abs(n-x)>2.6)mal.push([v,n,x]);if(n===100)topes++;});}return {mal,topes,n:document.querySelectorAll('.mbar').length}}""")
+    ok("el porcentaje cuadra con la barra y va de 5 en 5", not r["mal"] and r["n"] > 0, r["mal"][:3])
+    ok("cada músculo dice su papel y su punto más duro", pg.evaluate("[...document.querySelectorAll('.mbar small')].every(x=>/^(Principal|Secundario|Apoyo) · (lo más duro: .+|igual en todo el recorrido)$/.test(x.textContent))"))
     pg.locator(".mbar").first.click()
     otro = pg.locator("#uses button").first
     nombre = otro.inner_text()

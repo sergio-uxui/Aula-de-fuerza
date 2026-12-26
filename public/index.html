@@ -302,9 +302,13 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
 .lev{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .lev i{display:inline-block;width:14px;height:3px;margin-right:6px;border-radius:2px;vertical-align:3px}
 .levbtn{flex:0 0 auto;margin-left:auto;min-height:44px;padding:0;border:0;background:none;color:var(--mute);font:500 13px/1 var(--f-body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-.mbar{display:grid;grid-template-columns:minmax(0,1fr) 42%;gap:16px;align-items:center;width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--text);font:500 16px/1.25 var(--f-body);text-align:left;cursor:pointer}
-.mbar[aria-pressed="true"]{color:var(--acc-t)}
-.mbar .t{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.model a{color:inherit;text-underline-offset:3px}
+.mb-ley{margin:0 0 10px;font-size:15px;line-height:1.5;color:var(--mute)}
+.mbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:baseline;width:100%;padding:12px 0;border:0;background:none;color:var(--text);font:500 16px/1.25 var(--f-body);text-align:left;cursor:pointer}
+.mbar[aria-pressed="true"] .mb-n{color:var(--acc-t)}
+.mbar .mb-v{font-weight:600;font-variant-numeric:tabular-nums}
+.mbar .t{grid-column:1/-1;height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.mbar small{grid-column:1/-1;font-size:14px;line-height:1.3;color:var(--mute)}
 .mbar .t i{display:block;height:100%;width:100%;border-radius:inherit;background:var(--acc);transform-origin:0 50%}
 .uses{margin:12px 0 0;font-size:14px;line-height:1.5;color:var(--mute)}
 .uses button{min-height:40px;margin:8px 8px 0 0;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);font:500 14px/1 var(--f-body);cursor:pointer}
@@ -371,9 +375,9 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
       <div class="ficha">
         <details class="fila" id="specblk"><summary>En este entreno</summary><div class="spec" id="exspec"></div></details>
         <details class="fila"><summary>Dónde cuesta más</summary><div class="lead" id="curvecap"></div></details>
-        <details class="fila"><summary>Músculos que trabajan</summary><div><div id="bars"></div><div class="uses" id="uses"></div>
+        <details class="fila"><summary>Músculos que trabajan</summary><div><p class="mb-ley">Esfuerzo de cada músculo en este instante. El 100 % es su momento más duro en este ejercicio.</p><div id="bars"></div><div class="uses" id="uses"></div>
           <figure class="fig"><svg id="bodysvg" viewBox="0 0 400 418" role="img" aria-label="Figura humana de frente y de espalda"></svg></figure>
-          <p class="model"><b>Cálculo.</b> Las barras son una estimación: salen de la palanca de cada articulación en un muñeco de proporciones medias, no de mediciones en tu cuerpo. Sirven para ver en qué punto cuesta más y cómo cambia al mover los pies o el tronco, no para comparar ejercicios entre sí. Los consejos sin enlace son técnica habitual de sala.</p></div></details>
+          <p class="model"><b>Cálculo.</b> Es una estimación: sale de la palanca de cada articulación en un muñeco de proporciones medias, no de medir tu cuerpo. Sirve para ver en qué punto cuesta más y cómo cambia al mover los pies o el tronco. No compares porcentajes entre músculos ni entre ejercicios. Tampoco es el porcentaje de activación de los estudios: ese se mide con electrodos en cada persona y <a href="https://link.springer.com/article/10.1007/s40279-021-01619-2" target="_blank" rel="noopener noreferrer">no está demostrado que prediga cuánto crece el músculo</a>. Los consejos sin enlace son técnica habitual de sala.</p></div></details>
         <details class="fila" id="evo"><summary>Evolución e historial</summary><div class="rg-prog"><div class="chips" id="evo-met" role="group" aria-label="Qué medir"></div><div class="rg-scope"></div><div class="plot"></div><div class="rg-hist"></div></div></details>
         <details class="fila"><summary>Para saber más</summary><div class="evid" id="evid"></div></details>
       </div>
@@ -1459,8 +1463,14 @@ function renderEx(){
   var fi=ex.fin||(ex.st===0?['Estirado','Contraído']:['Contraído','Estirado']);$('#ends').firstChild.textContent=fi[0];$('#ends').lastChild.textContent=fi[1];
   $('#cv').setAttribute('aria-label','Muñeco haciendo '+ex.n+'. Músculos: '+ex.mu.map(function(m){return m[0];}).join(', ')+'.');
   $('#levbtn').textContent=sim.lev?'Ocultar palancas':'Mostrar palancas';
-  $('#bars').innerHTML=ex.mu.map(function(m){return '<button class="mbar" data-mus="'+m[0]+'" aria-pressed="'+(m[0]===state.muscle)+'"><span>'+m[0]+'</span><span class="t"><i></i></span></button>';}).join('');
-  sim.bars=$$('#bars .mbar i');
+  /* 100 % = el momento más duro de ese músculo en este ejercicio, con la variante que más le pida */
+  sim.top=ex.mu.map(function(m){var x=.001;(ex.vars||[['']]).forEach(function(w){for(var i=0;i<=40;i++)x=Math.max(x,SIM.demand(ex,i/40,w[0]).mus[m[0]]);});return x;});
+  $('#bars').innerHTML=ex.mu.map(function(m,n){
+    var a=0,b=9,at=0;for(var i=0;i<=40;i++){var y=SIM.demand(ex,i/40,v).mus[m[0]];if(y>a+.002){a=y;at=i/40;}b=Math.min(b,y);}
+    var rol=sim.top[n]>=.75?'Principal':sim.top[n]>=.45?'Secundario':'Apoyo',
+      donde=b/a>.88?'igual en todo el recorrido':'lo más duro: '+(at<=.2?fi[0].toLowerCase():at>=.8?fi[1].toLowerCase():'a mitad');
+    return '<button class="mbar" data-mus="'+m[0]+'" aria-pressed="'+(m[0]===state.muscle)+'"><span class="mb-n">'+m[0]+'</span><span class="mb-v"></span><span class="t"><i></i></span><small>'+rol+' · '+donde+'</small></button>';}).join('');
+  sim.bars=$$('#bars .mbar i');sim.nums=$$('#bars .mb-v');
   renderUses();
   var lead=ex.mu[0][0],top=0,pts=[],i,pk=0,pv=0;
   for(i=0;i<=20;i++){var mm=SIM.demand(ex,i/20,v).mus;for(var k in mm)if(mm[k]>top+.02){top=mm[k];lead=k;}}
@@ -1487,7 +1497,8 @@ function phaseName(ex){
 function paint(force){
   if(state.tab!=='ejercicio')return;
   var ex=curEx(),v=curVar(ex),D=SIM.draw($('#cv'),ex,sim.t,v,{lev:sim.lev,sel:state.muscle,giro:cam.g});sim.D=D;
-  ex.mu.forEach(function(m,i){sim.bars[i].style.transform='scaleX('+D.mus[m[0]].toFixed(3)+')';});
+  /* de 5 en 5: es una estimación, y así el número se puede leer mientras se mueve */
+  ex.mu.forEach(function(m,i){var q=Math.min(1,D.mus[m[0]]/sim.top[i]),n=Math.round(q*20)*5+' %';sim.bars[i].style.transform='scaleX('+q.toFixed(3)+')';if(sim.nums[i].textContent!==n)sim.nums[i].textContent=n;});
   var h=$('#head');if(h){h.setAttribute('x1',sim.t*100);h.setAttribute('x2',sim.t*100);}
   var r=$('#rep');if(document.activeElement!==r||sim.play)r.value=Math.round(sim.t*1000);
   $('#fill').style.transform='scaleX('+sim.t.toFixed(4)+')';
