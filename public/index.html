@@ -1242,7 +1242,7 @@ var S=[
   ['Fisiología articular, tomo 3: tronco y raquis','Adalbert Kapandji','https://elsolucionario.net/fisiologia-articular-dibujos-comentados-de-mecanica-humana-tomo-3-a-1-kapandji-6ta-edicion/',0]]}
 ];
 
-S[0].items.push(['Maeo et al. 2021: curl femoral sentado y tumbado','Med Sci Sports Exerc','https://pmc.ncbi.nlm.nih.gov/articles/PMC7969179',1],['Maeo et al. 2023: tríceps por encima de la cabeza','Eur J Sport Sci',EVID.tri[1],0],['Larsen et al. 2025: extensión de rodilla reclinada','J Sports Sci',EVID.rf[1],0],['Kinoshita et al. 2023: gemelo de pie y sentado','Front Physiol',EVID.calf[1],1],['Técnica para hipertrofia, revisión','Androulakis Korakakis et al.',EVID.tec[1],1],['Wolf et al. 2025: parciales en estiramiento','PeerJ',EVID.lp[1],1]);
+S[0].items.push(['Maeo et al. 2021: curl femoral sentado y tumbado','Med Sci Sports Exerc','https://pmc.ncbi.nlm.nih.gov/articles/PMC7969179',1],['Maeo et al. 2023: tríceps por encima de la cabeza','Eur J Sport Sci',EVID.tri[1],0],['Larsen et al. 2025: extensión de rodilla reclinada','J Sports Sci',EVID.rf[1],0],['Kinoshita et al. 2023: gemelo de pie y sentado','Front Physiol',EVID.calf[1],1],['Escamilla et al. 2006: rueda, rodillas colgado y encogimiento inverso','Phys Ther',EVID.core[1],0],['Escamilla et al. 2006: deslizamientos y encogimientos','J Orthop Sports Phys Ther',EVID.core2[1],0],['Escamilla et al. 2016: planchas frente a encogimientos','PMC',EVID.core3[1],1],['Oliva-Lozano y Muyor 2020: revisión de ejercicios de core','Int J Environ Res Public Health',EVID.core4[1],1],['Técnica para hipertrofia, revisión','Androulakis Korakakis et al.',EVID.tec[1],1],['Wolf et al. 2025: parciales en estiramiento','PeerJ',EVID.lp[1],1]);
 
 /* ---------- ESTADO ---------- */
 var KEY='aula-fuerza-v1';
@@ -1387,7 +1387,7 @@ function plain(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036
 var libK='',libM='';function libClave(){return [state.lday,$('#lib-q').value,JSON.stringify(state.vr),document.documentElement.getAttribute('data-modo'),innerWidth].join('|');}
 /* buscar: por nombre, por músculo o por como se le llama en el gimnasio */
 var ALIAS={pecho:['el pecho','Pectoral mayor'],espalda:['la espalda','Dorsal ancho','Redondo mayor','Romboides'],hombro:['el hombro','Deltoides anterior','Deltoides lateral','Deltoides posterior'],
-  gemelo:['los gemelos','Gastrocnemio','Sóleo'],pantorrilla:['la pantorrilla','Gastrocnemio','Sóleo'],femoral:['los femorales','Isquiotibiales'],lumbar:['la zona lumbar','Erectores espinales'],abdomen:['el abdomen','Abdominales','Oblicuos'],culo:['el glúteo','Glúteo mayor']},
+  gemelo:['los gemelos','Gastrocnemio','Sóleo'],pantorrilla:['la pantorrilla','Gastrocnemio','Sóleo'],femoral:['los femorales','Isquiotibiales'],lumbar:['la zona lumbar','Erectores espinales'],abdomen:['el abdomen','Abdominales','Oblicuos'],core:['el core','Abdominales','Oblicuos'],culo:['el glúteo','Glúteo mayor']},
   MUSC=[];EX.forEach(function(e){e.mu.forEach(function(m){if(MUSC.indexOf(m[0])<0)MUSC.push(m[0]);});});
 function busca(t){
   var q=plain(t),r={q:q,m:[],di:''};if(!q)return r;
@@ -1418,6 +1418,8 @@ function renderLib(){
   function mus(e){var a=e.mu.map(function(m){return m[0];}),s=b.q?a.filter(function(m){return b.m.indexOf(m)>-1;}):[];return s.concat(a.filter(function(m){return s.indexOf(m)<0;})).slice(0,Math.max(2,s.length)).map(function(m){return s.indexOf(m)>-1?'<mark>'+m+'</mark>':m;}).join(', ');}
   /* los que solo coinciden en el nombre van al final: no trabajan lo que se busca */
   var hay=b.q&&V.some(b.por),G=Object.keys(DAYS).map(function(k){return [DAYS[k],V.filter(function(e){return e.d===k&&(!hay||b.por(e));})];});
+  /* delante, los grupos donde es el músculo principal */
+  if(hay)G=G.map(function(g,i){return [g[1].some(function(e){return b.m.indexOf(e.mu[0][0])>-1;})?0:1,i,g];}).sort(function(x,y){return x[0]-y[0]||x[1]-y[1];}).map(function(x){return x[2];});
   if(hay)G.push(['Solo en el nombre',V.filter(function(e){return !b.por(e);})]);
   $('#lib').innerHTML=G.map(function(g){
     var L=g[1];
@@ -1434,7 +1436,7 @@ function renderEx(){
   $('#vars').innerHTML=(ex.vars||[]).map(function(x){return '<button class="chip" data-var="'+x[0]+'" aria-pressed="'+(x[0]===v)+'">'+x[1]+'</button>';}).join('');
   $('#cues').innerHTML=ex.cues.map(function(c){return '<li>'+c+'</li>';}).join('')+'<li class="bad"><b>Evita:</b> '+ex.bad.charAt(0).toLowerCase()+ex.bad.slice(1)+'</li>';
   $('#evid').innerHTML=ex.ev.map(function(k){return '<a href="'+EVID[k][1]+'" target="_blank" rel="noopener noreferrer">'+EVID[k][0]+'</a>';}).join('');
-  $('#ends').firstChild.textContent=ex.st===0?'Estirado':'Contraído';$('#ends').lastChild.textContent=ex.st===0?'Contraído':'Estirado';
+  var fi=ex.fin||(ex.st===0?['Estirado','Contraído']:['Contraído','Estirado']);$('#ends').firstChild.textContent=fi[0];$('#ends').lastChild.textContent=fi[1];
   $('#cv').setAttribute('aria-label','Muñeco haciendo '+ex.n+'. Músculos: '+ex.mu.map(function(m){return m[0];}).join(', ')+'.');
   $('#levbtn').textContent=sim.lev?'Ocultar palancas':'Mostrar palancas';
   $('#bars').innerHTML=ex.mu.map(function(m){return '<button class="mbar" data-mus="'+m[0]+'" aria-pressed="'+(m[0]===state.muscle)+'"><span>'+m[0]+'</span><span class="t"><i></i></span></button>';}).join('');
@@ -1446,7 +1448,7 @@ function renderEx(){
   var d=pts.map(function(y,i){return (i?'L':'M')+(i*2.5)+','+(29-y*27).toFixed(2);}).join('');
   $('#curve').innerHTML='<path class="a" d="'+d+'L100,30L0,30Z"/><path class="l" d="'+d+'"/><line class="h" id="head" x1="0" x2="0" y1="0" y2="30"/>';
   var flat=Math.max.apply(0,pts)-Math.min.apply(0,pts)<.08,near=pk/40,len=ex.st===0?1-near:near;
-  $('#curvecap').innerHTML='<b>'+(flat?'Casi igual en todo el recorrido':len>.66?'Con el músculo estirado':len<.34?'Con el músculo contraído':'A mitad del recorrido')+'</b><p>Es el esfuerzo del '+lead.toLowerCase()+', la curva que ves sobre la barra de la animación.</p>';
+  $('#curvecap').innerHTML='<b>'+(flat?'Casi igual en todo el recorrido':ex.fin&&Math.abs(near-.5)>.16?ex.fin[near<.5?0:1]:len>.66?'Con el músculo estirado':len<.34?'Con el músculo contraído':'A mitad del recorrido')+'</b><p>Es el esfuerzo del '+lead.toLowerCase()+', la curva que ves sobre la barra de la animación.</p>';
   if(cam.ex!==ex.id){cam.ex=ex.id;frenar();cam.g=0;} /* cada ejercicio se abre desde donde mejor se ve */
   sim.key='';rotulo();paint(true);
 }
@@ -1457,8 +1459,9 @@ function renderUses(){
   u.innerHTML=o.length?m+' también trabaja en:<br>'+o.map(function(e){return '<button data-ex="'+e.id+'" data-keep="1">'+e.n+'</button>';}).join(''):m+' no aparece en más ejercicios de tu rutina.';
 }
 function phaseName(ex){
-  var ed=sim.play?.03:.28;if(sim.t<ed||sim.t>1-ed)return (sim.t<.5)===(ex.st===0)?'Punto de estiramiento':'Punto de contracción';
+  var ed=sim.play?.03:.28;if(sim.t<ed||sim.t>1-ed)return ex.fin?ex.fin[sim.t<.5?0:1]:(sim.t<.5)===(ex.st===0)?'Punto de estiramiento':'Punto de contracción';
   if(!sim.play)return 'A mitad del recorrido';
+  if(ex.fase)return ex.fase[sim.dir>0?0:1];
   return (sim.dir>0)===(ex.up===1)?'Concéntrica · sube la carga':'Excéntrica · frena la carga';
 }
 function paint(force){

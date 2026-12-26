@@ -121,6 +121,31 @@ function pushdown(t){var p=arm(stand(10,{x:-10}),-84,L(58,-80,t));p.load={p:p.ha
 function katana(t){var p=seat(92);arm(p,L(98,92,t),L(236,96,t));p.load={p:p.ha,d:DOWN};p.seat=1;p.eq=[['db',p.ha[0],p.ha[1]]];return p;}
 function french(t){var hi=[24,50],p={hi:hi,sh:go(hi,180,TO),an:[66,8]};p.kn=ik(hi,p.an,TH,SH,1);arm(p,L(112,104,t),L(208,104,t));p.load={p:p.ha,d:DOWN};p.back=1;p.eq=[['db',p.ha[0],p.ha[1]]];return p;}
 
+/* ---- core: el tronco se dobla por co, a la altura de la cintura; de ahí sale la palanca de la columna ---- */
+function dobla(p,abajo,arriba){p.co=go(p.hi,abajo,23);p.sh=go(p.co,arriba,27);return p;}
+function peso(p){return mix(mix(p.hi,p.kn,.43),mix(p.kn,p.an,.6),.38);} /* centro de masas aproximado de las piernas */
+function crunchcable(t){
+  var a=L(66,-4,t),p=dobla({hi:[-20,49],kn:[-6,7],an:[-46,7],toe:200},L(80,58,t),a);reach(p,go(go(p.sh,a,19),a-90,9),-1);
+  p.load={p:p.ha,d:to(p.ha,[60,192])};p.eq=[['cable',p.ha[0],p.ha[1],60,192]];return p;
+}
+function rollout(t){
+  var kn=[-52,7],p=dobla({kn:kn,an:[-92,7],toe:200,hi:go(kn,L(82,38,t),TH)},L(20,2,t),L(-4,-14,t)),y=12,dy=p.sh[1]-y,r=L(54,55.5,t);
+  reach(p,[p.sh[0]+Math.sqrt(Math.max(0,r*r-dy*dy)),y],1);p.headUp=L(0,10,t);p.load={p:p.ha,d:UP};p.eq=[['rueda',p.ha[0],p.ha[1],11]];return p;
+}
+function colgado(t){
+  var h=[12,186],sh=[7,131.5],p={sh:sh,co:go(sh,L(268,262,t),27)};p.hi=go(p.co,L(268,304,t),23);reach(p,h,-1);
+  p.kn=go(p.hi,L(-86,38,t),TH);p.an=go(p.kn,L(-96,-70,t),SH);p.toe=L(-70,-30,t);p.lift=1;p.load={p:peso(p),d:DOWN};p.eq=[['grip',h[0],h[1]]];return p;
+}
+function inverso(t){
+  var sh=[-34,86],p={sh:sh,co:go(sh,-30,27)};p.hi=go(p.co,L(-30,22,t),23);p.kn=go(p.hi,L(34,128,t),TH);p.an=go(p.kn,L(-52,34,t),SH);p.toe=L(20,100,t);
+  reach(p,go(go(sh,150,27),60,-7),-1);p.load={p:peso(p),d:DOWN};var n=[-.5*14.5,-.866*14.5],a=go(sh,150,40),b=go(sh,-30,60);
+  p.eq=[['banco',a[0]+n[0],a[1]+n[1],b[0]+n[0],b[1]+n[1]]];return p;
+}
+/* la carga tira de lado: la palanca es lo lejos que están las manos del cuerpo */
+function pallof(t){var p=stand(3,{x:-8});p.co=mix(p.hi,p.sh,.46);reach(p,off(p.sh,L(17,53,t),L(-20,-15,t)),-1);p.lado=1;p.load={p:p.ha,d:DOWN};p.arms={spine:p.ha[0]-p.co[0]};return p;}
+/* de lado y apoyado en un codo; h es la altura de la cadera */
+function planchalat(t){var h=L(22,38,t);return {tumba:1,h:h,arms:{spine:L(38,41,t)}};}
+
 /* vistas especiales: frontal (F) y desde arriba (T): devuelven un ángulo y las palancas ya resueltas */
 function latDb(t){var a=L(8,86,t);return {a:a,db:1,arms:{shoulder:55*Math.sin(a*R)}};}
 function latMq(t){var a=L(8,86,t);return {a:a,pad:1,arms:{shoulder:29}};}
@@ -137,6 +162,13 @@ window.EVID={
  rf:['Larsen et al. 2025: extensión de rodilla reclinada','https://pubmed.ncbi.nlm.nih.gov/39699974/'],
  calf:['Kinoshita et al. 2023: gemelo de pie y sentado','https://pmc.ncbi.nlm.nih.gov/articles/PMC10753835'],
  tec:['Revisión de técnica para hipertrofia (2024)','https://pmc.ncbi.nlm.nih.gov/articles/PMC10801605/'],
+ core:['Escamilla et al. 2006: rueda, rodillas colgado y encogimiento inverso','https://pubmed.ncbi.nlm.nih.gov/16649890/'],
+ core2:['Escamilla et al. 2006: deslizamientos frente a encogimientos','https://pubmed.ncbi.nlm.nih.gov/16494072/'],
+ core3:['Escamilla et al. 2016: planchas frente a encogimientos','https://pmc.ncbi.nlm.nih.gov/articles/PMC4922527'],
+ core4:['Oliva-Lozano y Muyor 2020: revisión de 67 estudios de core','https://pmc.ncbi.nlm.nih.gov/articles/PMC7345922'],
+ core5:['Encogimiento con distintas cargas (2009)','https://pubmed.ncbi.nlm.nih.gov/19376473/'],
+ core6:['Press Pallof: estudio piloto con cuatro personas','https://digitalcommons.wku.edu/ijesab/vol8/iss9/12'],
+ core7:['Ecografía del recto abdominal por zonas (2023)','https://pmc.ncbi.nlm.nih.gov/articles/PMC10824285/'],
  lp:['Wolf et al. 2025: parciales en estiramiento','https://peerj.com/articles/18904']
 };
 
@@ -304,6 +336,34 @@ window.EX=[
  mu:[['Tríceps braquial','elbow',.7,.25],['Antebrazos','elbow',0,.25]],
  pts:['Mancuernas a los lados de la cabeza, o un poco por detrás.','Extiende sin mover los codos.','Brazo recto, algo inclinado hacia atrás para no perder tensión.'],
  cues:['Inclina los brazos hacia la cabeza: más estiramiento y tensión arriba.','Codos a la anchura de los hombros.','Baja en 2–3 s; el codo lo agradece.'],bad:'Convertirlo en un press cerrado moviendo los codos.',ev:['tri']},
+/* CORE */
+{id:'crunchpolea',d:'core',n:'Encogimiento en polea',pose:crunchcable,st:0,up:1,j:['spine'],plan:[],
+ mu:[['Abdominales','spine',.45,.5],['Oblicuos','spine',.25,.25]],
+ pts:['Tronco largo y cadera quieta: el abdomen está estirado.','Acerca las costillas a la pelvis, enrollando la espalda desde arriba.','Codos hacia los muslos. Suelta el aire y aprieta un instante.'],
+ cues:['Es el más fácil de progresar: subes un disco y ya está.','La cadera no se mueve. Si te sientas hacia atrás, el trabajo pasa a otros músculos.','La cuerda, quieta a los lados de la cabeza: no tires con los brazos.'],bad:'Bajar doblando la cadera con la espalda recta.',ev:['core5','core7']},
+{id:'rueda',d:'core',n:'Rueda abdominal',pose:rollout,st:1,up:0,j:['spine','shoulder'],plan:[],
+ mu:[['Abdominales','spine',.7,.25],['Oblicuos','spine',.5,.2],['Dorsal ancho','shoulder',.35,.15]],
+ pts:['Rodillas apoyadas, glúteo apretado y espalda algo redondeada.','La rueda se aleja y tu abdomen impide que la cintura se hunda.','Llega solo hasta donde la zona lumbar no se arquee. Vuelve tirando del abdomen.'],
+ cues:['Cadera y hombros avanzan a la vez.','Empieza con poco recorrido y gana unos centímetros cada semana.','Si notas la zona lumbar, acorta el recorrido.'],bad:'Dejar caer la cadera y arquear la espalda.',ev:['core','core2']},
+{id:'rodillascol',d:'core',n:'Elevación de rodillas colgado',pose:colgado,st:0,up:1,j:['spine'],plan:[],
+ mu:[['Abdominales','spine',.55,.35],['Oblicuos','spine',.4,.25],['Antebrazos','elbow',0,.3]],
+ pts:['Cuelga sin balancearte, con el hombro activo.','Sube las rodillas. Hasta aquí trabajan sobre todo los flexores de la cadera.','Enrolla la pelvis hacia las costillas: es lo que más pide al abdomen.'],
+ cues:['No pares cuando el muslo esté horizontal: sube también la pelvis.','Baja en 2–3 s para no coger balanceo.','Si te falla el agarre, usa correas para los brazos: así se hizo en el estudio.'],bad:'Lanzar las piernas con impulso.',ev:['core','core7']},
+{id:'crunchinv',d:'core',n:'Encogimiento inverso inclinado',pose:inverso,st:0,up:1,j:[],plan:[],
+ /* al empezar el banco sostiene la espalda; el abdomen carga con todo cuando la pelvis se despega: por eso crece y no se enseña palanca */
+ mu:[['Abdominales','spine',0,.95,1],['Oblicuos','spine',0,.6,1]],
+ pts:['Agárrate al banco por encima de la cabeza, con la zona lumbar apoyada.','Lleva las rodillas hacia el pecho.','Despega la pelvis del banco, sin impulso. Baja vértebra a vértebra.'],
+ cues:['Banco a unos 30°, como en el estudio.','El movimiento que cuenta es el de la pelvis, no el de las piernas.','Si te molesta la espalda baja, pruébalo primero en plano: aquí los flexores de la cadera también tiran.'],bad:'Balancear las piernas para levantar la cadera.',ev:['core']},
+{id:'planchalat',d:'core',n:'Plancha lateral',view:'F',pose:planchalat,st:0,up:1,j:['spine'],plan:[],
+ fin:['Cadera abajo','Cuerpo recto'],fase:['Sube la cadera','Baja con control'],
+ mu:[['Oblicuos','spine',0,.95,1],['Abdominales','spine',0,.4,1],['Erectores espinales','spine',0,.45,1]],
+ pts:['Codo justo debajo del hombro y pies uno sobre otro.','Sube la cadera empujando el suelo con el antebrazo.','Cuerpo en línea recta. Aguanta aquí respirando.'],
+ cues:['En el estudio activó el oblicuo externo más del doble que un encogimiento: 62 % del máximo frente a 28 %.','Trabaja sobre todo el costado que mira al suelo.','Más fácil: apoya las rodillas. Más difícil: sube y baja la cadera, o levanta la pierna de arriba.'],bad:'Dejar que la cadera caiga o gire hacia atrás.',ev:['core3']},
+{id:'pallof',d:'core',n:'Press Pallof',pose:pallof,st:0,up:1,j:['spine'],plan:[],
+ fin:['Al pecho','Brazos lejos'],fase:['Aleja las manos','Recógelas despacio'],
+ mu:[['Oblicuos','spine',.55,.3],['Abdominales','spine',.25,.15]],
+ pts:['De lado a la polea, manos en el pecho. El cable ya quiere girarte.','Al alejar las manos crece la palanca, y con ella el esfuerzo.','Brazos estirados y tronco quieto. Aguanta 2–3 s.'],
+ cues:['El ejercicio es no moverse: hombros y cadera miran al frente.','Un paso más lejos de la polea o más peso lo hacen más duro.','Haz los dos lados.','Hay poca investigación sobre él. Está aquí porque entrena algo que los demás de este grupo apenas tocan: resistir el giro.'],bad:'Dejar que el cable te gire o encoger los hombros.',ev:['core6','core4']},
 /* EXTRA */
 {id:'pendular',d:'extra',n:'Sentadilla pendular',pose:pend,st:1,up:0,j:['knee','hip'],vars:GQ,
  plan:[],
@@ -311,5 +371,5 @@ window.EX=[
  pts:['Arriba, sin bloquear la rodilla.','La máquina te guía en arco: déjate llevar y no despegues la espalda.','Abajo del todo: cuádriceps y glúteo estirados.'],
  cues:['Pies bajos y rodilla adelantada: más cuádriceps.','Pies altos en la plataforma: más glúteo.','El respaldo quita trabajo a la zona lumbar: puedes acercarte más al fallo.'],bad:'Levantar los talones para bajar más.',ev:['tec']}
 ];
-window.DAYS={pull:'Pull',push:'Push',pierna:'Pierna',brazo:'Brazo',extra:'Extra'};
+window.DAYS={pull:'Pull',push:'Push',pierna:'Pierna',brazo:'Brazo',core:'Core',extra:'Extra'};
 })();

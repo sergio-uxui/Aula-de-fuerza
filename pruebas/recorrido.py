@@ -1,4 +1,4 @@
-"""Los tres puntos del recorrido en los 32 ejercicios."""
+"""Los tres puntos del recorrido en los 38 ejercicios."""
 
 from comun import *
 
@@ -15,7 +15,7 @@ with sync_playwright() as p:
     r = pg.evaluate(
         """async()=>{const bad=[];for(const e of EX){document.querySelector('#t-biblioteca').click();document.querySelector(`[data-lib="${e.id}"]`).click();for(let i=0;i<3;i++){document.querySelectorAll('#ends button')[i].click();await new Promise(f=>setTimeout(f,620));const v=+document.querySelector('#rep').value,on=[...document.querySelectorAll('.rail .pt')].findIndex(x=>x.classList.contains('on'));if(v!==i*500||on!==i||document.querySelector('#point').textContent!==e.pts[i])bad.push([e.id,i,v,on])}}return bad}"""
     )
-    ok("32 ejercicios x 3 puntos", r == [], r)
+    ok("38 ejercicios x 3 puntos", r == [], r)
     pg.evaluate("document.querySelector('#t-biblioteca').click();document.querySelector('[data-lib=jalon]').click()")
     pg.tap("#ends button:nth-child(2)")
     pg.wait_for_timeout(700)

@@ -43,6 +43,8 @@ Qué se decidió y por qué, para no deshacerlo sin querer. Lo más reciente va 
 39. **No se usa la función de transiciones del navegador (View Transitions).** Retrasa el cambio, bloquea los toques mientras dura y no sirve para seguir al dedo.
 40. **Todos los acordeones se mueven igual.** El hueco crece, el contenido aparece dentro y la flecha gira, entre 0,3 y 0,5 segundos según lo que haya que abrir, sin rebote. Si se toca a medias, sigue desde donde está. Está en `movimiento.js`: los `<details>` lo llevan solos; un bloque con `hidden` usa `MOV.muestra` y una lista que se redibuja, `MOV.plano`.
 41. **El buscador de la Biblioteca dice qué ha encontrado y por qué.** Distingue "trabajan el glúteo" de "llevan «remo» en el nombre", porque no es lo mismo: *Jalón al pecho* no trabaja el pecho. Entiende plurales y nombres de gimnasio (pecho, espalda, gemelos…), y pone en cada tarjeta el músculo buscado el primero.
+42. **El grupo Core tiene seis ejercicios, uno por cada cosa que hace el core.** Doblar el tronco (encogimiento en polea, rodillas colgado, inverso inclinado), impedir que se arquee (rueda), que se incline (plancha lateral) y que gire (Pallof). Se eligieron por actividad medida (Escamilla 2006 y 2016) y por ser fáciles de progresar. No están en ninguna rutina. El press Pallof apenas tiene estudios, y su ficha lo dice. La plancha frontal quedó fuera: activa menos la parte alta del recto que un encogimiento y es difícil de progresar con peso.
+43. **La columna del muñeco se dobla por un punto, `co`.** Solo en las posturas que lo dan; en las demás el tronco sigue recto y nada cambió. La plancha lateral se monta de pie y luego se tumba. Los pesos de músculo del core son estimaciones, como en el resto.
 
 ## Tropiezos que ya costaron tiempo
 

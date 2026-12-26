@@ -18,7 +18,7 @@ with sync_playwright() as p:
       document.querySelector(`[data-lib="${e.id}"]`).click();
       return document.querySelector('#dt-t').textContent !== e.n;
     }).map(e => e.id)""")
-    ok("los 32 ejercicios muestran su nombre", not mal and pg.evaluate("EX.length") == 32, mal)
+    ok("los 38 ejercicios muestran su nombre", not mal and pg.evaluate("EX.length") == 38, mal)
     pg.tap("#pickbtn")
     fila = pg.locator("#exers .pick").first
     nombre = fila.locator("span").first.evaluate("e => e.firstChild.textContent")
@@ -58,6 +58,8 @@ with sync_playwright() as p:
     ok("singular", r == ("1 ejercicio trabaja el sóleo.", 1), r)
     r = busca("<b>zz")
     ok("sin resultados lo explica, y lo escrito se trata como texto", r[1] == 0 and "«<b>zz»" in r[0] and "Prueba" in r[0], r)
+    r = busca("abdomen")
+    ok("primero el grupo donde es el músculo principal", pg.locator("#lib h3").first.inner_text().lower() == "core" and "trabajan el abdomen" in r[0], r)
     busca("sóleo")
     pg.tap('#lib-days [data-lday="push"]')
     pg.wait_for_timeout(100)
@@ -66,6 +68,6 @@ with sync_playwright() as p:
     pg.wait_for_timeout(100)
     ok("…y lleva a él", pg.locator("#lib .ecard").count() == 1)
     busca("")
-    ok("al borrar vuelven todos", pg.locator("#lib .ecard").count() == 32 and not pg.is_visible("#lib-msg"))
+    ok("al borrar vuelven todos", pg.locator("#lib .ecard").count() == 38 and not pg.is_visible("#lib-msg"))
     b.close()
 ok("sin errores de JavaScript", not errs, errs)

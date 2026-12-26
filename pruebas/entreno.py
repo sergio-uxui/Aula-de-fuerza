@@ -101,7 +101,7 @@ with sync_playwright() as p:
     # biblioteca
     pg.tap("#t-biblioteca")
     W(400)
-    ok("tarjetas", pg.locator(".ecard").count() == 32, pg.locator(".ecard").count())
+    ok("tarjetas", pg.locator(".ecard").count() == 38, pg.locator(".ecard").count())
     pg.screenshot(path=CAP / "t5.png")
     pg.screenshot(path=CAP / "t5f.png", full_page=True)
     pg.fill("#lib-q", "bíceps")
