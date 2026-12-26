@@ -34,7 +34,7 @@ with sync_playwright() as p:
         + " | "
         + J("document.querySelector('#exspec').textContent"),
     )
-    pos = J("['#player','#logbox','.meta','.info'].map(q=>Math.round(document.querySelector(q).getBoundingClientRect().top))")
+    pos = J("['.screen','#logbox','.meta','.info'].map(q=>Math.round(document.querySelector(q).getBoundingClientRect().top))")
     ok("orden muñeco>registro>info", pos == sorted(pos), pos)
     ok("sin flotantes", not pg.is_visible("#fabs"))
     ok("pestaña Entreno activa", pg.get_attribute("#t-entreno", "aria-selected") == "true")
@@ -67,7 +67,7 @@ with sync_playwright() as p:
     J("scrollTo(0,500)")
     W(300)
     pg.screenshot(path=CAP / "t3.png")
-    ok("muñeco fijo", J("document.querySelector('#player').getBoundingClientRect().top") <= 1)
+    ok("muñeco fijo", J("document.querySelector('.screen').getBoundingClientRect().top") <= 1)
     J("scrollTo(0,0)")
     pg.tap("#listbtn")
     W(200)

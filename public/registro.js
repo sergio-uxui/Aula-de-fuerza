@@ -435,7 +435,7 @@ function draw(soft){
 function untype(r){
   if(document.activeElement&&document.activeElement.matches('#logbox [data-f]'))return;
   document.body.classList.remove('typing');if(!r||!r.isConnected||innerWidth>820)return;
-  var y=r.getBoundingClientRect().top-$('#player').getBoundingClientRect().bottom-30;if(y<0)window.scrollBy(0,y);
+  var y=r.getBoundingClientRect().top-$('.ctl').getBoundingClientRect().bottom-30;if(y<0)window.scrollBy(0,y);
 }
 function setDate(d){if(!OKD.test(d))return;saveNow();if(d>today())d=today();
   if(!ctx())ui.date=d;else{var c=ui.c;ui.sd=d;all('series').forEach(function(x){if(x.run===c.run&&x.m===c.m&&x.s===c.s&&x.d!==d){var o=JSON.parse(JSON.stringify(x));delete o.id;o.d=d;put('series/'+x.id,o);}});if(finDate(c))put('ajustes/fin-'+c.run+'-'+c.m+'-'+c.s,{fin:d});}

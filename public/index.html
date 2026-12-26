@@ -104,7 +104,7 @@ main.wrap{padding:calc(16px + env(safe-area-inset-top)) 16px 32px;overflow-x:cli
 /* pantallas en movimiento: ver movimiento.js */
 .mv-fija{position:fixed!important;margin:0;pointer-events:none}
 .mv-fija[hidden]{display:block!important}
-.mv-fija #player{position:relative!important;top:0!important}
+.mv-fija :is(.screen,#point,.ctl){position:relative!important;top:0!important}
 .mv-alto{position:relative;z-index:20}
 .mv-pliega[hidden]{display:block!important;pointer-events:none}
 .mv-hoja::before{content:"";position:absolute;z-index:-1;top:var(--mt);left:var(--ml);width:100vw;height:100lvh;border-radius:30px 0 0 30px;background:var(--bg)}
@@ -225,41 +225,40 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
 @media (max-width:820px){
   .stage{display:block}
   .watch{display:contents}
-  .player{top:env(safe-area-inset-top);margin:0 -16px;border-width:0 0 1px;border-radius:0}
-  .stuck .player{box-shadow:0 -60px 0 var(--panel),0 10px 24px var(--sh)}
+  /* Al bajar, el reproductor se pliega solo: cada fila va por su cuenta. Muñeco, consejo y mando se quedan pegados uno bajo otro;
+     fase, palancas, curva y nombres de los puntos siguen subiendo y se esconden detrás. Nada se mide ni se mueve por código al desplazar:
+     en el iPhone eso siempre llega un instante tarde y se ve como un rebote. */
+  #v-ejercicio{--a:clamp(136px,22svh,260px);--arr:env(safe-area-inset-top,0px)}
+  body:not(.logging) #v-ejercicio{--a:clamp(150px,25svh,260px)}
+  .player,.now{display:contents}
+  .player :is(.screen,.now>*,.curva,.ctl,.ends){margin:0 -16px;padding:0 16px;background:var(--panel)}
+  .player :is(.screen,.now>p,.ctl){position:sticky}
+  .player .screen{z-index:6;top:var(--arr);padding:0}
+  .stage #cv{height:var(--a)}
+  .player #phase{padding-top:12px;padding-bottom:4px}
+  .player #point{z-index:5;top:calc(var(--arr) + var(--a) - 1px);height:49px;min-height:0;margin-top:-1px;padding-top:5px;font-size:15px;line-height:21px;overflow:hidden}
+  .player .levrow{border:0;box-shadow:inset 0 1px 0 var(--line)}
+  .player .curva{position:relative;z-index:4;margin-bottom:-13px;padding-top:6px;background:linear-gradient(var(--panel),var(--panel)) 0 0/100% calc(100% - 13px) no-repeat;box-shadow:inset 0 1px 0 var(--line);pointer-events:none}
+  .player .ctl{z-index:3;top:calc(var(--arr) + var(--a) + 47px);height:50px;margin-top:-1px;padding-bottom:2px;border:0}
+  .player .play{width:44px;height:44px}
+  .player .play svg{width:22px;height:22px}
+  .player .ends{position:relative;z-index:2;margin-top:-11px;border-bottom:1px solid var(--line)}
+  .player :is(.curva,.ends){padding-left:76px}
+  .stuck .screen{box-shadow:0 -60px 0 var(--panel)}
+  .stuck .ctl::after{content:"";position:absolute;inset:0;z-index:-1;box-shadow:0 10px 24px var(--sh);opacity:0;transition:opacity .2s}
+  .cerrado .ctl::after{opacity:1}
+  .mini-f{opacity:0;transition:opacity .15s}
+  .plegado .mini-f{display:block;opacity:1}
   .stuck .onair{opacity:1}
   .info{margin-top:12px}
-  .logging #cv{height:clamp(136px,22svh,260px)}
-  /* al bajar, el reproductor se encoge: el muñeco manda y lo demás va más pequeño. --k va de 0 (entero) a 1 (encogido); ver encoge() */
-  #v-ejercicio{overflow-anchor:none}
-  .encoge .player{--v:calc(1 - var(--k))}
-  .encoge .player>*{position:absolute;overflow:hidden}
-  .encoge .player :is(.screen,.ctl){overflow:visible}
-  .encoge .player>.screen{z-index:1}
-  .encoge #cv,.logging.encoge #cv{height:100%}
-  /* el consejo es siempre el mismo texto: sube y se reduce sin cambiar de líneas. Lo que se va, se va al principio */
-  .encoge #point{transform:translateY(calc(-30px*var(--k))) scale(calc(1 - .125*var(--k)));transform-origin:0 0}
-  .encoge #phase{opacity:calc(1 - 8*var(--k))}
-  .encoge .levrow{opacity:calc(1 - 4*var(--k))}
-  .encoge .ctl{margin:0;padding:calc(8px*var(--v)) 0 calc(2px*var(--v));gap:calc(12px + 4px*var(--v));border-top-color:color-mix(in srgb,var(--line) calc(100%*var(--v)),transparent)}
-  .encoge .play{position:relative;width:calc(38px + 14px*var(--v));height:calc(38px + 14px*var(--v))}
-  .encoge .play::after{content:"";position:absolute;inset:-5px} /* se ve pequeño, pero se toca igual de fácil */
-  .encoge .play svg{width:calc(20px + 6px*var(--v));height:calc(20px + 6px*var(--v))}
-  .encoge .curve{height:calc(26px*var(--v));margin-bottom:calc(-6px*var(--v));opacity:var(--v)}
-  .encoge .ends{height:calc(36px*var(--v));margin-top:calc(-10px*var(--v));opacity:calc(1 - 2.5*var(--k));overflow:hidden}
-  .encogido :is(#phase,.levrow,.ends){visibility:hidden}
-  .encogido #point{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-  .encoge .mini-f{display:block;opacity:calc((var(--k) - .5)*2)}
   /* con el teclado abierto casi no queda pantalla: el muñeco se aparta mientras se escribe */
-  .typing .player{position:relative;top:0}
+  .typing .player :is(.screen,#point,.ctl){position:relative;top:0}
 }
 .exname{margin:0;font:800 clamp(34px,5vw,42px)/.95 var(--f-display);text-transform:uppercase}
 .plan{display:grid;gap:16px;margin:0;padding:0;list-style:none}
 .plan span{display:block;margin-bottom:4px;font-size:14px;color:var(--mute)}
-/* la fase, bajo el nombre del ejercicio, para cuando el reproductor está encogido */
-.mini-f{display:none;position:absolute;left:16px;max-width:32%;margin:4px 0 0;pointer-events:none;color:var(--mute);font:600 12px/1.3 var(--f-body)}
-/* alto del muñeco encogido. En svh, que no cambia cuando Safari esconde su barra */
-.mide{position:absolute;visibility:hidden;width:0;height:clamp(136px,22svh,200px)}
+/* la fase, bajo el nombre del ejercicio, para cuando el reproductor está plegado */
+.mini-f{position:absolute;left:16px;top:12px;max-width:32%;margin:0;opacity:0;pointer-events:none;color:var(--mute);font:600 12px/1.3 var(--f-body)}
 #cv{display:block;width:100%;height:clamp(170px,31svh,300px);touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #cv:active{cursor:grabbing}
 #cv:focus-visible{outline-offset:-3px}
@@ -273,8 +272,9 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
 .vars:empty{display:none}
 .vars .chip{padding:0 14px}
 #bars{margin:-4px 0 0}
-.ctl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin:0 16px;padding:8px 0 2px;border-top:1px solid var(--line)}
-.play{display:grid;place-items:center;width:52px;height:52px;border:0;border-radius:50%;background:var(--acc);color:var(--acc-ink);cursor:pointer}
+.curva{margin:0 16px;padding:8px 0 0 60px;border-top:1px solid var(--line)}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin:0 16px}
+.play{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:var(--acc);color:var(--acc-ink);cursor:pointer}
 .play:active{transform:scale(.96)}
 .play svg{width:26px;height:26px;fill:currentColor}
 .track{min-width:0}
@@ -293,7 +293,7 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
 #rep::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:5px;border:0;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px var(--panel)}
 #rep::-moz-range-track{background:none}
 #rep::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px var(--panel)}
-.ends{display:grid;grid-template-columns:1fr 1fr 1fr;margin:-10px 0 0}
+.ends{display:grid;grid-template-columns:1fr 1fr 1fr;margin:-10px 16px 0 76px}
 .ends button{min-height:36px;padding:0;border:0;background:none;color:var(--mute);font:500 13px/1.2 var(--f-body);text-align:center;cursor:pointer}
 .ends button:first-child{text-align:left}.ends button:last-child{text-align:right}
 .ends button[aria-current]{color:var(--text);font-weight:600}
@@ -350,17 +350,17 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
   <div class="stage">
     <div class="watch">
       <div class="player" id="player">
-        <div class="screen"><canvas id="cv" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="359" aria-label="Simulación del ejercicio"></canvas><button class="giro" id="giro" aria-label="Cambiar de vista"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="13" rx="9" ry="3.600"/><path d="M12 3.500v6.500"/><path d="M14.500 14.200l-2.300 2.400 2.300 2.400"/></svg><b id="giro-t"></b></button><p class="giro-ay" id="giro-ay" hidden>Arrastra para girar</p><p class="mini-f" id="mini-f" aria-hidden="true"></p><i class="mide" id="mide"></i><p class="onair" aria-hidden="true"><b id="airname"></b></p></div>
+        <div class="screen"><canvas id="cv" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="359" aria-label="Simulación del ejercicio"></canvas><button class="giro" id="giro" aria-label="Cambiar de vista"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="13" rx="9" ry="3.600"/><path d="M12 3.500v6.500"/><path d="M14.500 14.200l-2.300 2.400 2.300 2.400"/></svg><b id="giro-t"></b></button><p class="giro-ay" id="giro-ay" hidden>Arrastra para girar</p><p class="mini-f" id="mini-f" aria-hidden="true"></p><p class="onair" aria-hidden="true"><b id="airname"></b></p></div>
         <div class="now"><b id="phase"></b><p id="point"></p><div class="levrow"><div class="lev" id="lev"></div><button class="levbtn" id="levbtn">Ocultar palancas</button></div></div>
+        <div class="curva"><svg class="curve" id="curve" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg></div>
         <div class="ctl">
           <button class="play" id="play" aria-label="Pausar"></button>
           <div class="track">
-            <svg class="curve" id="curve" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg>
             <div class="rail"><i class="line"><b id="fill"></b></i><i class="pt" style="--x:0"></i><i class="pt" style="--x:.5"></i><i class="pt" style="--x:1"></i>
               <input type="range" id="rep" min="0" max="1000" value="0" aria-label="Posición de la repetición"></div>
-            <div class="ends" id="ends" role="group" aria-label="Puntos del recorrido"><button data-pt="0"></button><button data-pt=".5">A mitad</button><button data-pt="1"></button></div>
           </div>
         </div>
+        <div class="ends" id="ends" role="group" aria-label="Puntos del recorrido"><button data-pt="0"></button><button data-pt=".5">A mitad</button><button data-pt="1"></button></div>
       </div>
       <div class="dtitle"><div><h3 class="exname" id="exname"></h3></div></div>
       <div class="rg-body" id="logbox" hidden></div>
@@ -1474,7 +1474,7 @@ function renderEx(){
   var flat=Math.max.apply(0,pts)-Math.min.apply(0,pts)<.08,near=pk/40,len=ex.st===0?1-near:near;
   $('#curvecap').innerHTML='<b>'+(flat?'Casi igual en todo el recorrido':ex.fin&&Math.abs(near-.5)>.16?ex.fin[near<.5?0:1]:len>.66?'Con el músculo estirado':len<.34?'Con el músculo contraído':'A mitad del recorrido')+'</b><p>Es el esfuerzo del '+lead.toLowerCase()+', la curva que ves sobre la barra de la animación.</p>';
   if(cam.ex!==ex.id){cam.ex=ex.id;frenar();cam.g=0;} /* cada ejercicio se abre desde donde mejor se ve */
-  sim.key='';rotulo();paint(true);entero();encoge();
+  sim.key='';rotulo();paint(true);ple=null;stick();
 }
 function renderUses(){
   var m=state.muscle,ex=curEx(),u=$('#uses');
@@ -1727,7 +1727,7 @@ function showTab(t){
   document.body.classList.toggle('t-det',t==='ejercicio');document.body.classList.toggle('t-sub',t==='rutina'||t==='rutinas');marks();
   if(t!=='test'&&game.view!=='home'){game.view='home';quiz=null;deck=null;}
   renderGame();closeSheet();ny=null;bar(false);
-  if(t==='ejercicio'){place();entero();wake();}
+  if(t==='ejercicio'){place();wake();}
   if(t==='biblioteca'&&libK!==libClave())renderLib(); /* si nada ha cambiado no se redibujan los muñecos: volver arranca sin tirón */
   REG.draw();stick();
 }
@@ -1871,28 +1871,16 @@ function toPoint(x){
 $('#rep').addEventListener('input',function(){cancelAnimationFrame(hop);if(sim.play)setPlay(false);sim.t=this.value/1000;sim.u=undefined;sim.wait=0;paint();sim.tick=0;});
 /* al fijarse el reproductor, el nombre del ejercicio aparece sobre la imagen */
 var stk=false;
-function stick(){var p=$('#player'),on=state.tab==='ejercicio'&&innerWidth<=820&&$('.stage').getBoundingClientRect().top<p.getBoundingClientRect().top-1;if(on!==stk){stk=on;document.body.classList.toggle('stuck',on);}$('#fabs').classList.toggle('mini',window.scrollY>60||innerHeight<620);}
-window.addEventListener('scroll',stick,{passive:true});
-/* ---- el reproductor se encoge al bajar ----
-   Cede exactamente lo que se desplaza y devuelve ese hueco como margen: el contenido sube pegado a él y la página no cambia de alto. */
-var EN={k:0,m:null};
-function entero(){EN.k=0;EN.m=null;document.body.classList.remove('encoge','encogido');var P=$('#player');[P,$('.screen',P),$('.now',P),$('.ctl',P)].forEach(function(e){['left','top','width','height','marginBottom'].forEach(function(p){e.style[p]='';});});}
-function encoge(){
-  if(state.tab!=='ejercicio'||MOV.dedo.hay())return;
-  var P=$('#player'),S=$('.screen',P),N=$('.now',P),C=$('.ctl',P),B=document.body;
-  if(innerWidth>820||B.classList.contains('typing')){if(EN.k)entero();return;}
-  /* se cuenta desde que se queda pegado: en el iPhone, por debajo de la muesca */
-  var y=(parseFloat(getComputedStyle(P).top)||0)-$('.stage').getBoundingClientRect().top;if(y<=0){if(EN.k){entero();if(!sim.play)paint();}return;}
-  if(!EN.m){var W=P.clientWidth,h=S.offsetHeight,n=N.offsetHeight,c=C.offsetHeight,a=Math.min(h,$('#mide').offsetHeight);if(!h)return;
-    EN.m={de:h+n+c,a:a+98,r:[[S,[0,0,W,h],[0,0,W,a]],[N,[0,h,W,n],[0,a,W,46]],[C,[16,h+n,W-32,c],[16,a+50,W-32,44]]]};}
-  var m=EN.m,k=Math.min(1,y/(m.de-m.a));if(k===EN.k)return;EN.k=k;
-  B.classList.add('encoge');B.classList.toggle('encogido',k>.5);P.style.setProperty('--k',k.toFixed(4));
-  m.r.forEach(function(e){['left','top','width','height'].forEach(function(p,i){e[0].style[p]=(e[1][i]+(e[2][i]-e[1][i])*k).toFixed(2)+'px';});});
-  var o=$('.onair',P);$('#mini-f').style.top=o.offsetTop+o.offsetHeight+'px';
-  var h2=m.de-(m.de-m.a)*k;P.style.height=h2.toFixed(2)+'px';P.style.marginBottom=(m.de-h2).toFixed(2)+'px';
-  if(!sim.play&&m.r[0][1][3]!==m.a-98)paint(); /* solo si el muñeco cambia de tamaño */
+/* solo marca en qué punto está, para la sombra y el nombre: las filas se pegan solas (ver el CSS de .player) */
+var ple=null,cer=null;
+function stick(){
+  var on=state.tab==='ejercicio'&&innerWidth<=820,c=$('.screen').getBoundingClientRect(),pl=on&&$('#phase').getBoundingClientRect().bottom<=c.bottom+2;on=on&&$('.stage').getBoundingClientRect().top<c.top-1;
+  if(on!==stk){stk=on;document.body.classList.toggle('stuck',on);}
+  if(pl!==ple){ple=pl;document.body.classList.toggle('plegado',pl);if(pl){var o=$('.onair');$('#mini-f').style.top=o.offsetTop+o.offsetHeight+4+'px';}}
+  var ce=pl&&$('#ends').getBoundingClientRect().bottom<=$('.ctl').getBoundingClientRect().bottom+2;if(ce!==cer){cer=ce;document.body.classList.toggle('cerrado',ce);}
+  $('#fabs').classList.toggle('mini',window.scrollY>60||innerHeight<620);
 }
-window.addEventListener('scroll',encoge,{passive:true});
+window.addEventListener('scroll',stick,{passive:true});
 /* la barra de secciones se esconde al bajar y vuelve al subir; el rebote del final de página en iPhone no cuenta */
 var ny=null;
 function bar(hide){document.body.classList.toggle('nonav',hide);}
@@ -1904,7 +1892,7 @@ window.addEventListener('scroll',function(){
 },{passive:true});
 $('#nav').addEventListener('focusin',function(){bar(false);});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)wake();});
-var lw=innerWidth;window.addEventListener('resize',function(){if(state.tab==='ejercicio'&&innerWidth!==lw){entero();encoge();}paint(true);stick();if(innerWidth!==lw){ny=null;bar(false);if(state.tab==='biblioteca')thumbs();}lw=innerWidth;});
+var lw=innerWidth;window.addEventListener('resize',function(){paint(true);stick();if(innerWidth!==lw){ny=null;bar(false);if(state.tab==='biblioteca')thumbs();}lw=innerWidth;});
 $('#lib-q').addEventListener('input',renderLib);
 /* con la tecla Buscar se cierra el teclado y se ven los resultados */
 $('#lib-q').addEventListener('keydown',function(e){if(e.key==='Enter')this.blur();});

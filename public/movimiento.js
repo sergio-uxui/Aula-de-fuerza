@@ -14,7 +14,7 @@ var red=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)');
 function quieto(){return !!(red&&red.matches)||!R.animate;}
 function estrecho(){return innerWidth<=820;}
 function vista(){return document.querySelector('[data-view]:not([hidden])');}
-var FIJOS=['.dhead','#player'],act=null;
+var FIJOS=['.dhead','.screen','#point','.ctl'],act=null;
 
 function px(n){return n.toFixed(2)+'px';}
 /* coloca una pantalla fuera del flujo, justo donde se veía */
