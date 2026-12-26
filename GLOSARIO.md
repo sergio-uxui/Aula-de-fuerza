@@ -40,6 +40,7 @@ Las palabras del proyecto, con un solo significado cada una. Se usan igual en la
 - **Palanca.** Distancia entre la articulación y la línea de la carga. Cuanto mayor, más trabaja el músculo.
 - **Puntos del recorrido.** Estirado, a mitad y contraído. Son tres en todos los ejercicios.
 - **Variante.** Otra forma de hacer el mismo ejercicio que cambia el muñeco (por ejemplo, *más glúteo*).
+- **Vista.** Desde dónde se mira al muñeco: lado, espalda, otro lado o frente. *Lado* es su derecha.
 
 ## Datos
 

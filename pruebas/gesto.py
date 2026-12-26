@@ -57,7 +57,7 @@ with sync_playwright() as p:
     f.nth(0).fill("41")
     f.nth(1).tap()
     f.nth(1).fill("10")
-    sw(30, 300, 300, 300)
+    sw(20, 300, 300, 300)  # sobre el muñeco solo se vuelve desde el borde: en el resto, se gira
     ok("guarda al volver", vis() == "v-entreno" and '"r":10' in J("localStorage['aula-fuerza-pend-v1']"))
     op()
     pg.reload()

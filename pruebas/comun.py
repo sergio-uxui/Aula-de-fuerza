@@ -34,6 +34,17 @@ def servir(config="window.AULA_SUPABASE={url:'',key:''};", sin_conexion=False):
                 self.send_header("Content-Length", str(len(cuerpo)))
                 self.end_headers()
                 self.wfile.write(cuerpo)
+            elif ruta in ("/", "/index.html"):
+                # sin tarjeta gráfica el 3D va lento y altera los gestos: aquí el muñeco se pinta plano. giro.py sí prueba el 3D
+                t = (RAIZ / "public" / "index.html").read_text(encoding="utf-8")
+                marca = '<script src="sim.js"></script>'
+                assert marca in t
+                cuerpo = t.replace(marca, marca + "<script>SIM.plana=true</script>").encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(cuerpo)))
+                self.end_headers()
+                self.wfile.write(cuerpo)
             elif ruta == "/sw.js" and not sin_conexion:
                 self.send_error(404)  # la copia sin conexión solo se activa en la prueba que la necesita
             else:

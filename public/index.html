@@ -208,7 +208,13 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
 .exname{margin:0;font:800 clamp(34px,5vw,42px)/.95 var(--f-display);text-transform:uppercase}
 .plan{display:grid;gap:16px;margin:0;padding:0;list-style:none}
 .plan span{display:block;margin-bottom:4px;font-size:14px;color:var(--mute)}
-#cv{display:block;width:100%;height:clamp(170px,31svh,300px)}
+#cv{display:block;width:100%;height:clamp(170px,31svh,300px);touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#cv:active{cursor:grabbing}
+#cv:focus-visible{outline-offset:-3px}
+.giro{position:absolute;right:8px;bottom:6px;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 10px;border:0;background:none;color:var(--mute);font:600 14px/1 var(--f-body);cursor:pointer}
+.giro svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.giro-ay{position:absolute;left:50%;bottom:14px;margin:0;padding:8px 14px;border-radius:99px;background:var(--text);color:var(--bg);font-size:14px;font-weight:600;line-height:1.2;transform:translateX(-50%);pointer-events:none;white-space:nowrap}
+.giro-ay[hidden]{display:none}
 @media (min-width:821px){.dhead{margin-bottom:12px}.strip{margin-bottom:22px}.player{box-shadow:0 -16px 0 var(--bg)}#cv{height:clamp(200px,40svh,400px)}}
 .vars{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 8px}
 .vars:empty{display:none}
@@ -290,7 +296,7 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
   <div class="stage">
     <div class="watch">
       <div class="player" id="player">
-        <div class="screen"><canvas id="cv" role="img" aria-label="Simulación del ejercicio"></canvas><p class="onair" aria-hidden="true"><b id="airname"></b></p></div>
+        <div class="screen"><canvas id="cv" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="359" aria-label="Simulación del ejercicio"></canvas><button class="giro" id="giro" aria-label="Cambiar de vista"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="13" rx="9" ry="3.600"/><path d="M12 3.500v6.500"/><path d="M14.500 14.200l-2.300 2.400 2.300 2.400"/></svg><b id="giro-t"></b></button><p class="giro-ay" id="giro-ay" hidden>Arrastra para girar</p><p class="onair" aria-hidden="true"><b id="airname"></b></p></div>
         <div class="now"><b id="phase"></b><p id="point"></p><div class="levrow"><div class="lev" id="lev"></div><button class="levbtn" id="levbtn">Ocultar palancas</button></div></div>
         <div class="ctl">
           <button class="play" id="play" aria-label="Pausar"></button>
@@ -999,6 +1005,8 @@ body:not(.t-det) .fabs:not(#efab):not(.mid),.t-det #efab,.fabs[hidden],.logging 
 <div class="foot"></div>
 
 <script src="ejercicios.js"></script>
+<script src="cuerpo.js"></script>
+<script src="camara.js"></script>
 <script src="sim.js"></script>
 <script src="plan.js"></script>
 <script src="/nube.js"></script>
@@ -1373,7 +1381,8 @@ function renderEx(){
   $('#curve').innerHTML='<path class="a" d="'+d+'L100,30L0,30Z"/><path class="l" d="'+d+'"/><line class="h" id="head" x1="0" x2="0" y1="0" y2="30"/>';
   var flat=Math.max.apply(0,pts)-Math.min.apply(0,pts)<.08,near=pk/40,len=ex.st===0?1-near:near;
   $('#curvecap').innerHTML='<b>'+(flat?'Casi igual en todo el recorrido':len>.66?'Con el músculo estirado':len<.34?'Con el músculo contraído':'A mitad del recorrido')+'</b><p>Es el esfuerzo del '+lead.toLowerCase()+', la curva que ves sobre la barra de la animación.</p>';
-  sim.key='';paint(true);
+  if(cam.ex!==ex.id){cam.ex=ex.id;frenar();cam.g=0;} /* cada ejercicio se abre desde donde mejor se ve */
+  sim.key='';rotulo();paint(true);
 }
 function renderUses(){
   var m=state.muscle,ex=curEx(),u=$('#uses');
@@ -1388,7 +1397,7 @@ function phaseName(ex){
 }
 function paint(force){
   if(state.tab!=='ejercicio')return;
-  var ex=curEx(),v=curVar(ex),D=SIM.draw($('#cv'),ex,sim.t,v,{lev:sim.lev,sel:state.muscle});sim.D=D;
+  var ex=curEx(),v=curVar(ex),D=SIM.draw($('#cv'),ex,sim.t,v,{lev:sim.lev,sel:state.muscle,giro:cam.g});sim.D=D;
   ex.mu.forEach(function(m,i){sim.bars[i].style.transform='scaleX('+D.mus[m[0]].toFixed(3)+')';});
   var h=$('#head');if(h){h.setAttribute('x1',sim.t*100);h.setAttribute('x2',sim.t*100);}
   var r=$('#rep');if(document.activeElement!==r||sim.play)r.value=Math.round(sim.t*1000);
@@ -1405,9 +1414,50 @@ function paint(force){
     });
   }
 }
+/* ---- la cámara gira alrededor del muñeco: arrastrando, con inercia, con el botón o con las flechas ----
+   Solo cambia cam.g, los grados desde la vista de partida. No toca sim, así que la repetición sigue como estaba. */
+var BORDE=32; /* desde el borde izquierdo se vuelve atrás; en el resto del muñeco, se gira */
+var cam={g:0,v:0,a:null,raf:0,last:0,ex:''},VISTAS=[[0,'Lado'],[90,'Espalda'],[180,'Otro lado'],[270,'Frente']];
+function norma(x){return ((x%360)+360)%360;}
+function rumbo(){return norma(CUERPO.vista(curEx()).giro+cam.g);}
+function nombreVista(){var r=rumbo(),k=Math.round(r/90)%4,d=Math.abs(norma(r-k*90+180)-180);return d<=22?VISTAS[k][1]:(r<90||r>270?r<90?'Espalda y lado':'Frente y lado':r<180?'Espalda y otro lado':'Frente y otro lado');}
+function rotulo(){var n=nombreVista(),c=$('#cv');if(cam.n!==n){cam.n=n;$('#giro-t').textContent=n;}c.setAttribute('aria-valuenow',Math.round(rumbo())%360);c.setAttribute('aria-valuetext','Vista: '+n.toLowerCase());}
+/* si la animación está en marcha ya se repinta sola; si está en pausa, hay que pedirlo */
+function gira(){rotulo();if(!sim.play)paint();}
+function frenar(){cancelAnimationFrame(cam.raf);cam.raf=0;cam.v=0;cam.a=null;}
+function paso(now){
+  cam.raf=0;if(state.tab!=='ejercicio')return;var dt=cam.last?Math.min(.05,(now-cam.last)/1000):.016;cam.last=now;
+  if(cam.a!==null){var d=cam.a-cam.g;cam.g+=d*(1-Math.exp(-dt*11));if(Math.abs(d)<.3){cam.g=cam.a;cam.a=null;}}
+  else{cam.g+=cam.v*dt;cam.v*=Math.exp(-dt*3.6);if(Math.abs(cam.v)<4)cam.v=0;}
+  gira();if(cam.a!==null||cam.v)cam.raf=requestAnimationFrame(paso);
+}
+function rueda(){cam.last=0;if(!cam.raf)cam.raf=requestAnimationFrame(paso);}
+function irA(g){frenar();if(rm){cam.g=g;gira();return;}cam.a=g;rueda();}
+function vistaSig(k){var r=rumbo(),n=k>0?Math.floor(r/90+.12)+1:Math.ceil(r/90-.12)-1;irA(cam.g+n*90-r);}
+function visto(){var a=$('#giro-ay');if(a.hidden)return;a.hidden=true;try{localStorage.setItem('aula-fuerza-giro','1');}catch(e){}}
+(function(){
+  var c=$('#cv'),d=null;try{$('#giro-ay').hidden=!!localStorage.getItem('aula-fuerza-giro');}catch(e){}
+  c.addEventListener('pointerdown',function(e){if(e.button||d||(e.pointerType==='touch'&&e.clientX<=BORDE))return;frenar();d={id:e.pointerId,x:e.clientX,x0:e.clientX,t:e.timeStamp,v:0,on:e.pointerType==='mouse'};if(d.on)c.setPointerCapture(e.pointerId);});
+  c.addEventListener('pointermove',function(e){
+    if(!d||e.pointerId!==d.id)return;
+    if(!d.on){if(Math.abs(e.clientX-d.x0)<4)return;d.on=true;d.x=e.clientX;try{c.setPointerCapture(e.pointerId);}catch(x){}}
+    /* un barrido de lado a lado da algo más de media vuelta; se arrastra la parte de delante, así que el muñeco sigue al dedo */
+    var k=230/Math.max(260,Math.min(520,c.clientWidth)),dx=(e.clientX-d.x)*k,dt=(e.timeStamp-d.t)/1000;
+    cam.g+=dx;if(dt>0)d.v=d.v*.6+dx/dt*.4;d.x=e.clientX;d.t=e.timeStamp;if(Math.abs(e.clientX-d.x0)>24)visto();gira();
+  });
+  function fin(e){if(!d||e.pointerId!==d.id)return;var v=e.type==='pointerup'&&d.on&&e.timeStamp-d.t<70?Math.max(-720,Math.min(720,d.v)):0;d=null;if(!rm&&Math.abs(v)>30){cam.v=v;rueda();}}
+  c.addEventListener('pointerup',fin);c.addEventListener('pointercancel',fin);
+  c.addEventListener('dblclick',function(){irA(Math.round(cam.g/360)*360);});
+  c.addEventListener('keydown',function(e){
+    var k={ArrowLeft:-15,ArrowRight:15}[e.key];if(k){frenar();cam.g+=k;gira();visto();}else if(e.key==='Home')irA(Math.round(cam.g/360)*360);else return;e.preventDefault();e.stopPropagation();
+  });
+  $('#giro').addEventListener('click',function(){vistaSig(1);visto();});
+})();
 function loop(now){
   if(!sim.play||state.tab!=='ejercicio'||document.hidden){sim.last=0;return;}
-  var dt=sim.last?Math.min(.05,(now-sim.last)/1000):0;sim.last=now;
+  var ms=sim.last?now-sim.last:0,dt=Math.min(.05,ms/1000);sim.last=now;
+  /* menos de 24 imágenes por segundo de media: se dibuja con menos nitidez y, si ni así llega, sin 3D */
+  if(ms&&ms<400){sim.lento=(sim.lento||16)*.8+ms*.2;if(sim.lento>42&&!SIM.plana){var f=Math.min(SIM.fino,window.devicePixelRatio||1);if(f>1)SIM.fino=Math.max(1,f*.7);else{SIM.plana=true;SIM.fino=2.5;}sim.lento=16;}}
   var ex=curEx();
   if(sim.wait>0)sim.wait-=dt;
   else{
@@ -1613,7 +1663,7 @@ var sw=null,swBox=$('#v-ejercicio');
 function unswipe(){sw=null;document.body.classList.remove('slide');swBox.style.transform='';}
 swBox.addEventListener('touchstart',function(e){
   sw=null;var p=e.touches[0];
-  if(e.touches.length>1||p.clientX>innerWidth*.6||document.body.classList.contains('slide')||(window.visualViewport&&visualViewport.scale>1.05)||e.target.closest('.track,.scroller,.plot'))return;
+  if(e.touches.length>1||p.clientX>innerWidth*.6||document.body.classList.contains('slide')||(window.visualViewport&&visualViewport.scale>1.05)||e.target.closest('.track,.scroller,.plot')||(e.target.id==='cv'&&p.clientX>BORDE))return;
   sw={x:p.clientX,y:p.clientY,dx:0,on:false,v:0,lx:p.clientX,lt:e.timeStamp};
 },{passive:true});
 swBox.addEventListener('touchmove',function(e){

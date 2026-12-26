@@ -48,6 +48,8 @@ Sin configurar, no hay cuentas y se guarda solo en el propio dispositivo (`local
 | `public/index.html` | Interfaz, fichas, test y calculadoras |
 | `public/ejercicios.js` | Rutina, posturas, músculos y consejos |
 | `public/sim.js` | Motor de la animación y cálculo de palancas |
+| `public/cuerpo.js` | Da volumen al muñeco y al equipo |
+| `public/camara.js` | Cámara que gira alrededor y dibujo en 3D |
 | `public/plan.js` | Plan de 6 microciclos y descarga, sacado del Excel |
 | `public/registro.js` | Registro, gráficas y copias |
 | `public/inicio.js` | Resumen: semana, fuerza, marcas, peso y plan |

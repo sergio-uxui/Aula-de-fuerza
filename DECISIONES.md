@@ -35,11 +35,15 @@ Qué se decidió y por qué, para no deshacerlo sin querer. Lo más reciente va 
 31. **Añadir un alimento es una hoja que sube sobre el plato, no otra pantalla.** Buscador arriba, listado debajo (recientes primero) y dos iconos: escanear y crear a mano. El buscador también entiende "2 huevos y 60 g de pan", aunque no se anuncia. No abre el teclado sola, para que se vea la lista.
 32. **Escanear es leer el código de barras, no la tabla nutricional.** Los datos vienen de Open Food Facts (licencia ODbL, se cita en la pantalla) y siempre se enseñan antes de guardar, porque los rellenan usuarios: si las calorías no cuadran con los macros, avisa. El producto queda guardado con su código y la segunda vez no hace falta conexión.
 33. **El lector de códigos es zxing-wasm 3.1.9, copiado en `public/vendor/zxing`.** Safari no trae uno. Se carga solo al abrir la cámara. No va en la versión de Claude.
+34. **La cámara gira; el muñeco no.** `ejercicios.js` sigue dando posturas planas y de ahí salen palancas y músculos. `cuerpo.js` solo añade la anchura y `camara.js` mira desde otro ángulo. `pruebas/giro.py` lo vigila. Los anchos de cuerpo, agarre y equipo son estimados y no entran en ningún cálculo.
+35. **3D propio con WebGL, sin librería.** Bastan cápsulas, elipsoides, cajas y cilindros. Si el móvil no pinta 24 imágenes por segundo, baja la nitidez y, como último recurso, dibuja en plano; también se puede girar.
+36. **Girar es arrastrar sobre el muñeco.** En vertical se desplaza la página y desde el borde izquierdo se vuelve atrás. Cada ejercicio se abre desde donde mejor se ve. Las palancas se apagan de lado, porque ahí su longitud engaña; respaldos y plataformas se vuelven translúcidos si tapan el cuerpo.
 
 ## Tropiezos que ya costaron tiempo
 
 - **iPhone aleja toda la página si algo se sale por la derecha.** Pasó con el campo de fecha, que tiene un ancho mínimo propio. Lo vigila `pruebas/ancho.py`.
 - **Guardar justo al salir de un campo repinta la pantalla y se pierde el toque.** Por eso se espera 300 ms.
 - **Nombres de clase cortos que ya existían.** El editor del plato usó `.pl` y estiró los días de "Tu semana" en Inicio a la altura de la pantalla. Antes de estrenar una clase o un atributo `data-`, buscar si ya se usa. `pruebas/inicio.py` mide la altura de cada bloque.
-- **Las claves de `localStorage` no se renombran.** Son `aula-fuerza-v1`, `aula-fuerza-pend-v1`, `aula-fuerza-pend-v1-ui`, `aula-fuerza-nube-v1`, `aula-fuerza-sesion-v1` y `aula-fuerza-modo`. Cambiarlas dejaría sin datos a quien ya usa la app.
+- **Las pruebas no tienen tarjeta gráfica.** El 3D va lento ahí y altera los gestos. `comun.py` sirve la app con el muñeco plano; `giro.py` prueba el 3D de verdad.
+- **Las claves de `localStorage` no se renombran.** Son `aula-fuerza-v1`, `aula-fuerza-pend-v1`, `aula-fuerza-pend-v1-ui`, `aula-fuerza-nube-v1`, `aula-fuerza-sesion-v1`, `aula-fuerza-modo` y `aula-fuerza-giro`. Cambiarlas dejaría sin datos a quien ya usa la app.
 - **Si cambia algo de `public/`, hay que subir el número `aula-vN` de `sw.js`.** Si se añade un archivo, también va en su lista.

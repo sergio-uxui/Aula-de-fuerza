@@ -11,7 +11,7 @@ import sys
 WEB = pathlib.Path(__file__).resolve().parent.parent / "public"
 SALIDA = pathlib.Path(sys.argv[1])
 SALIDA.mkdir(parents=True, exist_ok=True)
-for f in ("ejercicios.js", "sim.js", "plan.js", "registro.js", "inicio.js", "rutinas.js", "dieta.js", "alimentos.js", "plato.js"):
+for f in ("ejercicios.js", "sim.js", "cuerpo.js", "camara.js", "plan.js", "registro.js", "inicio.js", "rutinas.js", "dieta.js", "alimentos.js", "plato.js"):
     shutil.copy(WEB / f, SALIDA / f)
 
 h = (WEB / "index.html").read_text(encoding="utf-8")
