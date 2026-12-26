@@ -209,7 +209,7 @@ body:not(.logging) .meta{padding-top:20px}
 .dt b{display:block;font:800 24px/1 var(--f-display);text-transform:uppercase}
 .dt small{display:block;margin-top:5px;font-size:14px;line-height:1.3;color:var(--mute)}
 .dhead .rg-pick{flex:0 0 auto;min-height:40px;padding:0 14px;font-size:17px}
-body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) #specblk,body:not(.logging) #evo,.logging #planblk{display:none}
+body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) #specblk,body:not(.logging) #evo{display:none}
 .strip{display:flex;gap:6px;margin:0 0 16px;padding:0;list-style:none}
 .strip:empty{display:none}
 .strip li{flex:1 1 0;max-width:64px}
@@ -218,7 +218,7 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
 .strip button.part{color:var(--text)}
 .strip button[aria-current]{background:var(--text);border-color:var(--text);color:var(--bg)}
 .dtitle{display:none}
-.spec>b,.lead b,.plan b{display:block;font:600 18px/1.35 var(--f-body);color:var(--text)}
+.spec>b,.lead b{display:block;font:600 18px/1.35 var(--f-body);color:var(--text)}
 .spec p,.lead p{margin:6px 0 0;font-size:15px;line-height:1.5;color:var(--mute)}
 .spec u{display:inline-block;margin-left:10px;padding:3px 8px;border:1px solid var(--mute);border-radius:6px;font-size:12px;font-weight:600;line-height:1.2;text-decoration:none;vertical-align:2px}
 .info button{scroll-margin-top:44svh}
@@ -255,8 +255,6 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
   .typing .player :is(.screen,#point,.ctl){position:relative;top:0}
 }
 .exname{margin:0;font:800 clamp(34px,5vw,42px)/.95 var(--f-display);text-transform:uppercase}
-.plan{display:grid;gap:16px;margin:0;padding:0;list-style:none}
-.plan span{display:block;margin-bottom:4px;font-size:14px;color:var(--mute)}
 /* la fase, bajo el nombre del ejercicio, para cuando el reproductor está plegado */
 .mini-f{position:absolute;left:16px;top:12px;max-width:32%;margin:0;opacity:0;pointer-events:none;color:var(--mute);font:600 12px/1.3 var(--f-body)}
 #cv{display:block;width:100%;height:clamp(170px,31svh,300px);touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -372,7 +370,6 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
     <div class="info">
       <div class="ficha">
         <details class="fila" id="specblk"><summary>En este entreno</summary><div class="spec" id="exspec"></div></details>
-        <details class="fila" id="planblk"><summary>En tu rutina</summary><ul class="plan" id="explan"></ul></details>
         <details class="fila"><summary>Dónde cuesta más</summary><div class="lead" id="curvecap"></div></details>
         <details class="fila"><summary>Músculos que trabajan</summary><div><div id="bars"></div><div class="uses" id="uses"></div>
           <figure class="fig"><svg id="bodysvg" viewBox="0 0 400 418" role="img" aria-label="Figura humana de frente y de espalda"></svg></figure>
@@ -650,7 +647,7 @@ body:not(.t-det) .fabs:not(#efab):not(.mid),.t-det #efab,.fabs[hidden],.logging 
 .rg-data{margin-top:36px;padding-top:20px;border-top:1px solid var(--line)}
 /* pantalla de entrada */
 #acceso:not([hidden]){display:grid;align-content:center;justify-items:center;min-height:calc(100dvh - 150px);padding:16px 8px}
-#t-entrar,.fuera .tab:not(#t-entrar,#t-biblioteca),.fuera #menu .rg-data:not(#nube),.fuera #planblk{display:none}
+#t-entrar,.fuera .tab:not(#t-entrar,#t-biblioteca),.fuera #menu .rg-data:not(#nube){display:none}
 .fuera #t-entrar{display:flex}
 .ac{width:100%;max-width:380px}
 .ac>img{display:block;width:72px;height:72px;border:1px solid var(--line);border-radius:18px}
@@ -1455,7 +1452,6 @@ function thumbs(){$$('#lib .ecard').forEach(function(b){var e=EXBY[b.getAttribut
 function renderEx(){
   var ex=curEx(),v=curVar(ex);state.ex=ex.id;if(!DAYS[state.day])state.day=ex.d;
   $('#exname').textContent=ex.n;$('#airname').textContent=ex.n;
-  $('#explan').innerHTML=ex.plan.length?ex.plan.map(function(p){return '<li><span>'+p[0]+'</span><b>'+p[1]+'</b></li>';}).join(''):'<li><b>Este ejercicio no está en tu plan.</b></li>';
 
   $('#vars').innerHTML=(ex.vars||[]).map(function(x){return '<button class="chip" data-var="'+x[0]+'" aria-pressed="'+(x[0]===v)+'">'+x[1]+'</button>';}).join('');
   $('#cues').innerHTML=ex.cues.map(function(c){return '<li>'+c+'</li>';}).join('')+'<li class="bad"><b>Evita:</b> '+ex.bad.charAt(0).toLowerCase()+ex.bad.slice(1)+'</li>';

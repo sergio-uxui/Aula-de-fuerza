@@ -136,7 +136,7 @@ with sync_playwright() as p:
     A.screenshot(path=CAP / "nb_biblioteca.png")
     A.locator("#lib button").first.click()
     A.wait_for_timeout(400)
-    ok("se abre un ejercicio, sin las series del plan", A.is_visible("#v-ejercicio") and not A.is_visible("#planblk") and not A.is_visible("#logbox"))
+    ok("se abre un ejercicio, sin las series del plan", A.is_visible("#v-ejercicio") and not A.is_visible("#logbox"))
     A.screenshot(path=CAP / "nb_ejercicio.png")
     A.tap("#backbtn")
     A.wait_for_timeout(500)

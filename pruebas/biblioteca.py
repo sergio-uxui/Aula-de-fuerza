@@ -25,7 +25,9 @@ with sync_playwright() as p:
     fila.tap()
     pg.wait_for_timeout(300)
     ok("con Cambiar", titulo() == nombre, titulo())
-    pg.locator(".fila summary").nth(3).click()
+    vis = pg.evaluate("[...document.querySelectorAll('.fila summary')].filter(x=>x.offsetHeight).map(x=>x.textContent)")
+    ok("sin lo de la rutina", vis == ["Dónde cuesta más", "Músculos que trabajan", "Para saber más"], vis)
+    pg.locator(".fila summary", has_text="Músculos que trabajan").click()
     pg.locator(".mbar").first.click()
     otro = pg.locator("#uses button").first
     nombre = otro.inner_text()
