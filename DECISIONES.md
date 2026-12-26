@@ -41,6 +41,8 @@ Qué se decidió y por qué, para no deshacerlo sin querer. Lo más reciente va 
 37. **Cada movimiento significa una cosa.** Entrar empuja desde la derecha y la pantalla anterior cede un 28 %; volver hace lo contrario, también con el dedo. Desde la Biblioteca, la tarjeta se convierte en la pantalla y al volver se recoge. Las hojas suben, el menú sale de su botón. Entre secciones solo se desliza la cápsula de la barra. La referencia es la app de Revolut.
 38. **El movimiento nunca retrasa lo que se toca.** Por dentro el cambio es inmediato y `movimiento.js` solo pinta el recorrido con las pantallas reales; si se toca otra cosa, se corta. Dura menos de medio segundo. Con "Reducir movimiento" en el teléfono no hay ninguno, y en pantallas anchas no hay empujes.
 39. **No se usa la función de transiciones del navegador (View Transitions).** Retrasa el cambio, bloquea los toques mientras dura y no sirve para seguir al dedo.
+40. **Todos los acordeones se mueven igual.** El hueco crece, el contenido aparece dentro y la flecha gira, entre 0,3 y 0,5 segundos según lo que haya que abrir, sin rebote. Si se toca a medias, sigue desde donde está. Está en `movimiento.js`: los `<details>` lo llevan solos; un bloque con `hidden` usa `MOV.muestra` y una lista que se redibuja, `MOV.plano`.
+41. **El buscador de la Biblioteca dice qué ha encontrado y por qué.** Distingue "trabajan el glúteo" de "llevan «remo» en el nombre", porque no es lo mismo: *Jalón al pecho* no trabaja el pecho. Entiende plurales y nombres de gimnasio (pecho, espalda, gemelos…), y pone en cada tarjeta el músculo buscado el primero.
 
 ## Tropiezos que ya costaron tiempo
 

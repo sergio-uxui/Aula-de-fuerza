@@ -19,6 +19,7 @@ with sync_playwright() as p:
     ok("plegada", not V())
     pg.screenshot(path=CAP / "n1.png")
     pg.tap("[data-rgnota]")
+    pg.wait_for_timeout(500)  # se despliega y se pliega poco a poco
     ok("despliega", V(), pg.inner_text(".rg-tip"))
     pg.evaluate("scrollTo(0,140)")
     pg.wait_for_timeout(300)
@@ -33,6 +34,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(900)
     ok("sigue abierta al añadir serie", V())
     pg.tap("[data-rgnota]")
+    pg.wait_for_timeout(500)  # se despliega y se pliega poco a poco
     ok("se pliega", not V())
     pg.wait_for_timeout(900)
     ok("plegarla no borra la nota", "Agarre ancho" in S())

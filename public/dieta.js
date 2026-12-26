@@ -137,7 +137,8 @@ function edita(d,q){
 }
 document.addEventListener('click',function(e){
   var b=e.target.closest('#di-home button');if(!b||b.disabled)return;K=window.REG.kit;
-  var d=sel||K.today(),x=dia(d),v=function(n){return b.getAttribute(n);},y,q;
+  var d=sel||K.today(),x=dia(d),v=function(n){return b.getAttribute(n);},y,q,
+    foto=v('data-dia')||v('data-dik')||v('data-dil')?MOV.plano('.di-list','.di-det'):null; /* para que las comidas se abran y cierren sin saltos */
   if(v('data-diw')){d=K.plus(d,+v('data-diw'));sel=d>=K.today()?'':d;ab=null;}
   else if(v('data-did')){sel=v('data-did');if(sel===K.today())sel='';ab=null;}
   else if(v('data-dia')){ab=ab===+v('data-dia')?-1:+v('data-dia');}
@@ -154,7 +155,7 @@ document.addEventListener('click',function(e){
     if(y.v&&ab===i){ab=-1;for(var k=i+1;k<5;k++)if(!x.m[k].v){ab=k;break;}}
     guarda(d,x);
   }
-  draw();
+  draw();if(foto)foto();
 });
 window.DIETA={
   draw:draw,macros:macros,kcal:kcal,total:total,

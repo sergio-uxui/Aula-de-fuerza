@@ -110,6 +110,56 @@ function despide(d){
 }
 var ORIGEN='calc(100% - 26px) 26px';
 
+/* ---- acordeones: el hueco crece y el contenido aparece dentro; al cerrar, al revés. Si se toca a medias, sigue desde donde está ---- */
+var PLIEGUE='cubic-bezier(.32,.72,0,1)';
+function dura(d){return Math.round(Math.max(300,Math.min(480,260+Math.abs(d)*.45)));}
+function luz(l,abre,ms){l.forEach(function(x){x.animate(abre?[{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}]:[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-8px)'}],abre?{duration:ms*.8,delay:ms*.12,easing:'ease-out',fill:'backwards'}:{duration:ms*.6,easing:'ease-out',fill:'forwards'});});}
+function hijos(d){return [].filter.call(d.children,function(x){return x.tagName!=='SUMMARY';});}
+function quitaLuz(d){hijos(d).forEach(function(x){x.getAnimations().forEach(function(a){a.cancel();});});}
+function alto(d,a,b,alFin){
+  if(d.mvA)d.mvA.cancel();d.style.overflow='clip';var ms=dura(b-a);
+  var an=d.mvA=d.animate([{height:px(a)},{height:px(b)}],{duration:ms,easing:PLIEGUE,fill:'both'});
+  an.onfinish=function(){if(alFin)alFin();d.mvA=null;an.cancel();d.style.overflow='';};return ms;
+}
+/* en window para ir detrás de quien escucha el mismo toque en document */
+window.addEventListener('click',function(e){
+  var s=e.target.closest&&e.target.closest('summary'),d=s&&s.parentNode;if(!d||d.tagName!=='DETAILS'||e.defaultPrevented||quieto())return;
+  e.preventDefault();var de=d.getBoundingClientRect().height,cs=getComputedStyle(d),fin0=s.offsetHeight+parseFloat(cs.borderTopWidth)+parseFloat(cs.borderBottomWidth);
+  function abre(){if(d.mvA){d.mvA.cancel();d.mvA=null;}quitaLuz(d);var h=d.getBoundingClientRect().height;luz(hijos(d),true,alto(d,de,h));}
+  if(d.open&&!d.classList.contains('mv-cierra')){
+    d.classList.add('mv-cierra');quitaLuz(d);luz(hijos(d),false,alto(d,de,fin0,function(){d.open=false;d.classList.remove('mv-cierra');quitaLuz(d);}));
+  }else if(d.open){d.classList.remove('mv-cierra');abre();}
+  else{ /* hay contenido que se dibuja al abrir: se mide después */
+    d.style.overflow='clip';d.style.height=px(de);d.addEventListener('toggle',function(){d.style.height='';abre();},{once:true});d.open=true;
+  }
+});
+/* lo mismo para un bloque que se muestra con hidden; por dentro cambia al instante */
+function muestra(el,on){
+  var ya=el.mvA?el.getBoundingClientRect().height:null;if(el.mvA){el.mvA.cancel();el.mvA=null;}el.classList.remove('mv-pliega');
+  if(quieto()){el.hidden=!on;return;}
+  if(on)el.hidden=false;var cs=getComputedStyle(el),k=['paddingTop','paddingBottom','marginTop','marginBottom'],lleno={height:px(el.getBoundingClientRect().height),opacity:1},cero={height:'0px',opacity:0};
+  k.forEach(function(x){lleno[x]=cs[x];cero[x]='0px';});if(!on){el.hidden=true;el.classList.add('mv-pliega');}
+  var a=on?cero:lleno;if(ya!==null)a.height=px(ya);el.style.overflow='clip';
+  var an=el.mvA=el.animate([a,on?lleno:cero],{duration:dura(parseFloat(lleno.height)),easing:PLIEGUE,fill:'both'});
+  an.onfinish=function(){el.classList.remove('mv-pliega');el.style.overflow='';el.mvA=null;an.cancel();};
+}
+/* y para una lista que se vuelve a dibujar entera: antes de dibujar, foto=plano(lista,det); después, foto() */
+function plano(q,det){
+  var l=document.querySelector(q);if(!l||quieto())return function(){};
+  var h=[].map.call(l.children,function(x){return x.getBoundingClientRect().height;}),v=l.querySelector(det),i=v?[].indexOf.call(l.children,v.closest(q+'>*')):-1,c=v&&copia(v);if(c)c.removeAttribute('id');
+  return function(){
+    var n=document.querySelector(q);if(!n||n===l||n.children.length!==h.length)return;
+    var fin1=[].map.call(n.children,function(x){return x.getBoundingClientRect().height;}),d=n.querySelector(det);
+    [].forEach.call(n.children,function(x,j){
+      if(Math.abs(fin1[j]-h[j])<1)return;var baja=fin1[j]<h[j],ms=dura(fin1[j]-h[j]),mio=d&&x.contains(d)?d:null,g=x.querySelector('.di-ch');
+      if(c&&j===i&&!mio)x.append(c);
+      alto(x,h[j],fin1[j],function(){if(c&&j===i)c.remove();});
+      if(mio&&i!==j)luz([mio],true,ms);else if(c&&j===i&&!mio)luz([c],false,ms);
+      if(g&&(mio?i!==j:j===i))g.animate([{transform:'rotate('+(baja?180:0)+'deg)'},{transform:'rotate('+(baja?0:180)+'deg)'}],{duration:ms,easing:PLIEGUE});
+    });
+  };
+}
+
 /* ---- al tocar: lo grande cede unos pocos píxeles; los botones redondos crecen, como si subieran al dedo ---- */
 var to=null,REDONDO='.menubtn,.mclose,.backbtn,.play,.sheet-x,.mo-atras',PULSA='button,.fila summary,[data-menu]';
 function pulsa(e){
@@ -128,5 +178,5 @@ function capsula(){
 }
 /* al cambiar de sección el contenido aparece sin desplazarse de lado: eso queda para entrar y volver */
 function seccion(){var v=vista();if(v&&!quieto())v.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:240,easing:SUAVE});}
-window.MOV={antes:antes,va:va,fin:fin,dedo:dedo,dialogo:dialogo,capsula:capsula,seccion:seccion,quieto:quieto,activo:function(){return !!act||!!dd;}};
+window.MOV={muestra:muestra,plano:plano,antes:antes,va:va,fin:fin,dedo:dedo,dialogo:dialogo,capsula:capsula,seccion:seccion,quieto:quieto,activo:function(){return !!act||!!dd;}};
 })();

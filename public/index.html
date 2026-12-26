@@ -106,6 +106,7 @@ main.wrap{padding:calc(16px + env(safe-area-inset-top)) 16px 32px;overflow-x:cli
 .mv-fija[hidden]{display:block!important}
 .mv-fija #player{position:relative!important;top:0!important}
 .mv-alto{position:relative;z-index:20}
+.mv-pliega[hidden]{display:block!important;pointer-events:none}
 .mv-hoja::before{content:"";position:absolute;z-index:-1;top:var(--mt);left:var(--ml);width:100vw;height:100lvh;border-radius:30px 0 0 30px;background:var(--bg)}
 .mv-log #logbox[hidden]{display:block!important}
 body:not(.logging) .mv-log .dhead .rg-pick{display:flex}
@@ -195,8 +196,8 @@ body:not(.logging) .meta{padding-top:20px}
 .fila:last-child{border-bottom:0}
 .fila summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:0 20px;font:600 16px/1.3 var(--f-body);cursor:pointer;list-style:none}
 .fila summary::-webkit-details-marker{display:none}
-.fila summary::after{content:"";flex:0 0 9px;height:9px;margin:-5px 4px 0 0;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg)}
-.fila[open] summary::after{margin-top:5px;border-color:var(--text);transform:rotate(225deg)}
+.fila summary::after{content:"";flex:0 0 9px;height:9px;margin:-5px 4px 0 0;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .38s cubic-bezier(.32,.72,0,1),margin .38s cubic-bezier(.32,.72,0,1),border-color .2s}
+.fila[open]:not(.mv-cierra) summary::after{margin-top:5px;border-color:var(--text);transform:rotate(225deg)}
 .fila summary:focus-visible{outline-offset:-3px;border-radius:20px}
 .fila summary:active{background:var(--panel2)}
 .fila>:not(summary){padding:4px 20px 24px}
@@ -308,8 +309,9 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
 .more-sec details{border-bottom:1px solid var(--line)}
 .more-sec summary{display:flex;align-items:center;min-height:56px;font:800 24px/1 var(--f-display);text-transform:uppercase;cursor:pointer;list-style:none}
 .more-sec summary::-webkit-details-marker{display:none}
-.more-sec summary::after{content:"+";margin-left:auto;color:var(--mute)}
-.more-sec details[open] summary::after{content:"–"}
+/* un más que al abrir pierde el palo vertical y queda en menos */
+.more-sec summary::after{content:"";flex:0 0 14px;height:14px;margin-left:auto;background:linear-gradient(var(--mute),var(--mute)) center/14px 2px no-repeat,linear-gradient(var(--mute),var(--mute)) center/2px 14px no-repeat;transition:background-size .38s cubic-bezier(.32,.72,0,1)}
+.more-sec details[open]:not(.mv-cierra) summary::after{background-size:14px 2px,2px 0}
 .more-link{display:flex;align-items:center;width:100%;min-height:56px;padding:0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--text);font:800 24px/1 var(--f-display);text-transform:uppercase;cursor:pointer}
 .more-link::after{content:"›";margin-left:auto;color:var(--mute)}
 .more-sec details>div{padding:4px 0 28px}
@@ -363,6 +365,11 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #lib-q{width:100%;min-height:50px;margin:0 0 14px;padding:0 16px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel2);color:var(--text);font:500 16px/1 var(--f-body)}
 #lib-q::placeholder{color:var(--mute)}
+.lib-msg{margin:0 0 18px;font-size:16px;line-height:1.45;color:var(--mute)}
+.lib-msg:empty{display:none}
+.lib-msg b{color:var(--text);font-weight:600}
+.lib-msg .link{display:block;min-height:44px;color:var(--text)}
+.ecard mark{background:none;color:var(--text);font-weight:600}
 .lib h3{margin:22px 0 10px;font:800 26px/1 var(--f-display);text-transform:uppercase}
 .lib h3:first-child{margin-top:6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
@@ -377,8 +384,9 @@ body:not(.logging) .dhead .rg-pick,body:not(.logging) .strip,body:not(.logging) 
 <section id="acceso" data-view="entrar" aria-labelledby="t-entrar" hidden></section>
 <section id="v-biblioteca" data-view="biblioteca" aria-labelledby="t-biblioteca" hidden>
   <div class="sechead"><h2 class="sec">Biblioteca</h2><button class="menubtn" data-menu="1" aria-haspopup="dialog" aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
-  <input type="search" id="lib-q" placeholder="Busca un ejercicio o un músculo" aria-label="Buscar ejercicio o músculo" autocomplete="off">
+  <input type="search" id="lib-q" enterkeyhint="search" placeholder="Busca un ejercicio o un músculo" aria-label="Buscar ejercicio o músculo" autocomplete="off">
   <div class="scroller" id="lib-days" role="group" aria-label="Día"></div>
+  <p class="lib-msg" id="lib-msg" role="status"></p>
   <div class="lib" id="lib"></div>
   <div class="more-sec">
     <details id="d-fichas"><summary>Fichas de teoría</summary><div><style>
@@ -1291,7 +1299,7 @@ function renderPlates(){
 }
 function toggleMore(btn){
   var art=btn.closest('.plate'), more=$('.more',art), open=btn.getAttribute('aria-expanded')==='true';
-  btn.setAttribute('aria-expanded',!open);btn.textContent=open?'Ver detalle':'Ocultar detalle';more.hidden=open;
+  btn.setAttribute('aria-expanded',!open);btn.textContent=open?'Ver detalle':'Ocultar detalle';MOV.muestra(more,!open);
   if(!open&&!state.read[art.getAttribute('data-id')]){
     state.read[art.getAttribute('data-id')]=true;save();$('[data-done]',art).hidden=false;renderAreaChips();
   }
@@ -1376,16 +1384,45 @@ $('#sheet').addEventListener('close',function(){document.documentElement.style.o
 $('#sheet').addEventListener('click',function(e){if(e.target===this)closeSheet();});
 /* biblioteca */
 function plain(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
-var libK='';function libClave(){return [state.lday,$('#lib-q').value,JSON.stringify(state.vr),document.documentElement.getAttribute('data-modo'),innerWidth].join('|');}
+var libK='',libM='';function libClave(){return [state.lday,$('#lib-q').value,JSON.stringify(state.vr),document.documentElement.getAttribute('data-modo'),innerWidth].join('|');}
+/* buscar: por nombre, por músculo o por como se le llama en el gimnasio */
+var ALIAS={pecho:['el pecho','Pectoral mayor'],espalda:['la espalda','Dorsal ancho','Redondo mayor','Romboides'],hombro:['el hombro','Deltoides anterior','Deltoides lateral','Deltoides posterior'],
+  gemelo:['los gemelos','Gastrocnemio','Sóleo'],pantorrilla:['la pantorrilla','Gastrocnemio','Sóleo'],femoral:['los femorales','Isquiotibiales'],lumbar:['la zona lumbar','Erectores espinales'],abdomen:['el abdomen','Abdominales','Oblicuos'],culo:['el glúteo','Glúteo mayor']},
+  MUSC=[];EX.forEach(function(e){e.mu.forEach(function(m){if(MUSC.indexOf(m[0])<0)MUSC.push(m[0]);});});
+function busca(t){
+  var q=plain(t),r={q:q,m:[],di:''};if(!q)return r;
+  function por(x){var a=x.length>3&&Object.keys(ALIAS).filter(function(k){return k.indexOf(x)===0;})[0];if(a){r.di=ALIAS[a][0];return ALIAS[a].slice(1);}
+    var l=MUSC.filter(function(m){return plain(m).indexOf(x)>-1;});if(l.length&&l.length<4)r.di=l.map(function(m){return (/^(Abd|Isq|Obl|Rom|Ere|Ant)/.test(m)?'los ':'el ')+m.toLowerCase();}).join(', ').replace(/, ([^,]*)$/,' y $1');return l;}
+  r.m=por(q);if(!r.m.length&&/s$/.test(q))r.m=por(q.slice(0,-1)); /* glúteos, gemelos… */
+  r.por=function(e){return e.mu.some(function(m){return r.m.indexOf(m[0])>-1;});};
+  r.nom=function(e){return plain(e.n).indexOf(q)>-1;};
+  return r;
+}
+/* dice qué se ha encontrado y por qué */
+function hallado(b,L,todos,t){
+  function n(k,uno,varios){return '<b>'+k+(k===1?' ejercicio</b> '+uno:' ejercicios</b> '+varios);}
+  var x='«'+t.replace(/[&<>"]/g,function(c){return '&#'+c.charCodeAt(0)+';';})+'»',en=state.lday==='all'?'':' en '+DAYS[state.lday],mas=en&&todos>L.length?' <button class="link" data-lday="all">'+(todos===1?'Ver el que hay en otro grupo':'Ver los '+todos+' de todos los grupos')+'</button>':'';
+  if(!todos)return 'Ningún ejercicio coincide con '+x+'. Prueba con un músculo, como «glúteo», o con parte del nombre.';
+  if(!L.length)return 'Nada'+en+' coincide con '+x+'.'+mas;
+  var M=L.filter(b.por).length,N=L.length-M;
+  if(b.q.length<3||(M&&!b.di))return n(L.length,'coincide con ','coinciden con ')+x+en+'.'+mas;
+  if(!M)return n(N,'lleva ','llevan ')+x+' en el nombre'+en+'.'+mas;
+  return n(M,'trabaja ','trabajan ')+'<b>'+b.di+'</b>'+en+'.'+(N?' '+(N===1?'Otro lleva ':'Otros '+N+' llevan ')+x+' en el nombre.':'')+mas;
+}
 function renderLib(){
   libK=state.tab==='biblioteca'?libClave():'';
-  var q=plain($('#lib-q').value.trim()),n=0;
+  var t=$('#lib-q').value.trim(),b=busca(t),R=EX.filter(function(e){return !b.q||b.nom(e)||b.por(e);}),V=R.filter(function(e){return state.lday==='all'||state.lday===e.d;});
   $('#lib-days').innerHTML=[['all','Todos']].concat(Object.keys(DAYS).map(function(k){return [k,DAYS[k]];})).map(function(x){return '<button class="chip" data-lday="'+x[0]+'" aria-pressed="'+(state.lday===x[0])+'">'+x[1]+'</button>';}).join('');
-  $('#lib').innerHTML=Object.keys(DAYS).map(function(k){
-    if(state.lday!=='all'&&state.lday!==k)return '';
-    var L=EX.filter(function(e){return e.d===k&&(!q||plain(e.n+' '+e.mu.map(function(m){return m[0];}).join(' ')).indexOf(q)>-1);});n+=L.length;
-    return L.length?'<h3>'+DAYS[k]+'</h3><div class="grid">'+L.map(function(e){return '<button class="ecard" data-lib="'+e.id+'"><canvas aria-hidden="true"></canvas><span><b>'+e.n+'</b><small>'+e.mu.slice(0,2).map(function(m){return m[0];}).join(', ')+'</small></span></button>';}).join('')+'</div>':'';
-  }).join('')||'<p class="empty">Ningún ejercicio coincide con la búsqueda.</p>';
+  var msg=b.q?hallado(b,V,R.length,t):'';if(msg!==libM){libM=msg;$('#lib-msg').innerHTML=msg;}
+  /* el músculo buscado va el primero y resaltado, aunque no sea de los principales */
+  function mus(e){var a=e.mu.map(function(m){return m[0];}),s=b.q?a.filter(function(m){return b.m.indexOf(m)>-1;}):[];return s.concat(a.filter(function(m){return s.indexOf(m)<0;})).slice(0,Math.max(2,s.length)).map(function(m){return s.indexOf(m)>-1?'<mark>'+m+'</mark>':m;}).join(', ');}
+  /* los que solo coinciden en el nombre van al final: no trabajan lo que se busca */
+  var hay=b.q&&V.some(b.por),G=Object.keys(DAYS).map(function(k){return [DAYS[k],V.filter(function(e){return e.d===k&&(!hay||b.por(e));})];});
+  if(hay)G.push(['Solo en el nombre',V.filter(function(e){return !b.por(e);})]);
+  $('#lib').innerHTML=G.map(function(g){
+    var L=g[1];
+    return L.length?'<h3>'+g[0]+'</h3><div class="grid">'+L.map(function(e){return '<button class="ecard" data-lib="'+e.id+'"><canvas aria-hidden="true"></canvas><span><b>'+e.n+'</b><small>'+mus(e)+'</small></span></button>';}).join('')+'</div>':'';
+  }).join('');
   thumbs();
 }
 function thumbs(){$$('#lib .ecard').forEach(function(b){var e=EXBY[b.getAttribute('data-lib')];SIM.draw($('canvas',b),e,e.view?.75:.6,curVar(e),{lev:false,sel:''});});}
@@ -1822,6 +1859,8 @@ $('#nav').addEventListener('focusin',function(){bar(false);});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)wake();});
 var lw=innerWidth;window.addEventListener('resize',function(){paint(true);stick();if(innerWidth!==lw){ny=null;bar(false);if(state.tab==='biblioteca')thumbs();}lw=innerWidth;});
 $('#lib-q').addEventListener('input',renderLib);
+/* con la tecla Buscar se cierra el teclado y se ven los resultados */
+$('#lib-q').addEventListener('keydown',function(e){if(e.key==='Enter')this.blur();});
 /* al volver, el navegador movería la página antes de que podamos medir la pantalla que sale; la altura la guarda la app en scr */
 try{history.scrollRestoration='manual';window.addEventListener('pagehide',function(){history.scrollRestoration='auto';});window.addEventListener('pageshow',function(){history.scrollRestoration='manual';});}catch(e){}
 /* si el propio navegador ya ha pintado su gesto de volver, no se repite */
