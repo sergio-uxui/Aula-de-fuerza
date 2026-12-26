@@ -53,6 +53,7 @@ Qué se decidió y por qué, para no deshacerlo sin querer. Lo más reciente va 
 - **Guardar justo al salir de un campo repinta la pantalla y se pierde el toque.** Por eso se espera 300 ms.
 - **Nombres de clase cortos que ya existían.** El editor del plato usó `.pl` y estiró los días de "Tu semana" en Inicio a la altura de la pantalla. Antes de estrenar una clase o un atributo `data-`, buscar si ya se usa. `pruebas/inicio.py` mide la altura de cada bloque.
 - **Si algo pegado arriba cambia de alto al desplazar, el navegador recoloca la página y deshace el cambio.** Por eso `#v-ejercicio` lleva `overflow-anchor:none` y el hueco se devuelve como margen.
+- **En el iPhone, lo pegado arriba se pega bajo la muesca, no en 0.** El reproductor empezaba a plegarse 47 puntos tarde. Y esconder la barra de Safari cambia `innerHeight`: las medidas que no deben saltar van en `svh`. `pruebas/encoge.py` imita las dos cosas.
 - **Las pruebas no tienen tarjeta gráfica.** El 3D va lento ahí y altera los gestos. `comun.py` sirve la app con el muñeco plano; `giro.py` prueba el 3D de verdad.
 - **Lo que va fijo a la ventana se descoloca dentro de una pantalla que se mueve.** Un `transform` cambia de quién depende `position:fixed`. Los botones flotantes de dentro se esconden mientras dura y aparecen al acabar.
 - **Al volver atrás, el navegador mueve la página antes que la app.** Por eso `scrollRestoration` está en manual y la altura la guarda `scr`.
