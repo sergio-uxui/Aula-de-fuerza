@@ -38,6 +38,9 @@ Qué se decidió y por qué, para no deshacerlo sin querer. Lo más reciente va 
 34. **La cámara gira; el muñeco no.** `ejercicios.js` sigue dando posturas planas y de ahí salen palancas y músculos. `cuerpo.js` solo añade la anchura y `camara.js` mira desde otro ángulo. `pruebas/giro.py` lo vigila. Los anchos de cuerpo, agarre y equipo son estimados y no entran en ningún cálculo.
 35. **3D propio con WebGL, sin librería.** Bastan cápsulas, elipsoides, cajas y cilindros. Si el móvil no pinta 24 imágenes por segundo, baja la nitidez y, como último recurso, dibuja en plano; también se puede girar.
 36. **Girar es arrastrar sobre el muñeco.** En vertical se desplaza la página y desde el borde izquierdo se vuelve atrás. Cada ejercicio se abre desde donde mejor se ve. Las palancas se apagan de lado, porque ahí su longitud engaña; respaldos y plataformas se vuelven translúcidos si tapan el cuerpo.
+37. **Cada movimiento significa una cosa.** Entrar empuja desde la derecha y la pantalla anterior cede un 28 %; volver hace lo contrario, también con el dedo. Desde la Biblioteca, la tarjeta se convierte en la pantalla y al volver se recoge. Las hojas suben, el menú sale de su botón. Entre secciones solo se desliza la cápsula de la barra. La referencia es la app de Revolut.
+38. **El movimiento nunca retrasa lo que se toca.** Por dentro el cambio es inmediato y `movimiento.js` solo pinta el recorrido con las pantallas reales; si se toca otra cosa, se corta. Dura menos de medio segundo. Con "Reducir movimiento" en el teléfono no hay ninguno, y en pantallas anchas no hay empujes.
+39. **No se usa la función de transiciones del navegador (View Transitions).** Retrasa el cambio, bloquea los toques mientras dura y no sirve para seguir al dedo.
 
 ## Tropiezos que ya costaron tiempo
 
@@ -45,5 +48,7 @@ Qué se decidió y por qué, para no deshacerlo sin querer. Lo más reciente va 
 - **Guardar justo al salir de un campo repinta la pantalla y se pierde el toque.** Por eso se espera 300 ms.
 - **Nombres de clase cortos que ya existían.** El editor del plato usó `.pl` y estiró los días de "Tu semana" en Inicio a la altura de la pantalla. Antes de estrenar una clase o un atributo `data-`, buscar si ya se usa. `pruebas/inicio.py` mide la altura de cada bloque.
 - **Las pruebas no tienen tarjeta gráfica.** El 3D va lento ahí y altera los gestos. `comun.py` sirve la app con el muñeco plano; `giro.py` prueba el 3D de verdad.
+- **Lo que va fijo a la ventana se descoloca dentro de una pantalla que se mueve.** Un `transform` cambia de quién depende `position:fixed`. Los botones flotantes de dentro se esconden mientras dura y aparecen al acabar.
+- **Al volver atrás, el navegador mueve la página antes que la app.** Por eso `scrollRestoration` está en manual y la altura la guarda `scr`.
 - **Las claves de `localStorage` no se renombran.** Son `aula-fuerza-v1`, `aula-fuerza-pend-v1`, `aula-fuerza-pend-v1-ui`, `aula-fuerza-nube-v1`, `aula-fuerza-sesion-v1`, `aula-fuerza-modo` y `aula-fuerza-giro`. Cambiarlas dejaría sin datos a quien ya usa la app.
 - **Si cambia algo de `public/`, hay que subir el número `aula-vN` de `sw.js`.** Si se añade un archivo, también va en su lista.

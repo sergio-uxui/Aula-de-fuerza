@@ -213,10 +213,10 @@ function arrastre(){
   var y=null,d=0;
   mo.addEventListener('touchstart',function(e){y=e.touches.length===1&&e.target.closest('.mo-asa,.sheet-top')&&!e.target.closest('button')?e.touches[0].clientY:null;d=0;},{passive:true});
   mo.addEventListener('touchmove',function(e){if(y===null)return;d=Math.max(0,e.touches[0].clientY-y);mo.style.transform=d?'translateY('+d+'px)':'';},{passive:true});
-  function fin(){if(y===null)return;y=null;mo.style.transform='';if(d>90){E.v='mas';vuelve();}}
+  function fin(){if(y===null)return;y=null;mo.style.transform='';mo.desde=d;if(d>90){E.v='mas';vuelve();}}
   mo.addEventListener('touchend',fin);mo.addEventListener('touchcancel',function(){d=0;fin();});
 }
-function caja(id,t){var d=document.createElement('dialog');d.className='sheet hoja';d.id=id;d.setAttribute('aria-labelledby',t);document.body.append(d);escucha(d);return d;}
+function caja(id,t){var d=document.createElement('dialog');d.className='sheet hoja';d.id=id;d.setAttribute('aria-labelledby',t);document.body.append(d);escucha(d);MOV.dialogo(d);return d;}
 function monta(){
   ed=caja('plato','pl-tit');mo=caja('anadir','mo-tit');arrastre();
   if(window.visualViewport){visualViewport.addEventListener('resize',alto);visualViewport.addEventListener('scroll',alto);}

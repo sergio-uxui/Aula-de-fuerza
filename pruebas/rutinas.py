@@ -40,6 +40,7 @@ with sync_playwright() as p:
     ok("fila de rutina", T(".pl-sw") == "Rutina en uso PPLB x2 Cambiar", T(".pl-sw"))
     pg.tap(".pl-sw")
     W()
+    pg.wait_for_timeout(650)  # la animación va con el reloj de verdad
     ok("abre rutinas", vis() == "v-rutinas" and not pg.is_visible("#nav"))
     pg.tap("#rt-new")
     W()

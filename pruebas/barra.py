@@ -31,7 +31,7 @@ with sync_playwright() as p:
         ok(t + " vuelve al subir", not hid(), J("scrollY"))
     drag(300)
     pg.locator(".ecard").nth(1).tap()
-    pg.wait_for_timeout(300)
+    pg.wait_for_timeout(650)  # la barra queda debajo de la pantalla que entra hasta que termina
     ok("detalle sin barra", hid())
     drag(-300)
     ok("detalle oculta", hid(), fab("#pickbtn"))
@@ -39,7 +39,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(500)
     pg.tap("#t-entreno")
     pg.locator('.pl-list [data-pls="1"]').tap()
-    pg.wait_for_timeout(400)
+    pg.wait_for_timeout(650)
     ok("registro sin barra al entrar", hid(), fab("#listbtn"))
     drag(-250)
     W = lambda: J("Math.round(document.querySelector('#nextbox button').getBoundingClientRect().width)")

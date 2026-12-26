@@ -125,10 +125,11 @@ with sync_playwright() as p:
     ok("se puede corregir el alimento", "682" in pg.inner_text('[data-plk="0"]') or "694" in pg.inner_text('[data-plk="0"]'), pg.inner_text('[data-plk="0"]'))
     pg.select_option('[data-palt="0"]', label="Arroz cocido")
     pg.tap("[data-plad]")
+    pg.wait_for_timeout(350)
     ok("pasa al plato y avisa de lo que falta", pg.locator(".pl-r").count() == 2 and "ajiaco" in pg.inner_text(".pl-av"))
     # buscar uno: la hoja sube sobre el plato, sin taparlo del todo
     pg.tap("[data-plmas]")
-    pg.wait_for_timeout(400)
+    pg.wait_for_timeout(600)
     r = J("(()=>{const m=document.querySelector('#anadir').getBoundingClientRect(),p=document.querySelector('#plato');return [m.top,innerHeight-m.bottom,p.open&&p.offsetHeight>0]})()")
     ok("la hoja sube desde abajo y se ve el plato detrás", 40 < r[0] < 150 and abs(r[1]) <= 1 and r[2], r)
     ok("trae el listado entero", pg.locator("#pl-res .pl-f").count() >= 279 and "Todos los alimentos" in pg.inner_text("#pl-res"))
